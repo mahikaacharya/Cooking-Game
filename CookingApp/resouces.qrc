@@ -1,5 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>bowl.png</file>
+        <file>flour.png</file>
+        <file>scene.png</file>
     </qresource>
 </RCC>

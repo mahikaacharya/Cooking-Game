@@ -8,6 +8,7 @@
 #include <QPointF>
 #include <QRectF>
 #include <QTimer>
+#include <QCursor>
 #include <QVector>
 #include <QMouseEvent>
 #include <Box2D/Box2D.h>
@@ -56,6 +57,7 @@ private:
     void setupWorld();
     void setupTimers();
     void setupBowl();
+    void setupCursors();
     void updateCursor();
 
     bool isMouseOverBowl(const QPointF &scenePos) const;
@@ -81,6 +83,9 @@ private:
     QRectF m_bowlArea;
 
     b2Body *m_bowlBody = nullptr;
+
+    QCursor m_flourCursor;
+    QCursor m_flourCursorPressed;
 
     QHash<b2Body *, QGraphicsEllipseItem *> m_particleItems;
 };

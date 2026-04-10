@@ -4,6 +4,8 @@
 #include <QPen>
 #include <cmath>
 #include <QPainterPath>
+#include <QPixmap>
+#include <QTransform>
 #include <QRandomGenerator>
 #include <QResizeEvent>
 
@@ -14,6 +16,7 @@ KitchenView::KitchenView(QWidget *parent)
     setupWorld();
     setupTimers();
     setupBowl();
+    setupCursors();
     updateCursor();
 
     setMouseTracking(true);
@@ -31,9 +34,19 @@ void KitchenView::setupScene()
 
     setRenderHint(QPainter::Antialiasing, true);
     setFrameShape(QFrame::NoFrame);
-    setBackgroundBrush(QColor(252, 218, 230));
-
     setSceneRect(0, 0, 360, 260);
+
+    QPixmap background(":/scene.png");
+    if (!background.isNull()) {
+        const QSize targetSize = sceneRect().size().toSize();
+        setBackgroundBrush(background.scaled(
+            targetSize,
+            Qt::KeepAspectRatioByExpanding,
+            Qt::SmoothTransformation
+            ));
+    } else {
+        setBackgroundBrush(QColor(252, 218, 230));
+    }
 
     m_bowlArea = QRectF(110, 140, 140, 70);
 
@@ -108,10 +121,39 @@ void KitchenView::setupBowl()
     m_bowlBody->CreateFixture(&chain, 0.0f);
 }
 
+void KitchenView::setupCursors()
+{
+    QPixmap flourPixmap(":/flour.png");
+    if (!flourPixmap.isNull()) {
+        const int cursorSize = 100;
+        QPixmap scaled = flourPixmap.scaled(
+            cursorSize,
+            cursorSize,
+            Qt::KeepAspectRatio,
+            Qt::SmoothTransformation
+            );
+        const int hotX = scaled.width()/2;
+        const int hotY = 0;
+        m_flourCursor = QCursor(scaled, hotX, hotY);
+
+        QTransform rotate;
+        rotate.rotate(300.0);
+        QPixmap rotated = scaled.transformed(rotate, Qt::SmoothTransformation);
+        const int rotHotX = static_cast<int>(rotated.width() * 0.2);
+        const int rotHotY = static_cast<int>(rotated.height() * 0.33);
+
+        m_flourCursorPressed = QCursor(rotated, rotHotX, rotHotY);
+    }
+}
+
 void KitchenView::updateCursor()
 {
     if (m_currentTool == ToolType::Flour) {
-        setCursor(Qt::CrossCursor);
+        if (!m_flourCursor.pixmap().isNull()) {
+            setCursor(m_flourCursor);
+        } else {
+            setCursor(Qt::CrossCursor);
+        }
     } else if (m_currentTool == ToolType::Mix) {
         setCursor(Qt::OpenHandCursor);
     } else {
@@ -190,6 +232,10 @@ void KitchenView::mousePressEvent(QMouseEvent *event)
         m_leftMouseDown = true;
         m_lastMouseScenePos = mapToScene(event->pos());
 
+        if (m_currentTool == ToolType::Flour && !m_flourCursorPressed.pixmap().isNull()) {
+            setCursor(m_flourCursorPressed);
+        }
+
         if (m_currentTool == ToolType::Flour && isMouseOverBowl(m_lastMouseScenePos)) {
             startPouring();
         }
@@ -218,6 +264,7 @@ void KitchenView::mouseReleaseEvent(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         m_leftMouseDown = false;
         stopPouring();
+        updateCursor();
     }
 
     QGraphicsView::mouseReleaseEvent(event);
