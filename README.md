@@ -20,7 +20,8 @@
 
 | Task Description | Assigned To | Status |
 | :--- | :--- | :--- |
-| Recipes and UI system | Garnet Jensen | Not Started |
+| Recipes | Garnet Jensen | Completed |
+| UI Design | Garnet Jensen | Completed |
 | Logic checking (A class that the recipes are stored in) | Mahika Acharya | Not Started |
 | Initial Box2D environment setup | Fernando Lemus & Tuyet Minh Vu | Not Started |
 
