@@ -55,6 +55,7 @@ SOURCES += \
     Box2D/Dynamics/b2World.cpp \
     Box2D/Dynamics/b2WorldCallbacks.cpp \
     Box2D/Rope/b2Rope.cpp \
+    kitchenview.cpp \
     main.cpp \
     mainwindow.cpp \
     prepfoodwindow.cpp
@@ -107,6 +108,7 @@ HEADERS += \
     Box2D/Dynamics/b2World.h \
     Box2D/Dynamics/b2WorldCallbacks.h \
     Box2D/Rope/b2Rope.h \
+    kitchenview.h \
     mainwindow.h \
     prepfoodwindow.h
 

@@ -9,6 +9,8 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+class prepFoodWindow;
+
 class MainWindow : public QMainWindow
 {
     Q_OBJECT
@@ -18,6 +20,10 @@ public:
     ~MainWindow();
 
 private:
+    void setupConnections();
+
+private:
     Ui::MainWindow *ui;
 };
+
 #endif // MAINWINDOW_H

@@ -3,9 +3,13 @@
 
 #include <QDialog>
 
+QT_BEGIN_NAMESPACE
 namespace Ui {
 class prepFoodWindow;
 }
+QT_END_NAMESPACE
+
+class KitchenView;
 
 class prepFoodWindow : public QDialog
 {
@@ -16,7 +20,11 @@ public:
     ~prepFoodWindow();
 
 private:
+    void setupKitchenView();
+    void setupConnections();
+
     Ui::prepFoodWindow *ui;
+    KitchenView *m_kitchenView = nullptr;
 };
 
 #endif // PREPFOODWINDOW_H

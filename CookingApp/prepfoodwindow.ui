@@ -22,15 +22,37 @@
      <height>32</height>
     </rect>
    </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
    <property name="text">
     <string>Flour</string>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="mixButton">
+   <property name="geometry">
+    <rect>
+     <x>690</x>
+     <y>500</y>
+     <width>100</width>
+     <height>32</height>
+    </rect>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="styleSheet">
+    <string notr="true">background-color: rgb(110, 170, 255)</string>
+   </property>
+   <property name="text">
+    <string>Mix</string>
    </property>
   </widget>
   <widget class="QLabel" name="recomendationLabel">
    <property name="geometry">
     <rect>
      <x>30</x>
-     <y>130</y>
+     <y>110</y>
      <width>201</width>
      <height>351</height>
     </rect>
@@ -45,7 +67,7 @@
   <widget class="QLabel" name="actualLabel">
    <property name="geometry">
     <rect>
-     <x>660</x>
+     <x>630</x>
      <y>160</y>
      <width>211</width>
      <height>271</height>
@@ -58,16 +80,21 @@
     <string>Actual</string>
    </property>
   </widget>
-  <widget class="QGraphicsView" name="graphicsView">
+  <widget class="QGraphicsView" name="sceneHost">
    <property name="geometry">
     <rect>
-     <x>310</x>
-     <y>300</y>
-     <width>256</width>
-     <height>192</height>
+     <x>0</x>
+     <y>0</y>
+     <width>871</width>
+     <height>601</height>
     </rect>
    </property>
   </widget>
+  <zorder>sceneHost</zorder>
+  <zorder>flourButton</zorder>
+  <zorder>mixButton</zorder>
+  <zorder>recomendationLabel</zorder>
+  <zorder>actualLabel</zorder>
  </widget>
  <resources/>
  <connections/>
