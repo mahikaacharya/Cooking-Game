@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>870</width>
-    <height>600</height>
+    <width>1165</width>
+    <height>749</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,45 +16,45 @@
   <widget class="QPushButton" name="flourButton">
    <property name="geometry">
     <rect>
-     <x>690</x>
-     <y>460</y>
+     <x>940</x>
+     <y>480</y>
      <width>100</width>
      <height>32</height>
     </rect>
    </property>
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
    <property name="text">
     <string>Flour</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
    </property>
   </widget>
   <widget class="QPushButton" name="mixButton">
    <property name="geometry">
     <rect>
-     <x>690</x>
-     <y>500</y>
+     <x>880</x>
+     <y>530</y>
      <width>100</width>
      <height>32</height>
     </rect>
-   </property>
-   <property name="checkable">
-    <bool>true</bool>
    </property>
    <property name="styleSheet">
     <string notr="true">background-color: rgb(110, 170, 255)</string>
    </property>
    <property name="text">
-    <string>Mix</string>
+    <string>Whisk</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
    </property>
   </widget>
   <widget class="QLabel" name="recomendationLabel">
    <property name="geometry">
     <rect>
      <x>30</x>
-     <y>110</y>
-     <width>201</width>
-     <height>351</height>
+     <y>120</y>
+     <width>171</width>
+     <height>201</height>
     </rect>
    </property>
    <property name="styleSheet">
@@ -67,10 +67,10 @@
   <widget class="QLabel" name="actualLabel">
    <property name="geometry">
     <rect>
-     <x>630</x>
-     <y>160</y>
-     <width>211</width>
-     <height>271</height>
+     <x>870</x>
+     <y>110</y>
+     <width>201</width>
+     <height>191</height>
     </rect>
    </property>
    <property name="styleSheet">
@@ -85,9 +85,89 @@
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>871</width>
-     <height>601</height>
+     <width>1165</width>
+     <height>771</height>
     </rect>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="waterButton">
+   <property name="geometry">
+    <rect>
+     <x>840</x>
+     <y>420</y>
+     <width>100</width>
+     <height>32</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Water</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="butterButton">
+   <property name="geometry">
+    <rect>
+     <x>750</x>
+     <y>510</y>
+     <width>100</width>
+     <height>32</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Butter</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="saltButton">
+   <property name="geometry">
+    <rect>
+     <x>120</x>
+     <y>450</y>
+     <width>100</width>
+     <height>32</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Salt</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="yeastButton">
+   <property name="geometry">
+    <rect>
+     <x>80</x>
+     <y>540</y>
+     <width>100</width>
+     <height>32</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Yeast</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+  </widget>
+  <widget class="QPushButton" name="sugarButton">
+   <property name="geometry">
+    <rect>
+     <x>270</x>
+     <y>500</y>
+     <width>100</width>
+     <height>32</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>Sugar</string>
+   </property>
+   <property name="checkable">
+    <bool>true</bool>
    </property>
   </widget>
   <zorder>sceneHost</zorder>
@@ -95,6 +175,11 @@
   <zorder>mixButton</zorder>
   <zorder>recomendationLabel</zorder>
   <zorder>actualLabel</zorder>
+  <zorder>waterButton</zorder>
+  <zorder>butterButton</zorder>
+  <zorder>saltButton</zorder>
+  <zorder>yeastButton</zorder>
+  <zorder>sugarButton</zorder>
  </widget>
  <resources/>
  <connections/>

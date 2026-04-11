@@ -1,9 +1,17 @@
+/**
+ * @file kitchenview.h
+ * @brief Declares the interactive kitchen scene view.
+ *
+ * Defines the graphics view that renders the bowl, particles, and tool behavior.
+ */
 #ifndef KITCHENVIEW_H
 #define KITCHENVIEW_H
 
 #include <QGraphicsView>
 #include <QGraphicsScene>
 #include <QGraphicsEllipseItem>
+#include <QGraphicsPixmapItem>
+#include <QColor>
 #include <QHash>
 #include <QPointF>
 #include <QRectF>
@@ -13,6 +21,12 @@
 #include <QMouseEvent>
 #include <Box2D/Box2D.h>
 
+/**
+ * @class KitchenView
+ * @brief Graphics view for ingredient interaction and physics simulation.
+ *
+ * Manages the scene, particle physics, cursors, and user input tools.
+ */
 class KitchenView : public QGraphicsView
 {
     Q_OBJECT
@@ -22,25 +36,78 @@ public:
     {
         None,
         Flour,
-        Mix,
+        Yeast,
+        Butter,
+        Sugar,
+        Salt,
         Water,
-        Salt
+        Whisk
     };
 
+    /**
+     * @brief Constructs the kitchen view and initializes the scene.
+     *
+     * @param parent Optional parent widget.
+     */
     explicit KitchenView(QWidget *parent = nullptr);
+
+    /**
+     * @brief Destroys the kitchen view and releases resources.
+     */
     ~KitchenView() override;
 
+    /**
+     * @brief Sets the active tool for interaction.
+     *
+     * @param tool Tool to activate.
+     */
     void setCurrentTool(ToolType tool);
 
 protected:
+    /**
+     * @brief Handles mouse press events for pouring or mixing.
+     *
+     * @param event Mouse press event.
+     */
     void mousePressEvent(QMouseEvent *event) override;
+
+    /**
+     * @brief Handles mouse move events for dragging or pouring.
+     *
+     * @param event Mouse move event.
+     */
     void mouseMoveEvent(QMouseEvent *event) override;
+
+    /**
+     * @brief Handles mouse release events and stops active actions.
+     *
+     * @param event Mouse release event.
+     */
     void mouseReleaseEvent(QMouseEvent *event) override;
+
+    /**
+     * @brief Handles resize events and fits the scene to the view.
+     *
+     * @param event Resize event.
+     */
     void resizeEvent(QResizeEvent *event) override;
 
+    /**
+     * @brief Handles the background
+     *
+     */
+    void drawBackground(QPainter *painter, const QRectF &rect) override;
+
 private slots:
+    /**
+     * @brief Advances the physics simulation and syncs graphics.
+     */
     void stepPhysics();
-    void spawnFlourParticles();
+
+    /**
+     * @brief Spawns ingredient particles while pouring.
+     */
+    void spawnIngredientParticles();
 
 private:
     static constexpr float kPixelsPerMeter = 30.0f;
@@ -48,46 +115,196 @@ private:
     static constexpr int kVelocityIterations = 6;
     static constexpr int kPositionIterations = 2;
 
+    /**
+     * @brief Converts pixels to Box2D meters.
+     *
+     * @param px Pixel value.
+     * @return Value in meters.
+     */
     float pixelsToMeters(float px) const;
+
+    /**
+     * @brief Converts Box2D meters to pixels.
+     *
+     * @param m Meter value.
+     * @return Value in pixels.
+     */
     float metersToPixels(float m) const;
+
+    /**
+     * @brief Converts a scene point to a Box2D world vector.
+     *
+     * @param p Scene point.
+     * @return World vector in meters.
+     */
     b2Vec2 sceneToWorld(const QPointF &p) const;
+
+    /**
+     * @brief Converts a Box2D world vector to a scene point.
+     *
+     * @param p World vector in meters.
+     * @return Scene point in pixels.
+     */
     QPointF worldToScene(const b2Vec2 &p) const;
 
+    /**
+     * @brief Creates and configures the graphics scene.
+     */
     void setupScene();
+
+    /**
+     * @brief Initializes the Box2D world.
+     */
     void setupWorld();
+
+    /**
+     * @brief Configures timers for physics and pouring.
+     */
     void setupTimers();
+
+    /**
+     * @brief Builds the bowl collision geometry.
+     */
     void setupBowl();
+
+    /**
+     * @brief Loads and prepares custom cursors.
+     */
     void setupCursors();
+
+    /**
+     * @brief Updates the current cursor based on tool state.
+     */
     void updateCursor();
 
+
+    /**
+     * @brief Indicates whether a tool spawns particles.
+     *
+     * @param tool Tool to check.
+     * @return True if the tool pours particles.
+     */
+    bool isPourTool(ToolType tool) const;
+
+    /**
+     * @brief Provides the particle color for a tool.
+     *
+     * @param tool Tool to map to a color.
+     * @return Color used for particles.
+     */
+    QColor ingredientColor(ToolType tool) const;
+
+    /**
+     * @brief Returns the appropriate cursor for the tool state.
+     *
+     * @param tool Tool to map to a cursor.
+     * @param pressed Whether the tool is pressed.
+     * @return Pointer to the cursor, or nullptr if unavailable.
+     */
+    const QCursor *cursorForTool(ToolType tool, bool pressed) const;
+
+    /**
+     * @brief Checks if the mouse is over the bowl area.
+     *
+     * @param scenePos Mouse position in scene coordinates.
+     * @return True if over the bowl.
+     */
     bool isMouseOverBowl(const QPointF &scenePos) const;
+
+    /**
+     * @brief Starts pouring particles.
+     */
     void startPouring();
+
+    /**
+     * @brief Stops pouring particles.
+     */
     void stopPouring();
-    void createFlourParticle(const QPointF &scenePos);
+
+    /**
+     * @brief Creates a single ingredient particle at a scene position.
+     *
+     * @param scenePos Position in scene coordinates.
+     * @param color Fill color for the particle.
+     */
+    void createIngredientParticle(const QPointF &scenePos, const QColor &color);
+
+    /**
+     * @brief Applies mixing forces when the whisk tool is active.
+     */
     void applyMixingForces();
+
+    /**
+     * @brief Synchronizes graphics items with physics bodies.
+     */
     void syncGraphics();
+
+    /**
+     * @brief Removes particles that have left the scene bounds.
+     */
     void cleanupParticles();
 
 private:
-    QGraphicsScene *m_scene = nullptr;
-    b2World *m_world = nullptr;
+    /// Scene used for rendering the kitchen view.
+    QGraphicsScene *scene = nullptr;
+    /// Background image item drawn behind all scene elements.
+    QGraphicsPixmapItem *backgroundItem = nullptr;
+    /// Box2D world for particle physics simulation.
+    b2World *world = nullptr;
 
-    QTimer *m_physicsTimer = nullptr;
-    QTimer *m_pourTimer = nullptr;
+    /// Timer driving physics stepping.
+    QTimer *physicsTimer = nullptr;
+    /// Timer controlling particle pouring cadence.
+    QTimer *pourTimer = nullptr;
 
-    ToolType m_currentTool = ToolType::None;
-    bool m_leftMouseDown = false;
-    bool m_isPouring = false;
-    QPointF m_lastMouseScenePos;
+    /// Currently selected tool for interaction.
+    ToolType currentTool = ToolType::None;
+    /// Tracks whether the left mouse button is held.
+    bool leftMouseDown = false;
+    /// Tracks whether particles are actively pouring.
+    bool isPouring = false;
+    /// Last known mouse position in scene coordinates.
+    QPointF lastMouseScenePos;
 
-    QRectF m_bowlArea;
+    /// Scene-space rectangle defining the bowl bounds.
+    QRectF bowlArea;
 
-    b2Body *m_bowlBody = nullptr;
+    /// Static body representing the bowl collision shape.
+    b2Body *bowlBody = nullptr;
 
-    QCursor m_flourCursor;
-    QCursor m_flourCursorPressed;
+    /// Cursor for flour tool (normal state).
+    QCursor flourCursor;
+    /// Cursor for flour tool (pressed state).
+    QCursor flourCursorPressed;
+    /// Cursor for yeast tool (normal state).
+    QCursor yeastCursor;
+    /// Cursor for yeast tool (pressed state).
+    QCursor yeastCursorPressed;
+    /// Cursor for butter tool (normal state).
+    QCursor butterCursor;
+    /// Cursor for butter tool (pressed state).
+    QCursor butterCursorPressed;
+    /// Cursor for sugar tool (normal state).
+    QCursor sugarCursor;
+    /// Cursor for sugar tool (pressed state).
+    QCursor sugarCursorPressed;
+    /// Cursor for salt tool (normal state).
+    QCursor saltCursor;
+    /// Cursor for salt tool (pressed state).
+    QCursor saltCursorPressed;
+    /// Cursor for water tool (normal state).
+    QCursor waterCursor;
+    /// Cursor for water tool (pressed state).
+    QCursor waterCursorPressed;
+    /// Cursor for whisk tool (normal state).
+    QCursor whiskCursor;
+    /// Cursor for whisk tool (pressed state).
+    QCursor whiskCursorPressed;
+    /// Cursor shown when no tool is selected.
+    QCursor handCursor;
 
-    QHash<b2Body *, QGraphicsEllipseItem *> m_particleItems;
+    /// Mapping from physics bodies to their visual particle items.
+    QHash<b2Body *, QGraphicsEllipseItem *> particleItems;
 };
 
 #endif // KITCHENVIEW_H

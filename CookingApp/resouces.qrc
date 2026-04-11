@@ -2,6 +2,14 @@
     <qresource prefix="/">
         <file>bowl.png</file>
         <file>flour.png</file>
+        <file>butter.png</file>
+        <file>salt.png</file>
+        <file>water.png</file>
+        <file>whisk.png</file>
+        <file>yeast.png</file>
+        <file>sugar.png</file>
         <file>scene.png</file>
+        <file>hand.png</file>
+        <file>table.png</file>
     </qresource>
 </RCC>

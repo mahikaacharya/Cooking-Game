@@ -24,45 +24,46 @@ KitchenView::KitchenView(QWidget *parent)
 
 KitchenView::~KitchenView()
 {
-    delete m_world;
+    delete world;
 }
 
+/**
+ * @brief setupScene.
+ *
+ */
 void KitchenView::setupScene()
 {
-    m_scene = new QGraphicsScene(this);
-    setScene(m_scene);
-
+    scene = new QGraphicsScene(this);
+    setScene(scene);
     setRenderHint(QPainter::Antialiasing, true);
     setFrameShape(QFrame::NoFrame);
     setSceneRect(0, 0, 360, 260);
 
+    // Draw background as a scene
     QPixmap background(":/scene.png");
-    if (!background.isNull()) {
-        const QSize targetSize = sceneRect().size().toSize();
-        setBackgroundBrush(background.scaled(
-            targetSize,
-            Qt::KeepAspectRatioByExpanding,
-            Qt::SmoothTransformation
-            ));
-    } else {
-        setBackgroundBrush(QColor(252, 218, 230));
-    }
+    const QSize targetSize = sceneRect().size().toSize();
+    QPixmap scaledBg = background.scaled(
+        targetSize,
+        Qt::IgnoreAspectRatio,
+        Qt::SmoothTransformation
+        );
+    QGraphicsPixmapItem* bgItem = scene->addPixmap(scaledBg);
+    bgItem->setPos(0, 0);
+    bgItem->setZValue(-1);  // keep it behind everything else
 
-    m_bowlArea = QRectF(110, 140, 140, 70);
-
-    QPen bowlPen(QColor(90, 65, 45), 4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
-
-    const double centerX = m_bowlArea.center().x();
-    const double bottomY = m_bowlArea.bottom();
-    const double halfWidth = m_bowlArea.width() * 0.5;
-    const double height = m_bowlArea.height();
+    //Draw the bowl area
+    bowlArea = QRectF(130, 160, 100, 50);
+    QPen bowlPen(QColor(90, 65, 45), 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    const double centerX = bowlArea.center().x();
+    const double bottomY = bowlArea.bottom();
+    const double halfWidth = bowlArea.width() * 0.5;
+    const double height = bowlArea.height();
     const double a = -height / (halfWidth * halfWidth);
-
     QPainterPath bowlPath;
     const int segments = 32;
     for (int i = 0; i <= segments; ++i) {
         const double t = static_cast<double>(i) / static_cast<double>(segments);
-        const double x = m_bowlArea.left() + t * m_bowlArea.width();
+        const double x = bowlArea.left() + t * bowlArea.width();
         const double dx = x - centerX;
         const double y = bottomY + a * dx * dx;
         if (i == 0) {
@@ -71,37 +72,72 @@ void KitchenView::setupScene()
             bowlPath.lineTo(x, y);
         }
     }
-
-    m_scene->addPath(bowlPath, bowlPen);
+    scene->addPath(bowlPath, bowlPen);
 }
 
+/**
+ * @brief drawBackground.
+ *
+ * @param painter Parameter.
+ * @param rect Parameter.
+ */
+void KitchenView::drawBackground(QPainter *painter, const QRectF &rect)
+{
+    // Always stretch the image to fill the entire scene rect
+    QPixmap bg(":/scene.png");
+    painter->drawPixmap(sceneRect().toRect(), bg);
+}
+
+/**
+ * @brief resizeEvent.
+ *
+ * @param event Parameter.
+ */
+void KitchenView::resizeEvent(QResizeEvent *event)
+{
+    QGraphicsView::resizeEvent(event);
+    fitInView(sceneRect(), Qt::KeepAspectRatioByExpanding);
+}
+
+/**
+ * @brief setupWorld.
+ *
+ */
 void KitchenView::setupWorld()
 {
-    m_world = new b2World(b2Vec2(0.0f, 9.8f));
+    world = new b2World(b2Vec2(0.0f, 9.8f));
 }
 
+/**
+ * @brief setupTimers.
+ *
+ */
 void KitchenView::setupTimers()
 {
-    m_physicsTimer = new QTimer(this);
-    connect(m_physicsTimer, &QTimer::timeout, this, &KitchenView::stepPhysics);
-    m_physicsTimer->start(16);
+    physicsTimer = new QTimer(this);
+    connect(physicsTimer, &QTimer::timeout, this, &KitchenView::stepPhysics);
+    physicsTimer->start(16);
 
-    m_pourTimer = new QTimer(this);
-    connect(m_pourTimer, &QTimer::timeout, this, &KitchenView::spawnFlourParticles);
-    m_pourTimer->setInterval(30);
+    pourTimer = new QTimer(this);
+    connect(pourTimer, &QTimer::timeout, this, &KitchenView::spawnIngredientParticles);
+    pourTimer->setInterval(30);
 }
 
+/**
+ * @brief setupBowl.
+ *
+ */
 void KitchenView::setupBowl()
 {
     b2BodyDef bodyDef;
     bodyDef.type = b2_staticBody;
 
-    m_bowlBody = m_world->CreateBody(&bodyDef);
+    bowlBody = world->CreateBody(&bodyDef);
 
-    const double centerX = m_bowlArea.center().x();
-    const double bottomY = m_bowlArea.bottom();
-    const double halfWidth = m_bowlArea.width() * 0.5;
-    const double height = m_bowlArea.height();
+    const double centerX = bowlArea.center().x();
+    const double bottomY = bowlArea.bottom();
+    const double halfWidth = bowlArea.width() * 0.5;
+    const double height = bowlArea.height();
     const double a = -height / (halfWidth * halfWidth);
 
     const int segments = 32;
@@ -110,7 +146,7 @@ void KitchenView::setupBowl()
 
     for (int i = 0; i <= segments; ++i) {
         const double t = static_cast<double>(i) / static_cast<double>(segments);
-        const double x = m_bowlArea.left() + t * m_bowlArea.width();
+        const double x = bowlArea.left() + t * bowlArea.width();
         const double dx = x - centerX;
         const double y = bottomY + a * dx * dx;
         vertices.append(sceneToWorld(QPointF(x, y)));
@@ -118,69 +154,137 @@ void KitchenView::setupBowl()
 
     b2ChainShape chain;
     chain.CreateChain(vertices.constData(), vertices.size());
-    m_bowlBody->CreateFixture(&chain, 0.0f);
+    bowlBody->CreateFixture(&chain, 0.0f);
 }
 
+/**
+ * @brief setupCursors.
+ *
+ */
 void KitchenView::setupCursors()
 {
-    QPixmap flourPixmap(":/flour.png");
-    if (!flourPixmap.isNull()) {
-        const int cursorSize = 100;
-        QPixmap scaled = flourPixmap.scaled(
+    const int cursorSize = 70;
+    const double hotXRatio = 0.6;
+    const double hotYRatio = 0.0;
+    const double pressRotation = 300.0;
+
+    auto buildCursorPair = [cursorSize, hotXRatio, hotYRatio, pressRotation](
+                               const QString &resourcePath,
+                               QCursor &normal,
+                               QCursor &pressed) {
+        QPixmap pixmap(resourcePath);
+        if (pixmap.isNull()) {
+            return;
+        }
+
+        QPixmap scaled = pixmap.scaled(
             cursorSize,
             cursorSize,
             Qt::KeepAspectRatio,
             Qt::SmoothTransformation
             );
-        const int hotX = scaled.width()/2;
-        const int hotY = 0;
-        m_flourCursor = QCursor(scaled, hotX, hotY);
+
+        const int hotX = static_cast<int>(scaled.width() * hotXRatio);
+        const int hotY = static_cast<int>(scaled.height() * hotYRatio);
+        normal = QCursor(scaled, hotX, hotY);
 
         QTransform rotate;
-        rotate.rotate(300.0);
+        rotate.rotate(pressRotation);
         QPixmap rotated = scaled.transformed(rotate, Qt::SmoothTransformation);
-        const int rotHotX = static_cast<int>(rotated.width() * 0.2);
-        const int rotHotY = static_cast<int>(rotated.height() * 0.33);
+        const int rotHotX = static_cast<int>(rotated.width() * 0.30);
+        const int rotHotY = static_cast<int>(rotated.height() * 0.20);
+        pressed = QCursor(rotated, rotHotX, rotHotY);
+    };
 
-        m_flourCursorPressed = QCursor(rotated, rotHotX, rotHotY);
+    buildCursorPair(":/flour.png", flourCursor, flourCursorPressed);
+    buildCursorPair(":/yeast.png", yeastCursor, yeastCursorPressed);
+    buildCursorPair(":/butter.png", butterCursor, butterCursorPressed);
+    buildCursorPair(":/sugar.png", sugarCursor, sugarCursorPressed);
+    buildCursorPair(":/salt.png", saltCursor, saltCursorPressed);
+    buildCursorPair(":/water.png", waterCursor, waterCursorPressed);
+    buildCursorPair(":/whisk.png", whiskCursor, whiskCursorPressed);
+
+    QPixmap handPixmap(":/hand.png");
+    if (!handPixmap.isNull()) {
+        QPixmap scaled = handPixmap.scaled(
+            cursorSize,
+            cursorSize,
+            Qt::KeepAspectRatio,
+            Qt::SmoothTransformation
+            );
+        const int hotX = scaled.width() / 2;
+        const int hotY = scaled.height() / 2;
+        handCursor = QCursor(scaled, hotX, hotY);
     }
 }
 
+/**
+ * @brief updateCursor.
+ *
+ */
 void KitchenView::updateCursor()
 {
-    if (m_currentTool == ToolType::Flour) {
-        if (!m_flourCursor.pixmap().isNull()) {
-            setCursor(m_flourCursor);
-        } else {
-            setCursor(Qt::CrossCursor);
-        }
-    } else if (m_currentTool == ToolType::Mix) {
+    const QCursor *toolCursor = cursorForTool(currentTool, leftMouseDown);
+    if (toolCursor && !toolCursor->pixmap().isNull()) {
+        setCursor(*toolCursor);
+    } else if (isPourTool(currentTool)) {
+        setCursor(Qt::CrossCursor);
+    } else if (currentTool == ToolType::Whisk) {
         setCursor(Qt::OpenHandCursor);
+    } else if (currentTool == ToolType::None) {
+        if (!handCursor.pixmap().isNull()) {
+            setCursor(handCursor);
+        } else {
+            setCursor(Qt::OpenHandCursor);
+        }
     } else {
         unsetCursor();
     }
 }
 
+/**
+ * @brief setCurrentTool.
+ *
+ * @param tool Parameter.
+ */
 void KitchenView::setCurrentTool(ToolType tool)
 {
-    m_currentTool = tool;
+    currentTool = tool;
     updateCursor();
 
-    if (m_currentTool != ToolType::Flour) {
+    if (!isPourTool(currentTool)) {
         stopPouring();
     }
 }
 
+/**
+ * @brief pixelsToMeters.
+ *
+ * @param px Parameter.
+ * @return Result.
+ */
 float KitchenView::pixelsToMeters(float px) const
 {
     return px / kPixelsPerMeter;
 }
 
+/**
+ * @brief metersToPixels.
+ *
+ * @param m Parameter.
+ * @return Result.
+ */
 float KitchenView::metersToPixels(float m) const
 {
     return m * kPixelsPerMeter;
 }
 
+/**
+ * @brief sceneToWorld.
+ *
+ * @param p Parameter.
+ * @return Result.
+ */
 b2Vec2 KitchenView::sceneToWorld(const QPointF &p) const
 {
     return b2Vec2(
@@ -189,6 +293,12 @@ b2Vec2 KitchenView::sceneToWorld(const QPointF &p) const
         );
 }
 
+/**
+ * @brief worldToScene.
+ *
+ * @param p Parameter.
+ * @return Result.
+ */
 QPointF KitchenView::worldToScene(const b2Vec2 &p) const
 {
     return QPointF(
@@ -197,46 +307,140 @@ QPointF KitchenView::worldToScene(const b2Vec2 &p) const
         );
 }
 
+/**
+ * @brief isMouseOverBowl.
+ *
+ * @param scenePos Parameter.
+ * @return Result.
+ */
 bool KitchenView::isMouseOverBowl(const QPointF &scenePos) const
 {
     return true;
 }
 
+/**
+ * @brief isPourTool.
+ *
+ * @param tool Parameter.
+ * @return Result.
+ */
+bool KitchenView::isPourTool(ToolType tool) const
+{
+    switch (tool) {
+    case ToolType::Flour:
+    case ToolType::Yeast:
+    case ToolType::Butter:
+    case ToolType::Sugar:
+    case ToolType::Salt:
+    case ToolType::Water:
+        return true;
+    case ToolType::Whisk:
+    case ToolType::None:
+        return false;
+    }
+    return false;
+}
+
+/**
+ * @brief ingredientColor.
+ *
+ * @param tool Parameter.
+ * @return Result.
+ */
+QColor KitchenView::ingredientColor(ToolType tool) const
+{
+    switch (tool) {
+    case ToolType::Flour:
+        return QColor(248, 248, 240);
+    case ToolType::Yeast:
+        return QColor(150, 105, 70);
+    case ToolType::Butter:
+        return QColor(245, 220, 110);
+    case ToolType::Sugar:
+        return QColor(250, 250, 250);
+    case ToolType::Salt:
+        return QColor(255, 255, 255);
+    case ToolType::Water:
+        return QColor(120, 170, 255);
+    case ToolType::Whisk:
+    case ToolType::None:
+        return QColor(248, 248, 240);
+    }
+    return QColor(248, 248, 240);
+}
+
+const QCursor *KitchenView::cursorForTool(ToolType tool, bool pressed) const
+{
+    switch (tool) {
+    case ToolType::Flour:
+        return pressed ? &flourCursorPressed : &flourCursor;
+    case ToolType::Yeast:
+        return pressed ? &yeastCursorPressed : &yeastCursor;
+    case ToolType::Butter:
+        return pressed ? &butterCursorPressed : &butterCursor;
+    case ToolType::Sugar:
+        return pressed ? &sugarCursorPressed : &sugarCursor;
+    case ToolType::Salt:
+        return pressed ? &saltCursorPressed : &saltCursor;
+    case ToolType::Water:
+        return pressed ? &waterCursorPressed : &waterCursor;
+    case ToolType::Whisk:
+        return pressed ? &whiskCursorPressed : &whiskCursor;
+    case ToolType::None:
+        return nullptr;
+    }
+    return nullptr;
+}
+
+/**
+ * @brief startPouring.
+ *
+ */
 void KitchenView::startPouring()
 {
-    if (m_isPouring) {
+    if (isPouring) {
         return;
     }
 
-    if (m_currentTool != ToolType::Flour) {
+    if (!isPourTool(currentTool)) {
         return;
     }
 
-    if (!isMouseOverBowl(m_lastMouseScenePos)) {
+    if (!isMouseOverBowl(lastMouseScenePos)) {
         return;
     }
 
-    m_isPouring = true;
-    m_pourTimer->start();
+    isPouring = true;
+    pourTimer->start();
 }
 
+/**
+ * @brief stopPouring.
+ *
+ */
 void KitchenView::stopPouring()
 {
-    m_isPouring = false;
-    m_pourTimer->stop();
+    isPouring = false;
+    pourTimer->stop();
 }
 
+/**
+ * @brief mousePressEvent.
+ *
+ * @param event Parameter.
+ */
 void KitchenView::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
-        m_leftMouseDown = true;
-        m_lastMouseScenePos = mapToScene(event->pos());
+        leftMouseDown = true;
+        lastMouseScenePos = mapToScene(event->pos());
 
-        if (m_currentTool == ToolType::Flour && !m_flourCursorPressed.pixmap().isNull()) {
-            setCursor(m_flourCursorPressed);
+        const QCursor *pressedCursor = cursorForTool(currentTool, true);
+        if (pressedCursor && !pressedCursor->pixmap().isNull()) {
+            setCursor(*pressedCursor);
         }
 
-        if (m_currentTool == ToolType::Flour && isMouseOverBowl(m_lastMouseScenePos)) {
+        if (isPourTool(currentTool) && isMouseOverBowl(lastMouseScenePos)) {
             startPouring();
         }
     }
@@ -244,12 +448,17 @@ void KitchenView::mousePressEvent(QMouseEvent *event)
     QGraphicsView::mousePressEvent(event);
 }
 
+/**
+ * @brief mouseMoveEvent.
+ *
+ * @param event Parameter.
+ */
 void KitchenView::mouseMoveEvent(QMouseEvent *event)
 {
-    m_lastMouseScenePos = mapToScene(event->pos());
+    lastMouseScenePos = mapToScene(event->pos());
 
-    if (m_leftMouseDown && m_currentTool == ToolType::Flour) {
-        if (isMouseOverBowl(m_lastMouseScenePos)) {
+    if (leftMouseDown && isPourTool(currentTool)) {
+        if (isMouseOverBowl(lastMouseScenePos)) {
             startPouring();
         } else {
             stopPouring();
@@ -259,10 +468,15 @@ void KitchenView::mouseMoveEvent(QMouseEvent *event)
     QGraphicsView::mouseMoveEvent(event);
 }
 
+/**
+ * @brief mouseReleaseEvent.
+ *
+ * @param event Parameter.
+ */
 void KitchenView::mouseReleaseEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
-        m_leftMouseDown = false;
+        leftMouseDown = false;
         stopPouring();
         updateCursor();
     }
@@ -270,24 +484,22 @@ void KitchenView::mouseReleaseEvent(QMouseEvent *event)
     QGraphicsView::mouseReleaseEvent(event);
 }
 
-void KitchenView::resizeEvent(QResizeEvent *event)
+/**
+ * @brief spawnIngredientParticles.
+ *
+ */
+void KitchenView::spawnIngredientParticles()
 {
-    QGraphicsView::resizeEvent(event);
-    fitInView(sceneRect(), Qt::IgnoreAspectRatio);
-}
-
-void KitchenView::spawnFlourParticles()
-{
-    if (!m_isPouring || m_currentTool != ToolType::Flour) {
+    if (!isPouring || !isPourTool(currentTool)) {
         return;
     }
 
-    if (!isMouseOverBowl(m_lastMouseScenePos)) {
+    if (!isMouseOverBowl(lastMouseScenePos)) {
         stopPouring();
         return;
     }
 
-    const QPointF sourcePos = m_lastMouseScenePos;
+    const QPointF sourcePos = lastMouseScenePos;
 
     for (int i = 0; i < 2; ++i) {
         const double xJitter = QRandomGenerator::global()->generateDouble() * 1.6 - 0.8;
@@ -297,10 +509,16 @@ void KitchenView::spawnFlourParticles()
         spawnPos.rx() += xJitter;
         spawnPos.ry() += yJitter;
 
-        createFlourParticle(spawnPos);
+        createIngredientParticle(spawnPos, ingredientColor(currentTool));
     }
 }
-void KitchenView::createFlourParticle(const QPointF &scenePos)
+/**
+ * @brief createIngredientParticle.
+ *
+ * @param scenePos Parameter.
+ * @param color Parameter.
+ */
+void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor &color)
 {
     b2BodyDef bodyDef;
     bodyDef.type = b2_dynamicBody;
@@ -308,7 +526,7 @@ void KitchenView::createFlourParticle(const QPointF &scenePos)
     bodyDef.linearDamping = 2.2f;
     bodyDef.angularDamping = 1.6f;
 
-    b2Body *body = m_world->CreateBody(&bodyDef);
+    b2Body *body = world->CreateBody(&bodyDef);
 
     b2CircleShape shape;
     const float radiusPx = 1.0f;
@@ -326,54 +544,62 @@ void KitchenView::createFlourParticle(const QPointF &scenePos)
 
     body->ApplyLinearImpulse(b2Vec2(horizontalImpulse, 0.0f), body->GetWorldCenter(), true);
 
-    auto *item = m_scene->addEllipse(-radiusPx, -radiusPx,
-                                     radiusPx * 2.0f, radiusPx * 2.0f,
-                                     QPen(Qt::NoPen),
-                                     QBrush(QColor(248, 248, 240)));
+    auto *item = scene->addEllipse(-radiusPx, -radiusPx,
+                                   radiusPx * 2.0f, radiusPx * 2.0f,
+                                   QPen(Qt::NoPen),
+                                   QBrush(color));
 
     item->setPos(scenePos);
-    m_particleItems.insert(body, item);
+    particleItems.insert(body, item);
 }
+/**
+ * @brief stepPhysics.
+ *
+ */
 void KitchenView::stepPhysics()
 {
-    if (!m_world) {
+    if (!world) {
         return;
     }
 
     applyMixingForces();
-    m_world->Step(kTimeStep, kVelocityIterations, kPositionIterations);
+    world->Step(kTimeStep, kVelocityIterations, kPositionIterations);
     syncGraphics();
     cleanupParticles();
 }
 
+/**
+ * @brief applyMixingForces.
+ *
+ */
 void KitchenView::applyMixingForces()
 {
-    if (m_particleItems.isEmpty()) {
+    if (particleItems.isEmpty()) {
         return;
     }
 
-    if (m_currentTool != ToolType::Mix || !m_leftMouseDown) {
+    if (currentTool != ToolType::Whisk || !leftMouseDown) {
         return;
     }
 
-    const double centerX = m_bowlArea.center().x();
-    const double bottomY = m_bowlArea.bottom();
-    const double halfWidth = m_bowlArea.width() * 0.5;
-    const double height = m_bowlArea.height();
+    const double centerX = bowlArea.center().x();
+    const double bottomY = bowlArea.bottom();
+    const double halfWidth = bowlArea.width() * 0.5;
+    const double height = bowlArea.height();
     const double a = -height / (halfWidth * halfWidth);
 
-    const QPointF mixCenter = m_lastMouseScenePos;
-    if (!m_bowlArea.contains(mixCenter)) {
+    const QPointF mixCenter = lastMouseScenePos;
+    if (!bowlArea.contains(mixCenter)) {
         return;
     }
 
-    const float forceStrength = 0.012f;
+    const float forceStrength = 0.01f;
 
-    for (auto it = m_particleItems.begin(); it != m_particleItems.end(); ++it) {
+    for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
         b2Body *body = it.key();
         const QPointF pos = worldToScene(body->GetPosition());
 
-        if (!m_bowlArea.contains(pos)) {
+        if (!bowlArea.contains(pos)) {
             continue;
         }
 
@@ -397,20 +623,28 @@ void KitchenView::applyMixingForces()
     }
 }
 
+/**
+ * @brief syncGraphics.
+ *
+ */
 void KitchenView::syncGraphics()
 {
-    for (auto it = m_particleItems.begin(); it != m_particleItems.end(); ++it) {
+    for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
         b2Body *body = it.key();
         QGraphicsEllipseItem *item = it.value();
         item->setPos(worldToScene(body->GetPosition()));
     }
 }
 
+/**
+ * @brief cleanupParticles.
+ *
+ */
 void KitchenView::cleanupParticles()
 {
     QList<b2Body *> deadBodies;
 
-    for (auto it = m_particleItems.begin(); it != m_particleItems.end(); ++it) {
+    for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
         const QPointF pos = worldToScene(it.key()->GetPosition());
 
         if (pos.y() > sceneRect().bottom() + 200.0 ||
@@ -421,11 +655,11 @@ void KitchenView::cleanupParticles()
     }
 
     for (b2Body *body : deadBodies) {
-        QGraphicsEllipseItem *item = m_particleItems.take(body);
+        QGraphicsEllipseItem *item = particleItems.take(body);
         if (item) {
-            m_scene->removeItem(item);
+            scene->removeItem(item);
             delete item;
         }
-        m_world->DestroyBody(body);
+        world->DestroyBody(body);
     }
 }
