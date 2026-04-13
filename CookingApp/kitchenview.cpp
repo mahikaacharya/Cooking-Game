@@ -39,6 +39,9 @@ void KitchenView::setupScene()
     setFrameShape(QFrame::NoFrame);
     setSceneRect(0, 0, 360, 260);
 
+    setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+
     // Draw background as a scene
     QPixmap background(":/scene.png");
     const QSize targetSize = sceneRect().size().toSize();

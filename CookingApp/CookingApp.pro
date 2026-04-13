@@ -57,8 +57,7 @@ SOURCES += \
     Box2D/Rope/b2Rope.cpp \
     kitchenview.cpp \
     main.cpp \
-    mainwindow.cpp \
-    prepfoodwindow.cpp
+    mainwindow.cpp
 
 HEADERS += \
     Box2D/Box2D.h \
@@ -109,12 +108,10 @@ HEADERS += \
     Box2D/Dynamics/b2WorldCallbacks.h \
     Box2D/Rope/b2Rope.h \
     kitchenview.h \
-    mainwindow.h \
-    prepfoodwindow.h
+    mainwindow.h
 
 FORMS += \
-    mainwindow.ui \
-    prepfoodwindow.ui
+    mainwindow.ui
 
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin

@@ -14,509 +14,578 @@
    <string>MainWindow</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QStackedWidget" name="stackedWidget">
-    <property name="geometry">
-     <rect>
-      <x>10</x>
-      <y>10</y>
-      <width>1151</width>
-      <height>701</height>
-     </rect>
-    </property>
-    <property name="currentIndex">
-     <number>3</number>
-    </property>
-    <widget class="QWidget" name="mainMenu">
-     <widget class="QWidget" name="verticalLayoutWidget">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>1151</width>
-        <height>701</height>
-       </rect>
+   <property name="sizePolicy">
+    <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+     <horstretch>0</horstretch>
+     <verstretch>0</verstretch>
+    </sizepolicy>
+   </property>
+   <layout class="QVBoxLayout" name="verticalLayout_11">
+    <item>
+     <widget class="QStackedWidget" name="stackedWidget">
+      <property name="sizePolicy">
+       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+        <horstretch>0</horstretch>
+        <verstretch>0</verstretch>
+       </sizepolicy>
       </property>
-      <layout class="QVBoxLayout" name="verticalLayout" stretch="1,1,2,2,2,2,2">
-       <item>
-        <widget class="QLabel" name="label">
-         <property name="text">
-          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;APP NAME HERE&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-         </property>
-         <property name="textFormat">
-          <enum>Qt::TextFormat::RichText</enum>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="instructionsLabel">
-         <property name="text">
-          <string>INSTRUCTIONS HERE</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QFrame" name="breadButton">
-         <property name="layoutDirection">
-          <enum>Qt::LayoutDirection::LeftToRight</enum>
-         </property>
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
-         </property>
-         <widget class="QWidget" name="horizontalLayoutWidget">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>10</y>
-            <width>1121</width>
-            <height>91</height>
-           </rect>
-          </property>
-          <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,4">
-           <item>
-            <widget class="QLabel" name="breadPicture">
-             <property name="text">
-              <string>BREAD PICTURE HERE</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <layout class="QVBoxLayout" name="verticalLayout_2">
-             <item>
-              <widget class="QLabel" name="breadTitle">
-               <property name="text">
-                <string>BREAD TITLE HERE</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="breadDescription">
-               <property name="text">
-                <string>BREAD DESC HERE</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-          </layout>
-         </widget>
-        </widget>
-       </item>
-       <item>
-        <widget class="QFrame" name="cookieButton">
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
-         </property>
-         <widget class="QWidget" name="horizontalLayoutWidget_2">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>10</y>
-            <width>1121</width>
-            <height>91</height>
-           </rect>
-          </property>
-          <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="1,4">
-           <item>
-            <widget class="QLabel" name="cookiePicture">
-             <property name="text">
-              <string>COOKIE PICTURE HERE</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <layout class="QVBoxLayout" name="verticalLayout_3">
-             <item>
-              <widget class="QLabel" name="cookieTitle">
-               <property name="text">
-                <string>COOKIE TITLE HERE</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="cookieDescription">
-               <property name="text">
-                <string>COOKIE DESC HERE</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-          </layout>
-         </widget>
-        </widget>
-       </item>
-       <item>
-        <widget class="QFrame" name="caramelButton">
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
-         </property>
-         <widget class="QWidget" name="horizontalLayoutWidget_3">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>10</y>
-            <width>1121</width>
-            <height>91</height>
-           </rect>
-          </property>
-          <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="1,4">
-           <item>
-            <widget class="QLabel" name="caramelPicture">
-             <property name="text">
-              <string>CARAMEL PICTURE HERE</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <layout class="QVBoxLayout" name="verticalLayout_4">
-             <item>
-              <widget class="QLabel" name="caramelTitle">
-               <property name="text">
-                <string>CARAMEL TITLE HERE</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="caramelDescription">
-               <property name="text">
-                <string>CARAMEL DESC HERE</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-          </layout>
-         </widget>
-        </widget>
-       </item>
-       <item>
-        <widget class="QFrame" name="vinegretteButton">
-         <property name="layoutDirection">
-          <enum>Qt::LayoutDirection::LeftToRight</enum>
-         </property>
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
-         </property>
-         <widget class="QWidget" name="horizontalLayoutWidget_4">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>10</y>
-            <width>1121</width>
-            <height>91</height>
-           </rect>
-          </property>
-          <layout class="QHBoxLayout" name="horizontalLayout_5" stretch="1,4">
-           <item>
-            <widget class="QLabel" name="vinegrettePicture">
-             <property name="text">
-              <string>VINEGRETTE PICTURE HERE</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <layout class="QVBoxLayout" name="verticalLayout_6">
-             <item>
-              <widget class="QLabel" name="vinegretteTitle">
-               <property name="text">
-                <string>VINEGRETTE TITLE HERE</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="vinegretteDescription">
-               <property name="text">
-                <string>VINEGRETTE DESC HERE</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-          </layout>
-         </widget>
-        </widget>
-       </item>
-       <item>
-        <widget class="QFrame" name="cheesecakeButton">
-         <property name="layoutDirection">
-          <enum>Qt::LayoutDirection::LeftToRight</enum>
-         </property>
-         <property name="frameShape">
-          <enum>QFrame::Shape::StyledPanel</enum>
-         </property>
-         <property name="frameShadow">
-          <enum>QFrame::Shadow::Raised</enum>
-         </property>
-         <widget class="QWidget" name="horizontalLayoutWidget_5">
-          <property name="geometry">
-           <rect>
-            <x>10</x>
-            <y>10</y>
-            <width>1121</width>
-            <height>91</height>
-           </rect>
-          </property>
-          <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="1,4">
-           <item>
-            <widget class="QLabel" name="cheesecakePicture">
-             <property name="text">
-              <string>CHEESECAKE PICTURE HERE</string>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <layout class="QVBoxLayout" name="verticalLayout_8">
-             <item>
-              <widget class="QLabel" name="cheesecakeTitle">
-               <property name="text">
-                <string>CHEESECAKE TITLE HERE</string>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QLabel" name="cheesecakeDescription">
-               <property name="text">
-                <string>CHEESECAKE DESC HERE</string>
-               </property>
-              </widget>
-             </item>
-            </layout>
-           </item>
-          </layout>
-         </widget>
-        </widget>
-       </item>
-      </layout>
-     </widget>
-    </widget>
-    <widget class="QWidget" name="tutorialPage">
-     <widget class="QWidget" name="verticalLayoutWidget_2">
-      <property name="geometry">
-       <rect>
-        <x>-1</x>
-        <y>-1</y>
-        <width>1151</width>
-        <height>701</height>
-       </rect>
+      <property name="currentIndex">
+       <number>0</number>
       </property>
-      <layout class="QVBoxLayout" name="verticalLayout_5">
-       <item>
-        <widget class="QLabel" name="recipeTitle">
-         <property name="text">
-          <string>RECIPE TITLE</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QScrollArea" name="scrollArea">
-         <property name="widgetResizable">
-          <bool>true</bool>
-         </property>
-         <widget class="QWidget" name="scrollAreaWidgetContents">
-          <property name="geometry">
-           <rect>
-            <x>0</x>
-            <y>0</y>
-            <width>1147</width>
-            <height>670</height>
-           </rect>
-          </property>
-          <widget class="QWidget" name="verticalLayoutWidget_3">
-           <property name="geometry">
-            <rect>
-             <x>-1</x>
-             <y>-1</y>
-             <width>1151</width>
-             <height>671</height>
-            </rect>
-           </property>
-           <layout class="QVBoxLayout" name="verticalLayout_7" stretch="7,7,1">
-            <item>
-             <widget class="QLabel" name="science">
-              <property name="text">
-               <string>RECIPE SCIENCE</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLabel" name="exampleRecipe">
-              <property name="text">
-               <string>EXAMPLE RECIPE</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <layout class="QHBoxLayout" name="horizontalLayout_4">
-              <item>
-               <widget class="QPushButton" name="returnScienceButton">
-                <property name="text">
-                 <string>Back to Main Menu</string>
-                </property>
-               </widget>
-              </item>
-              <item>
-               <widget class="QPushButton" name="simulateButton">
-                <property name="text">
-                 <string>Go to Simulation</string>
-                </property>
-               </widget>
-              </item>
-             </layout>
-            </item>
-           </layout>
-          </widget>
-         </widget>
-        </widget>
-       </item>
-      </layout>
-     </widget>
-    </widget>
-    <widget class="QWidget" name="simulationPage">
-     <widget class="QWidget" name="verticalLayoutWidget_4">
-      <property name="geometry">
-       <rect>
-        <x>9</x>
-        <y>9</y>
-        <width>1141</width>
-        <height>691</height>
-       </rect>
-      </property>
-      <layout class="QVBoxLayout" name="verticalLayout_9" stretch="1,2,10,1">
-       <item>
-        <widget class="QLabel" name="recipeTitle_2">
-         <property name="text">
-          <string>RECIPE TITLE</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="ingredientSlidersBox"/>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="2,6,2">
+      <widget class="QWidget" name="mainMenu">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <widget class="QWidget" name="verticalLayoutWidget">
+        <property name="geometry">
+         <rect>
+          <x>0</x>
+          <y>0</y>
+          <width>1151</width>
+          <height>701</height>
+         </rect>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout" stretch="1,1,2,2,2,2,2">
          <item>
-          <widget class="QLabel" name="recomendedRecipe">
+          <widget class="QLabel" name="label">
            <property name="text">
-            <string>RECOMENDED RECIPE HERE</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;APP NAME HERE&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="textFormat">
+            <enum>Qt::TextFormat::RichText</enum>
            </property>
           </widget>
          </item>
          <item>
-          <widget class="QFrame" name="frame">
+          <widget class="QLabel" name="instructionsLabel">
+           <property name="text">
+            <string>INSTRUCTIONS HERE</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="breadButton">
+           <property name="layoutDirection">
+            <enum>Qt::LayoutDirection::LeftToRight</enum>
+           </property>
            <property name="frameShape">
             <enum>QFrame::Shape::StyledPanel</enum>
            </property>
            <property name="frameShadow">
             <enum>QFrame::Shadow::Raised</enum>
            </property>
+           <widget class="QWidget" name="horizontalLayoutWidget">
+            <property name="geometry">
+             <rect>
+              <x>10</x>
+              <y>10</y>
+              <width>1121</width>
+              <height>91</height>
+             </rect>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout" stretch="1,4">
+             <item>
+              <widget class="QLabel" name="breadPicture">
+               <property name="text">
+                <string>BREAD PICTURE HERE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_2">
+               <item>
+                <widget class="QLabel" name="breadTitle">
+                 <property name="text">
+                  <string>BREAD TITLE HERE</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="breadDescription">
+                 <property name="text">
+                  <string>BREAD DESC HERE</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
           </widget>
          </item>
          <item>
-          <widget class="QLabel" name="userRecipe">
-           <property name="text">
-            <string>USER RECIPE HERE</string>
+          <widget class="QFrame" name="cookieButton">
+           <property name="frameShape">
+            <enum>QFrame::Shape::StyledPanel</enum>
            </property>
+           <property name="frameShadow">
+            <enum>QFrame::Shadow::Raised</enum>
+           </property>
+           <widget class="QWidget" name="horizontalLayoutWidget_2">
+            <property name="geometry">
+             <rect>
+              <x>10</x>
+              <y>10</y>
+              <width>1121</width>
+              <height>91</height>
+             </rect>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_2" stretch="1,4">
+             <item>
+              <widget class="QLabel" name="cookiePicture">
+               <property name="text">
+                <string>COOKIE PICTURE HERE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_3">
+               <item>
+                <widget class="QLabel" name="cookieTitle">
+                 <property name="text">
+                  <string>COOKIE TITLE HERE</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="cookieDescription">
+                 <property name="text">
+                  <string>COOKIE DESC HERE</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="caramelButton">
+           <property name="frameShape">
+            <enum>QFrame::Shape::StyledPanel</enum>
+           </property>
+           <property name="frameShadow">
+            <enum>QFrame::Shadow::Raised</enum>
+           </property>
+           <widget class="QWidget" name="horizontalLayoutWidget_3">
+            <property name="geometry">
+             <rect>
+              <x>10</x>
+              <y>10</y>
+              <width>1121</width>
+              <height>91</height>
+             </rect>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_3" stretch="1,4">
+             <item>
+              <widget class="QLabel" name="caramelPicture">
+               <property name="text">
+                <string>CARAMEL PICTURE HERE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_4">
+               <item>
+                <widget class="QLabel" name="caramelTitle">
+                 <property name="text">
+                  <string>CARAMEL TITLE HERE</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="caramelDescription">
+                 <property name="text">
+                  <string>CARAMEL DESC HERE</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="vinegretteButton">
+           <property name="layoutDirection">
+            <enum>Qt::LayoutDirection::LeftToRight</enum>
+           </property>
+           <property name="frameShape">
+            <enum>QFrame::Shape::StyledPanel</enum>
+           </property>
+           <property name="frameShadow">
+            <enum>QFrame::Shadow::Raised</enum>
+           </property>
+           <widget class="QWidget" name="horizontalLayoutWidget_4">
+            <property name="geometry">
+             <rect>
+              <x>10</x>
+              <y>10</y>
+              <width>1121</width>
+              <height>91</height>
+             </rect>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_5" stretch="1,4">
+             <item>
+              <widget class="QLabel" name="vinegrettePicture">
+               <property name="text">
+                <string>VINEGRETTE PICTURE HERE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_6">
+               <item>
+                <widget class="QLabel" name="vinegretteTitle">
+                 <property name="text">
+                  <string>VINEGRETTE TITLE HERE</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="vinegretteDescription">
+                 <property name="text">
+                  <string>VINEGRETTE DESC HERE</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
+          </widget>
+         </item>
+         <item>
+          <widget class="QFrame" name="cheesecakeButton">
+           <property name="layoutDirection">
+            <enum>Qt::LayoutDirection::LeftToRight</enum>
+           </property>
+           <property name="frameShape">
+            <enum>QFrame::Shape::StyledPanel</enum>
+           </property>
+           <property name="frameShadow">
+            <enum>QFrame::Shadow::Raised</enum>
+           </property>
+           <widget class="QWidget" name="horizontalLayoutWidget_5">
+            <property name="geometry">
+             <rect>
+              <x>10</x>
+              <y>10</y>
+              <width>1121</width>
+              <height>91</height>
+             </rect>
+            </property>
+            <layout class="QHBoxLayout" name="horizontalLayout_7" stretch="1,4">
+             <item>
+              <widget class="QLabel" name="cheesecakePicture">
+               <property name="text">
+                <string>CHEESECAKE PICTURE HERE</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="verticalLayout_8">
+               <item>
+                <widget class="QLabel" name="cheesecakeTitle">
+                 <property name="text">
+                  <string>CHEESECAKE TITLE HERE</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="cheesecakeDescription">
+                 <property name="text">
+                  <string>CHEESECAKE DESC HERE</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </widget>
           </widget>
          </item>
         </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_9" stretch="5,1">
+       </widget>
+      </widget>
+      <widget class="QWidget" name="tutorialPage">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <widget class="QWidget" name="verticalLayoutWidget_2">
+        <property name="geometry">
+         <rect>
+          <x>-1</x>
+          <y>-1</y>
+          <width>1151</width>
+          <height>701</height>
+         </rect>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_5">
          <item>
-          <spacer name="horizontalSpacer">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-         <item>
-          <widget class="QPushButton" name="submitButton">
+          <widget class="QLabel" name="recipeTitle">
            <property name="text">
-            <string>Submit</string>
+            <string>RECIPE TITLE</string>
            </property>
           </widget>
          </item>
+         <item>
+          <widget class="QScrollArea" name="scrollArea">
+           <property name="widgetResizable">
+            <bool>true</bool>
+           </property>
+           <widget class="QWidget" name="scrollAreaWidgetContents">
+            <property name="geometry">
+             <rect>
+              <x>0</x>
+              <y>0</y>
+              <width>1147</width>
+              <height>670</height>
+             </rect>
+            </property>
+            <widget class="QWidget" name="verticalLayoutWidget_3">
+             <property name="geometry">
+              <rect>
+               <x>-1</x>
+               <y>-1</y>
+               <width>1151</width>
+               <height>671</height>
+              </rect>
+             </property>
+             <layout class="QVBoxLayout" name="verticalLayout_7" stretch="7,7,1">
+              <item>
+               <widget class="QLabel" name="science">
+                <property name="text">
+                 <string>RECIPE SCIENCE</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="exampleRecipe">
+                <property name="text">
+                 <string>EXAMPLE RECIPE</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_4">
+                <item>
+                 <widget class="QPushButton" name="returnScienceButton">
+                  <property name="text">
+                   <string>Back to Main Menu</string>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="simulateButton">
+                  <property name="text">
+                   <string>Go to Simulation</string>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
+              </item>
+             </layout>
+            </widget>
+           </widget>
+          </widget>
+         </item>
         </layout>
-       </item>
-      </layout>
+       </widget>
+      </widget>
+      <widget class="QWidget" name="simulationPage">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_12">
+        <item>
+         <layout class="QVBoxLayout" name="verticalLayout_9" stretch="1,10,1,1">
+          <item>
+           <widget class="QLabel" name="recipeTitle_2">
+            <property name="text">
+             <string>RECIPE TITLE</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="2,10,2">
+            <item>
+             <widget class="QLabel" name="recomendedRecipe">
+              <property name="text">
+               <string>RECOMENDED RECIPE HERE</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QWidget" name="sceneHost" native="true"/>
+            </item>
+            <item>
+             <widget class="QLabel" name="userRecipe">
+              <property name="text">
+               <string>USER RECIPE HERE</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="ingredientShelf">
+            <item>
+             <widget class="QPushButton" name="flourButton">
+              <property name="text">
+               <string>Flour</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="mixButton">
+              <property name="text">
+               <string>Wisk</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="butterButton">
+              <property name="text">
+               <string>Butter</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="waterButton">
+              <property name="text">
+               <string>Water</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="sugarButton">
+              <property name="text">
+               <string>Sugar</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="saltButton">
+              <property name="text">
+               <string>Salt</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="yeastButton">
+              <property name="text">
+               <string>Yeast</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_9" stretch="5,1">
+            <item>
+             <spacer name="horizontalSpacer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item>
+             <widget class="QPushButton" name="submitButton">
+              <property name="text">
+               <string>Submit</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="finalPage">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <widget class="QWidget" name="verticalLayoutWidget_5">
+        <property name="geometry">
+         <rect>
+          <x>9</x>
+          <y>9</y>
+          <width>1141</width>
+          <height>691</height>
+         </rect>
+        </property>
+        <layout class="QVBoxLayout" name="verticalLayout_10" stretch="1,10,1">
+         <item>
+          <widget class="QLabel" name="recipeTitle_3">
+           <property name="text">
+            <string>RECIPE TITLE HERE</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_10">
+           <item>
+            <widget class="QLabel" name="userRecipe_2">
+             <property name="text">
+              <string>USER RECIPE HERE</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="outcome">
+             <property name="text">
+              <string>PASS/FAIL HERE</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_11">
+           <item>
+            <widget class="QPushButton" name="returnMainMenu">
+             <property name="text">
+              <string>Return to Main Menu</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="repeatRecipeButton">
+             <property name="text">
+              <string>Try Again</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+        </layout>
+       </widget>
+      </widget>
      </widget>
-    </widget>
-    <widget class="QWidget" name="finalPage">
-     <widget class="QWidget" name="verticalLayoutWidget_5">
-      <property name="geometry">
-       <rect>
-        <x>9</x>
-        <y>9</y>
-        <width>1141</width>
-        <height>691</height>
-       </rect>
-      </property>
-      <layout class="QVBoxLayout" name="verticalLayout_10" stretch="1,10,1">
-       <item>
-        <widget class="QLabel" name="recipeTitle_3">
-         <property name="text">
-          <string>RECIPE TITLE HERE</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_10">
-         <item>
-          <widget class="QLabel" name="userRecipe_2">
-           <property name="text">
-            <string>USER RECIPE HERE</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="outcome">
-           <property name="text">
-            <string>PASS/FAIL HERE</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_11">
-         <item>
-          <widget class="QPushButton" name="returnMainMenu">
-           <property name="text">
-            <string>Return to Main Menu</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="repeatRecipeButton">
-           <property name="text">
-            <string>Try Again</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-      </layout>
-     </widget>
-    </widget>
-   </widget>
+    </item>
+   </layout>
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>

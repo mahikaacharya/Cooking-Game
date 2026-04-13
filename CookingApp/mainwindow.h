@@ -8,14 +8,13 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include "kitchenview.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
 }
 QT_END_NAMESPACE
-
-class prepFoodWindow;
 
 /**
  * @class MainWindow
@@ -46,9 +45,29 @@ private:
      */
     void setupConnections();
 
+    /**
+     * @brief Creates the kitchen view and embeds it in the dialog.
+     */
+    void setupKitchenView();
+
+    /**
+     * @brief Configures the ingredient tool buttons.
+     */
+    void setupToolButtons();
+
+    /**
+     * @brief Synchronizes button cursors with the active tool cursor.
+     */
+    void syncToolButtonCursors();
+
+    bool eventFilter(QObject *watched, QEvent *event) override;
+
 private:
     /// Pointer to the generated UI object for this window.
     Ui::MainWindow *ui;
+
+    /// Interactive kitchen view hosted within the dialog.
+    KitchenView *kitchenView = nullptr;
 };
 
 #endif // MAINWINDOW_H
