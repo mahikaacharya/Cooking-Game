@@ -55,9 +55,14 @@ SOURCES += \
     Box2D/Dynamics/b2World.cpp \
     Box2D/Dynamics/b2WorldCallbacks.cpp \
     Box2D/Rope/b2Rope.cpp \
+    BreadRecipe.cpp \
+    CaramelRecipe.cpp \
+    CheesecakeRecipe.cpp \
     Ingredient.cpp \
     Recipe.cpp \
     RecipeManager.cpp \
+    SugarCookiesRecipe.cpp \
+    VinaigretteRecipe.cpp \
     kitchenview.cpp \
     main.cpp \
     mainwindow.cpp
