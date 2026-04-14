@@ -123,7 +123,7 @@ void KitchenView::setupTimers()
 
     pourTimer = new QTimer(this);
     connect(pourTimer, &QTimer::timeout, this, &KitchenView::spawnIngredientParticles);
-    pourTimer->setInterval(30);
+    pourTimer->setInterval(50);
 }
 
 /**
@@ -504,16 +504,14 @@ void KitchenView::spawnIngredientParticles()
 
     const QPointF sourcePos = lastMouseScenePos;
 
-    for (int i = 0; i < 2; ++i) {
-        const double xJitter = QRandomGenerator::global()->generateDouble() * 1.6 - 0.8;
-        const double yJitter = QRandomGenerator::global()->generateDouble() * 1.2 - 0.6;
+    const double xJitter = QRandomGenerator::global()->generateDouble() * 1.6 - 0.8;
+    const double yJitter = QRandomGenerator::global()->generateDouble() * 1.2 - 0.6;
 
-        QPointF spawnPos = sourcePos;
-        spawnPos.rx() += xJitter;
-        spawnPos.ry() += yJitter;
+    QPointF spawnPos = sourcePos;
+    spawnPos.rx() += xJitter;
+    spawnPos.ry() += yJitter;
 
-        createIngredientParticle(spawnPos, ingredientColor(currentTool));
-    }
+    createIngredientParticle(spawnPos, ingredientColor(currentTool));
 }
 /**
  * @brief createIngredientParticle.
@@ -554,6 +552,20 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
 
     item->setPos(scenePos);
     particleItems.insert(body, item);
+
+    particleQueue.enqueue(body); // Add particle to the back of Queue
+
+    if (particleQueue.size() > MAX_PARTICLES) {
+        b2Body* oldestBody = particleQueue.dequeue(); // Get the oldest one
+
+        // Check if it still exists in our map (in case it fell off screen and was already deleted)
+        if (particleItems.contains(oldestBody)) {
+            QGraphicsEllipseItem *oldItem = particleItems.take(oldestBody);
+            scene->removeItem(oldItem);
+            delete oldItem;
+            world->DestroyBody(oldestBody);
+        }
+    }
 }
 /**
  * @brief stepPhysics.

@@ -20,6 +20,7 @@
 #include <QVector>
 #include <QMouseEvent>
 #include <Box2D/Box2D.h>
+#include <QQueue>
 
 /**
  * @class KitchenView
@@ -245,6 +246,11 @@ private:
     void cleanupParticles();
 
 private:
+    /// A Queue to only allow a maximum amount of particles on the screen (MAX_PARTICLES). This prevents lag.
+    QQueue<b2Body*> particleQueue;
+    /// The maximum allowedingredient particles shown on screen.
+    const int MAX_PARTICLES = 100;
+
     /// Scene used for rendering the kitchen view.
     QGraphicsScene *scene = nullptr;
     /// Background image item drawn behind all scene elements.

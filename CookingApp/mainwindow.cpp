@@ -40,6 +40,7 @@ void MainWindow::setupToolButtons()
         button->setFixedSize(buttonSize);
         button->setText("");
         button->setFlat(true);
+        button->setCheckable(true);
         button->setStyleSheet(baseStyle + QString(" QPushButton { border-image: url(%1) 0 0 0 0 stretch stretch; }")
                                               .arg(path));
     };
