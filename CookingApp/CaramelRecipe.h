@@ -1,0 +1,4 @@
+#ifndef CARAMELRECIPE_H
+#define CARAMELRECIPE_H
+
+#endif // CARAMELRECIPE_H

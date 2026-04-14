@@ -110,10 +110,15 @@ HEADERS += \
     Box2D/Dynamics/b2World.h \
     Box2D/Dynamics/b2WorldCallbacks.h \
     Box2D/Rope/b2Rope.h \
+    BreadRecipe.h \
+    CaramelRecipe.h \
+    CheesecakeRecipe.h \
     Ingredient.h \
     Recipe.h \
     RecipeData.h \
     RecipeManager.h \
+    SugarCookiesRecipe.h \
+    VinaigretteRecipe.h \
     kitchenview.h \
     mainwindow.h
 
