@@ -1,0 +1,4 @@
+#ifndef RECIPEMANAGER_H
+#define RECIPEMANAGER_H
+
+#endif // RECIPEMANAGER_H
