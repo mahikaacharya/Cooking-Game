@@ -8,6 +8,9 @@
 #include <QTransform>
 #include <QRandomGenerator>
 #include <QResizeEvent>
+#include <QPainter>
+#include <QtMath>
+#include <algorithm>
 
 KitchenView::KitchenView(QWidget *parent)
     : QGraphicsView(parent)
@@ -50,32 +53,34 @@ void KitchenView::setupScene()
         Qt::IgnoreAspectRatio,
         Qt::SmoothTransformation
         );
-    QGraphicsPixmapItem* bgItem = scene->addPixmap(scaledBg);
-    bgItem->setPos(0, 0);
-    bgItem->setZValue(-1);  // keep it behind everything else
+    backgroundItem = scene->addPixmap(scaledBg);
+    backgroundItem->setPos(0, 0);
+    backgroundItem->setZValue(-10);  // Keep it behind everything else.
 
-    //Draw the bowl area
-    bowlArea = QRectF(130, 160, 100, 50);
-    QPen bowlPen(QColor(90, 65, 45), 2, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
-    const double centerX = bowlArea.center().x();
-    const double bottomY = bowlArea.bottom();
-    const double halfWidth = bowlArea.width() * 0.5;
-    const double height = bowlArea.height();
-    const double a = -height / (halfWidth * halfWidth);
-    QPainterPath bowlPath;
-    const int segments = 32;
-    for (int i = 0; i <= segments; ++i) {
-        const double t = static_cast<double>(i) / static_cast<double>(segments);
-        const double x = bowlArea.left() + t * bowlArea.width();
-        const double dx = x - centerX;
-        const double y = bottomY + a * dx * dx;
-        if (i == 0) {
-            bowlPath.moveTo(x, y);
-        } else {
-            bowlPath.lineTo(x, y);
-        }
+    // Place the bowl sprite in the scene.
+    QPixmap bowlPixmap(":/bowl.png");
+    if (!bowlPixmap.isNull()) {
+        const int targetBowlWidth = static_cast<int>(sceneRect().width() * 0.62 * 0.5);
+        QPixmap scaledBowl = bowlPixmap.scaled(
+            targetBowlWidth,
+            targetBowlWidth,
+            Qt::KeepAspectRatio,
+            Qt::SmoothTransformation
+            );
+
+        const qreal bowlRaisePx = 40.0;
+        const QPointF bowlPos(
+            (sceneRect().width() - scaledBowl.width()) * 0.5,
+            sceneRect().bottom() - scaledBowl.height() - 5.0 - bowlRaisePx
+            );
+
+        bowlItem = scene->addPixmap(scaledBowl);
+        bowlItem->setPos(bowlPos);
+        bowlItem->setZValue(-2);
+
+        //Bowl area
+        bowlArea = QRectF(115, 155, 125, 40);
     }
-    scene->addPath(bowlPath, bowlPen);
 }
 
 /**
@@ -86,9 +91,16 @@ void KitchenView::setupScene()
  */
 void KitchenView::drawBackground(QPainter *painter, const QRectF &rect)
 {
+    Q_UNUSED(rect);
     // Always stretch the image to fill the entire scene rect
     QPixmap bg(":/scene.png");
     painter->drawPixmap(sceneRect().toRect(), bg);
+}
+
+void KitchenView::drawForeground(QPainter *painter, const QRectF &rect)
+{
+    Q_UNUSED(rect);
+    renderFluid(painter);
 }
 
 /**
@@ -511,7 +523,7 @@ void KitchenView::spawnIngredientParticles()
     spawnPos.rx() += xJitter;
     spawnPos.ry() += yJitter;
 
-    createIngredientParticle(spawnPos, ingredientColor(currentTool));
+    createIngredientParticle(spawnPos, ingredientColor(currentTool), currentTool);
 }
 /**
  * @brief createIngredientParticle.
@@ -519,7 +531,7 @@ void KitchenView::spawnIngredientParticles()
  * @param scenePos Parameter.
  * @param color Parameter.
  */
-void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor &color)
+void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor &color, ToolType sourceTool)
 {
     b2BodyDef bodyDef;
     bodyDef.type = b2_dynamicBody;
@@ -545,24 +557,42 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
 
     body->ApplyLinearImpulse(b2Vec2(horizontalImpulse, 0.0f), body->GetWorldCenter(), true);
 
-    auto *item = scene->addEllipse(-radiusPx, -radiusPx,
-                                   radiusPx * 2.0f, radiusPx * 2.0f,
-                                   QPen(Qt::NoPen),
-                                   QBrush(color));
+    particleColors.insert(body, color);
 
-    item->setPos(scenePos);
-    particleItems.insert(body, item);
+    if (sourceTool == ToolType::Water) {
+        fluidParticles.insert(body);
+    } else {
+        auto *item = scene->addEllipse(-radiusPx, -radiusPx,
+                                       radiusPx * 2.0f, radiusPx * 2.0f,
+                                       QPen(Qt::NoPen),
+                                       QBrush(color));
+
+        item->setPos(scenePos);
+        particleItems.insert(body, item);
+    }
 
     particleQueue.enqueue(body); // Add particle to the back of Queue
 
     if (particleQueue.size() > MAX_PARTICLES) {
         b2Body* oldestBody = particleQueue.dequeue(); // Get the oldest one
 
-        // Check if it still exists in our map (in case it fell off screen and was already deleted)
+        bool bodyTracked = false;
+        // Check if it still exists in our maps (in case it fell off screen and was already deleted)
         if (particleItems.contains(oldestBody)) {
             QGraphicsEllipseItem *oldItem = particleItems.take(oldestBody);
             scene->removeItem(oldItem);
             delete oldItem;
+            bodyTracked = true;
+        }
+        if (fluidParticles.contains(oldestBody)) {
+            fluidParticles.remove(oldestBody);
+            bodyTracked = true;
+        }
+        if (particleColors.contains(oldestBody)) {
+            particleColors.remove(oldestBody);
+            bodyTracked = true;
+        }
+        if (bodyTracked) {
             world->DestroyBody(oldestBody);
         }
     }
@@ -581,6 +611,7 @@ void KitchenView::stepPhysics()
     world->Step(kTimeStep, kVelocityIterations, kPositionIterations);
     syncGraphics();
     cleanupParticles();
+    viewport()->update();
 }
 
 /**
@@ -589,7 +620,7 @@ void KitchenView::stepPhysics()
  */
 void KitchenView::applyMixingForces()
 {
-    if (particleItems.isEmpty()) {
+    if (particleColors.isEmpty()) {
         return;
     }
 
@@ -597,20 +628,14 @@ void KitchenView::applyMixingForces()
         return;
     }
 
-    const double centerX = bowlArea.center().x();
-    const double bottomY = bowlArea.bottom();
-    const double halfWidth = bowlArea.width() * 0.5;
-    const double height = bowlArea.height();
-    const double a = -height / (halfWidth * halfWidth);
-
     const QPointF mixCenter = lastMouseScenePos;
     if (!bowlArea.contains(mixCenter)) {
         return;
     }
 
-    const float forceStrength = 0.01f;
+    const float forceStrength = 0.009f;
 
-    for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
+    for (auto it = particleColors.cbegin(); it != particleColors.cend(); ++it) {
         b2Body *body = it.key();
         const QPointF pos = worldToScene(body->GetPosition());
 
@@ -659,7 +684,7 @@ void KitchenView::cleanupParticles()
 {
     QList<b2Body *> deadBodies;
 
-    for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
+    for (auto it = particleColors.cbegin(); it != particleColors.cend(); ++it) {
         const QPointF pos = worldToScene(it.key()->GetPosition());
 
         if (pos.y() > sceneRect().bottom() + 200.0 ||
@@ -670,11 +695,139 @@ void KitchenView::cleanupParticles()
     }
 
     for (b2Body *body : deadBodies) {
-        QGraphicsEllipseItem *item = particleItems.take(body);
-        if (item) {
+        if (QGraphicsEllipseItem *item = particleItems.take(body)) {
             scene->removeItem(item);
             delete item;
         }
+        fluidParticles.remove(body);
+        particleColors.remove(body);
         world->DestroyBody(body);
     }
+}
+
+void KitchenView::ensureFluidBuffers()
+{
+    const QSize targetSize = sceneRect().toAlignedRect().size();
+    if (targetSize.isEmpty()) {
+        return;
+    }
+
+    if (fieldSize == targetSize && fluidSurface.size() == targetSize) {
+        return;
+    }
+
+    fieldSize = targetSize;
+    const int pixelCount = fieldSize.width() * fieldSize.height();
+
+    fluidSurface = QImage(fieldSize, QImage::Format_ARGB32_Premultiplied);
+    fluidSurface.fill(Qt::transparent);
+
+    fieldAlpha.resize(pixelCount);
+    fieldRed.resize(pixelCount);
+    fieldGreen.resize(pixelCount);
+    fieldBlue.resize(pixelCount);
+}
+
+void KitchenView::stampFluidParticle(const QPointF &centerPx, float radiusPx)
+{
+    if (fieldSize.isEmpty() || radiusPx <= 0.0f) {
+        return;
+    }
+
+    const float influenceRadius = radiusPx * 2.4f;
+    const float influenceRadiusSq = influenceRadius * influenceRadius;
+    const float baseRadiusSq = radiusPx * radiusPx;
+
+    const int minX = std::max(0, static_cast<int>(std::floor(centerPx.x() - influenceRadius)));
+    const int maxX = std::min(fieldSize.width() - 1, static_cast<int>(std::ceil(centerPx.x() + influenceRadius)));
+    const int minY = std::max(0, static_cast<int>(std::floor(centerPx.y() - influenceRadius)));
+    const int maxY = std::min(fieldSize.height() - 1, static_cast<int>(std::ceil(centerPx.y() + influenceRadius)));
+
+    if (minX > maxX || minY > maxY) {
+        return;
+    }
+
+    for (int y = minY; y <= maxY; ++y) {
+        const float dy = static_cast<float>(y) + 0.5f - static_cast<float>(centerPx.y());
+        for (int x = minX; x <= maxX; ++x) {
+            const float dx = static_cast<float>(x) + 0.5f - static_cast<float>(centerPx.x());
+            const float distSq = dx * dx + dy * dy;
+            if (distSq > influenceRadiusSq) {
+                continue;
+            }
+
+            // Metaball-like falloff
+            const float contribution = baseRadiusSq / (distSq + baseRadiusSq * 0.35f);
+            const int idx = y * fieldSize.width() + x;
+            fieldAlpha[idx] += contribution;
+        }
+    }
+}
+
+void KitchenView::renderFluid(QPainter *painter)
+{
+    if (fluidParticles.isEmpty()) {
+        return;
+    }
+
+    ensureFluidBuffers();
+    if (fieldSize.isEmpty()) {
+        return;
+    }
+
+    std::fill(fieldAlpha.begin(), fieldAlpha.end(), 0.0f);
+    std::fill(fieldRed.begin(), fieldRed.end(), 0.0f);
+    std::fill(fieldGreen.begin(), fieldGreen.end(), 0.0f);
+    std::fill(fieldBlue.begin(), fieldBlue.end(), 0.0f);
+    fluidSurface.fill(Qt::transparent);
+
+    const float metaballRadiusPx = 8.6f * 0.2f;
+    const QColor fluidBlue(144, 213, 255);
+    for (b2Body *body : fluidParticles) {
+        if (!particleColors.contains(body)) {
+            continue;
+        }
+        const QPointF pos = worldToScene(body->GetPosition());
+        stampFluidParticle(pos, metaballRadiusPx);
+    }
+
+    const int width = fieldSize.width();
+    const int height = fieldSize.height();
+    const float minThreshold = 1.15f;
+    const float maxThreshold = 2.35f;
+
+    for (int y = 1; y < height - 1; ++y) {
+        QRgb *row = reinterpret_cast<QRgb *>(fluidSurface.scanLine(y));
+        for (int x = 1; x < width - 1; ++x) {
+            const int idx = y * width + x;
+            const float strength = fieldAlpha[idx];
+            if (strength < minThreshold) {
+                continue;
+            }
+
+            const float normalizedStrength =
+                qBound(0.0f, (strength - minThreshold) / (maxThreshold - minThreshold), 1.0f);
+            float r = static_cast<float>(fluidBlue.red());
+            float g = static_cast<float>(fluidBlue.green());
+            float b = static_cast<float>(fluidBlue.blue());
+
+            const float gx = fieldAlpha[idx + 1] - fieldAlpha[idx - 1];
+            const float gy = fieldAlpha[idx + width] - fieldAlpha[idx - width];
+            const float shade = qBound(0.68f, 0.95f + (-gx * 0.13f - gy * 0.24f), 1.12f);
+
+            r *= shade;
+            g *= shade;
+            b *= shade;
+
+            const int alpha = qBound(0, static_cast<int>(85.0f + normalizedStrength * 135.0f), 255);
+            row[x] = qRgba(
+                qBound(0, static_cast<int>(r), 0),
+                qBound(0, static_cast<int>(g), 0),
+                qBound(0, static_cast<int>(b), 255),
+                alpha
+                );
+        }
+    }
+
+    painter->drawImage(QPoint(0, 0), fluidSurface);
 }
