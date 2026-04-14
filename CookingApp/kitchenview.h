@@ -19,6 +19,9 @@
 #include <QCursor>
 #include <QVector>
 #include <QMouseEvent>
+#include <QImage>
+#include <QSet>
+#include <QSize>
 #include <Box2D/Box2D.h>
 #include <QQueue>
 
@@ -98,6 +101,11 @@ protected:
      *
      */
     void drawBackground(QPainter *painter, const QRectF &rect) override;
+
+    /**
+     * @brief Draws fluid overlays after normal scene elements.
+     */
+    void drawForeground(QPainter *painter, const QRectF &rect) override;
 
 private slots:
     /**
@@ -228,7 +236,7 @@ private:
      * @param scenePos Position in scene coordinates.
      * @param color Fill color for the particle.
      */
-    void createIngredientParticle(const QPointF &scenePos, const QColor &color);
+    void createIngredientParticle(const QPointF &scenePos, const QColor &color, ToolType sourceTool);
 
     /**
      * @brief Applies mixing forces when the whisk tool is active.
@@ -245,6 +253,21 @@ private:
      */
     void cleanupParticles();
 
+    /**
+     * @brief Renders water particles as a smooth fluid surface.
+     */
+    void renderFluid(QPainter *painter);
+
+    /**
+     * @brief Ensures fluid buffers have the current scene size.
+     */
+    void ensureFluidBuffers();
+
+    /**
+     * @brief Adds one water particle contribution to the fluid field.
+     */
+    void stampFluidParticle(const QPointF &centerPx, float radiusPx);
+
 private:
     /// A Queue to only allow a maximum amount of particles on the screen (MAX_PARTICLES). This prevents lag.
     QQueue<b2Body*> particleQueue;
@@ -255,6 +278,8 @@ private:
     QGraphicsScene *scene = nullptr;
     /// Background image item drawn behind all scene elements.
     QGraphicsPixmapItem *backgroundItem = nullptr;
+    /// Bowl image item used to align visuals with collision geometry.
+    QGraphicsPixmapItem *bowlItem = nullptr;
     /// Box2D world for particle physics simulation.
     b2World *world = nullptr;
 
@@ -311,6 +336,19 @@ private:
 
     /// Mapping from physics bodies to their visual particle items.
     QHash<b2Body *, QGraphicsEllipseItem *> particleItems;
+    /// Color assigned to each particle body.
+    QHash<b2Body *, QColor> particleColors;
+    /// Water particles rendered through metaball-like surface extraction.
+    QSet<b2Body *> fluidParticles;
+
+    /// Color output buffer for the fluid surface.
+    QImage fluidSurface;
+    /// Accumulation buffers used by the fluid field renderer.
+    QVector<float> fieldAlpha;
+    QVector<float> fieldRed;
+    QVector<float> fieldGreen;
+    QVector<float> fieldBlue;
+    QSize fieldSize;
 };
 
 #endif // KITCHENVIEW_H

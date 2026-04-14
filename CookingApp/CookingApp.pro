@@ -130,5 +130,4 @@ RESOURCES += \
 
 DISTFILES += \
     Box2D/Box2DConfig.cmake \
-    Box2D/CMakeLists.txt \
-    table.png
+    Box2D/CMakeLists.txt
