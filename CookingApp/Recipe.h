@@ -10,12 +10,12 @@
 class Recipe {
 
 public:
-    Recipe(QString name, QString scienceConcept);
+    Recipe(QString name, QString scienceTopic);
 
     void addIngredient(const Ingredient& ingredient);
 
     QString getName() const;
-    QString getScienceConcept() const;
+    QString getScienceTopic() const;
     QList<Ingredient> getIncredients() const;
 
     struct EvaluationResult {
@@ -27,6 +27,8 @@ public:
     EvaluationResult evaluate(QMap<QString, float> userInputs) const;
 
 protected:
+    QList<Ingredient> m_ingredients;
+
     virtual QString decideOutcome(const QMap<QString, IngredientResult>& results,
                                   const QStringList& warnings) const;
 
@@ -35,7 +37,7 @@ protected:
 
 private:
     QString m_name;
-    QString m_scienceConcept;
+    QString m_scienceTopic;
 };
 
 #endif // RECIPE_H
