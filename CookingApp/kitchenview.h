@@ -25,6 +25,7 @@
 #include <Box2D/Box2D.h>
 #include <QQueue>
 
+
 /**
  * @class KitchenView
  * @brief Graphics view for ingredient interaction and physics simulation.
@@ -48,6 +49,11 @@ public:
         Whisk
     };
 
+    struct ParticleData {
+        QGraphicsItem* visualItem = nullptr;
+        ToolType ingredientType;
+    };
+
     /**
      * @brief Constructs the kitchen view and initializes the scene.
      *
@@ -66,6 +72,13 @@ public:
      * @param tool Tool to activate.
      */
     void setCurrentTool(ToolType tool);
+
+    /**
+     * @brief Calculates the particles of each ingredient inside the bowl.
+     * @return [key, value] where the key is the ingredient, and the value is the amount
+     * of that ingredient inside the bowl.
+     */
+    QMap<ToolType, int> getBowlContents();
 
 protected:
     /**
@@ -272,7 +285,7 @@ private:
     /// A Queue to only allow a maximum amount of particles on the screen (MAX_PARTICLES). This prevents lag.
     QQueue<b2Body*> particleQueue;
     /// The maximum allowedingredient particles shown on screen.
-    const int MAX_PARTICLES = 100;
+    const int MAX_PARTICLES = 500;
 
     /// Scene used for rendering the kitchen view.
     QGraphicsScene *scene = nullptr;
@@ -335,7 +348,7 @@ private:
     QCursor handCursor;
 
     /// Mapping from physics bodies to their visual particle items.
-    QHash<b2Body *, QGraphicsEllipseItem *> particleItems;
+    QMap<b2Body*, ParticleData> particleItems;
     /// Color assigned to each particle body.
     QHash<b2Body *, QColor> particleColors;
     /// Water particles rendered through metaball-like surface extraction.

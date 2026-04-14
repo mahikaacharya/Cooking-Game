@@ -568,7 +568,11 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
                                        QBrush(color));
 
         item->setPos(scenePos);
-        particleItems.insert(body, item);
+        ParticleData pData;
+        pData.visualItem = item;
+        pData.ingredientType = currentTool; // Save what tool made this!
+
+        particleItems.insert(body, pData);
     }
 
     particleQueue.enqueue(body); // Add particle to the back of Queue
@@ -577,11 +581,11 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
         b2Body* oldestBody = particleQueue.dequeue(); // Get the oldest one
 
         bool bodyTracked = false;
-        // Check if it still exists in our maps (in case it fell off screen and was already deleted)
+        // Check if it still exists in our maps in case it fell off screen and was already deleted
         if (particleItems.contains(oldestBody)) {
-            QGraphicsEllipseItem *oldItem = particleItems.take(oldestBody);
-            scene->removeItem(oldItem);
-            delete oldItem;
+            KitchenView::ParticleData oldItem = particleItems.take(oldestBody);
+            scene->removeItem(oldItem.visualItem);
+            delete oldItem.visualItem;
             bodyTracked = true;
         }
         if (fluidParticles.contains(oldestBody)) {
@@ -671,7 +675,7 @@ void KitchenView::syncGraphics()
 {
     for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
         b2Body *body = it.key();
-        QGraphicsEllipseItem *item = it.value();
+        QGraphicsItem *item = it.value().visualItem;
         item->setPos(worldToScene(body->GetPosition()));
     }
 }
@@ -695,7 +699,7 @@ void KitchenView::cleanupParticles()
     }
 
     for (b2Body *body : deadBodies) {
-        if (QGraphicsEllipseItem *item = particleItems.take(body)) {
+        if (QGraphicsItem *item = particleItems.take(body).visualItem) {
             scene->removeItem(item);
             delete item;
         }
@@ -830,4 +834,41 @@ void KitchenView::renderFluid(QPainter *painter)
     }
 
     painter->drawImage(QPoint(0, 0), fluidSurface);
+}
+
+// Calculates the particles of each ingredient inside the bowl.
+// Then returns a [key, value] where the key is the ingredient, and the value is the amount
+// of that ingredient inside the bowl.
+QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
+{
+    // Create a blank scorecard
+    QMap<ToolType, int> accumulator;
+
+    // Initialize the scorecard
+    accumulator[ToolType::Flour] = 0;
+    accumulator[ToolType::Water] = 0;
+    accumulator[ToolType::Butter] = 0;
+    accumulator[ToolType::Salt] = 0;
+    accumulator[ToolType::Sugar] = 0;
+    accumulator[ToolType::Yeast] = 0;
+
+    // Make sure this is slightly smaller than bowl graphic
+    // so it doesn't count things falling outside
+    QRectF measuringZone(140, 170, 80, 40); // Adjust these to fit inside bowlArea
+
+    // Loop through every particle in the simulation
+    for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
+        b2Body* body = it.key();
+        ToolType type = it.value().ingredientType;
+
+        // Where it is on the screen
+        QPointF screenPos = worldToScene(body->GetPosition());
+
+        // If it's inside the measuring zone, add it to the count
+        if (measuringZone.contains(screenPos)) {
+            accumulator[type]++;
+        }
+    }
+
+    return accumulator;
 }
