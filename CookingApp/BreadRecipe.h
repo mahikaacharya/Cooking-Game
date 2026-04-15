@@ -34,11 +34,11 @@ protected:
 
     /**
      * @brief Examines interactions like salt inhibiting yeast or high hydration.
-     * @param inputs Raw weights.
-     * @param results Classified levels.
+     * @param inputs Raw weights inputted by user.
+     * @param results Classified levels used to identify chemistry conflict.
      * @return List of warnings specific to the bread chemistry.
      */
     QStringList examineInteractions(const QMap<QString, float>& inputs,
-                                            const QMap<QString, IngredientResult>& results) const override;
+                                    const QMap<QString, IngredientResult>& results) const override;
 };
 #endif // BREADRECIPE_H
