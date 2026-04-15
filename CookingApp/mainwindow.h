@@ -68,6 +68,13 @@ private:
 
     /// Interactive kitchen view hosted within the dialog.
     KitchenView *kitchenView = nullptr;
+
+    QString recipe;
+
+signals:
+    void recipeSelected(const QString &recipeName);
+    void simulationStarted(const QString &recipeName);
+    void simulationSubmitted(const QString &recipeName);
 };
 
 #endif // MAINWINDOW_H

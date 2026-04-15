@@ -85,33 +85,35 @@ void MainWindow::setupConnections()
             this,
             [this]() {
                 ui->stackedWidget->setCurrentWidget(ui->mainMenu);
+                recipe = "";
             });
     connect(ui->simulateButton,
             &QPushButton::clicked,
             this,
             [this]() {
                 ui->stackedWidget->setCurrentWidget(ui->simulationPage);
-                // TODO EMIT SIMULATION START
+                emit simulationStarted(recipe);
             });
     connect(ui->submitButton,
             &QPushButton::clicked,
             this,
             [this]() {
                 ui->stackedWidget->setCurrentWidget(ui->finalPage);
-                // TODO EMIT SUBMIT SIMULATION
+                emit simulationSubmitted(recipe);
             });
     connect(ui->returnMainMenu,
             &QPushButton::clicked,
             this,
             [this]() {
                 ui->stackedWidget->setCurrentWidget(ui->mainMenu);
+                recipe = "";
             });
     connect(ui->repeatRecipeButton,
             &QPushButton::clicked,
             this,
             [this]() {
                 ui->stackedWidget->setCurrentWidget(ui->simulationPage);
-                // TODO EMIT SIMULATION START
+                emit simulationStarted(recipe);
             });
 
     const QVector<QPair<QPushButton *, KitchenView::ToolType>> toolButtons = {
@@ -167,19 +169,24 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
     if (event->type() == QEvent::MouseButtonPress) {
         if (watched == ui->breadButton) {
             ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            // TODO EMIT BREAD PRESSED
+            recipe = "bread";
+            emit recipeSelected(recipe);
         } else if (watched == ui->cookieButton) {
             ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            // TODO EMIT COOKIE PRESSED
+            recipe = "cookie";
+            emit recipeSelected(recipe);
         } else if (watched == ui->caramelButton) {
             ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            // TODO EMIT CARAMEL PRESSED
+            recipe = "caramel";
+            emit recipeSelected(recipe);
         } else if (watched == ui->vinegretteButton) {
             ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            // TODO EMIT VINEGRETTE PRESSED
+            recipe = "vinegrette";
+            emit recipeSelected(recipe);
         } else if (watched == ui->cheesecakeButton) {
             ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            // TODO EMIT CHEESECAKE PRESSED
+            recipe = "cheesecake";
+            emit recipeSelected(recipe);
         }
     }
     return QMainWindow::eventFilter(watched, event);
