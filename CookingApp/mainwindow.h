@@ -60,6 +60,17 @@ private:
      */
     void syncToolButtonCursors();
 
+    /**
+     * @brief sets the pictures for the main menu buttons
+     */
+    void setupMainMenu();
+
+    /**
+     * @brief allows the QFrames used for the recipes be clicked
+     * @param watched
+     * @param event
+     * @return
+     */
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 private:

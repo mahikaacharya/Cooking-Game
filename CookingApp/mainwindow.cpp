@@ -9,6 +9,7 @@ MainWindow::MainWindow(QWidget *parent)
     , ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+    setupMainMenu();
     setupKitchenView();
     setupToolButtons();
     syncToolButtonCursors();
@@ -18,6 +19,44 @@ MainWindow::MainWindow(QWidget *parent)
 MainWindow::~MainWindow()
 {
     delete ui;
+}
+
+void MainWindow::setupMainMenu()
+{
+    QPixmap pix(":/bread.jpg");
+    pix = pix.scaled(ui->breadPicture->size(),
+                     Qt::KeepAspectRatio,
+                     Qt::SmoothTransformation);
+    ui->breadPicture->setPixmap(pix);
+    ui->breadPicture->setAlignment(Qt::AlignCenter);
+
+    pix = QPixmap(":/cookie.jpg");
+    pix = pix.scaled(ui->cookiePicture->size(),
+                     Qt::KeepAspectRatio,
+                     Qt::SmoothTransformation);
+    ui->cookiePicture->setPixmap(pix);
+    ui->cookiePicture->setAlignment(Qt::AlignCenter);
+
+    pix = QPixmap(":/caramel.jpg");
+    pix = pix.scaled(ui->caramelPicture->size(),
+                     Qt::KeepAspectRatio,
+                     Qt::SmoothTransformation);
+    ui->caramelPicture->setPixmap(pix);
+    ui->caramelPicture->setAlignment(Qt::AlignCenter);
+
+    pix = QPixmap(":/vinegrette.jpg");
+    pix = pix.scaled(ui->vinegrettePicture->size(),
+                     Qt::KeepAspectRatio,
+                     Qt::SmoothTransformation);
+    ui->vinegrettePicture->setPixmap(pix);
+    ui->vinegrettePicture->setAlignment(Qt::AlignCenter);
+
+    pix = QPixmap(":/cheesecake.jpg");
+    pix = pix.scaled(ui->cheesecakePicture->size(),
+                     Qt::KeepAspectRatio,
+                     Qt::SmoothTransformation);
+    ui->cheesecakePicture->setPixmap(pix);
+    ui->cheesecakePicture->setAlignment(Qt::AlignCenter);
 }
 
 void MainWindow::setupKitchenView()

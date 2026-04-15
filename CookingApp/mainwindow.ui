@@ -52,7 +52,7 @@
          <item>
           <widget class="QLabel" name="label">
            <property name="text">
-            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;APP NAME HERE&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:28pt;&quot;&gt;Mama's Cooking Lessons&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
            </property>
            <property name="textFormat">
             <enum>Qt::TextFormat::RichText</enum>
@@ -62,7 +62,7 @@
          <item>
           <widget class="QLabel" name="instructionsLabel">
            <property name="text">
-            <string>INSTRUCTIONS HERE</string>
+            <string>Click on a recipe to learn the science behind making it, then practice making it on your own.</string>
            </property>
           </widget>
          </item>
@@ -99,14 +99,14 @@
                <item>
                 <widget class="QLabel" name="breadTitle">
                  <property name="text">
-                  <string>BREAD TITLE HERE</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;Bread&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QLabel" name="breadDescription">
                  <property name="text">
-                  <string>BREAD DESC HERE</string>
+                  <string>This simple bread recipe will teach you how to make a basic white bread, with a fluffy texture and is perfect for beginners.</string>
                  </property>
                 </widget>
                </item>
@@ -146,14 +146,14 @@
                <item>
                 <widget class="QLabel" name="cookieTitle">
                  <property name="text">
-                  <string>COOKIE TITLE HERE</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;Sugar Cookies&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QLabel" name="cookieDescription">
                  <property name="text">
-                  <string>COOKIE DESC HERE</string>
+                  <string>A sweet way to celebrate any reason. This recipe focuses on the structure of a cookie using both butter and sugar.</string>
                  </property>
                 </widget>
                </item>
@@ -193,14 +193,14 @@
                <item>
                 <widget class="QLabel" name="caramelTitle">
                  <property name="text">
-                  <string>CARAMEL TITLE HERE</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;Caramel Sauce&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QLabel" name="caramelDescription">
                  <property name="text">
-                  <string>CARAMEL DESC HERE</string>
+                  <string>Caramel is not complicated, ingrident-wise, but does get complicated when heating the sugar properly.</string>
                  </property>
                 </widget>
                </item>
@@ -243,14 +243,14 @@
                <item>
                 <widget class="QLabel" name="vinegretteTitle">
                  <property name="text">
-                  <string>VINEGRETTE TITLE HERE</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;Classic Vinegrette&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QLabel" name="vinegretteDescription">
                  <property name="text">
-                  <string>VINEGRETTE DESC HERE</string>
+                  <string>Vinegrette is a delicious salad topping, but knowing how to make it is a little complicated, esspecially when combing oil and vinegar.</string>
                  </property>
                 </widget>
                </item>
@@ -293,14 +293,14 @@
                <item>
                 <widget class="QLabel" name="cheesecakeTitle">
                  <property name="text">
-                  <string>CHEESECAKE TITLE HERE</string>
+                  <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;Classic Cheesecake&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                  </property>
                 </widget>
                </item>
                <item>
                 <widget class="QLabel" name="cheesecakeDescription">
                  <property name="text">
-                  <string>CHEESECAKE DESC HERE</string>
+                  <string>A tasty treat that comes with a slightly complicated feature: setting the filling. But knowing why is just as important.</string>
                  </property>
                 </widget>
                </item>

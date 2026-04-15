@@ -10,5 +10,10 @@
         <file>sugar.png</file>
         <file>scene.png</file>
         <file>hand.png</file>
+        <file>cheesecake.jpg</file>
+        <file>vinegrette.jpg</file>
+        <file>caramel.jpg</file>
+        <file>bread.jpg</file>
+        <file>cookie.jpg</file>
     </qresource>
 </RCC>
