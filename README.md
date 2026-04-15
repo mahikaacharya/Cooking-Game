@@ -22,6 +22,6 @@
 | :--- | :--- | :--- |
 | Recipes | Garnet Jensen | Completed |
 | UI Design | Garnet Jensen | Completed |
-| Logic checking (A class that the recipes are stored in) | Mahika Acharya | Not Started |
+| Logic checking (A class that the recipes are stored in) | Mahika Acharya | Completed |
 | Initial Box2D environment setup | Fernando Lemus & Tuyet Minh Vu | Completed|
 
