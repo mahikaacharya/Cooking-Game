@@ -265,6 +265,8 @@ void KitchenView::updateCursor()
 void KitchenView::setCurrentTool(ToolType tool)
 {
     currentTool = tool;
+    mixingPathActive = false;
+    mixOrbitPhase = 0.0;
     updateCursor();
 
     if (!isPourTool(currentTool)) {
@@ -449,6 +451,10 @@ void KitchenView::mousePressEvent(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         leftMouseDown = true;
         lastMouseScenePos = mapToScene(event->pos());
+        previousMixMouseScenePos = lastMouseScenePos;
+        lastMixForceCenter = lastMouseScenePos;
+        mixingPathActive = false;
+        mixOrbitPhase = 0.0;
 
         const QCursor *pressedCursor = cursorForTool(currentTool, true);
         if (pressedCursor && !pressedCursor->pixmap().isNull()) {
@@ -470,6 +476,7 @@ void KitchenView::mousePressEvent(QMouseEvent *event)
  */
 void KitchenView::mouseMoveEvent(QMouseEvent *event)
 {
+    previousMixMouseScenePos = lastMouseScenePos;
     lastMouseScenePos = mapToScene(event->pos());
 
     if (leftMouseDown && isPourTool(currentTool)) {
@@ -493,6 +500,8 @@ void KitchenView::mouseReleaseEvent(QMouseEvent *event)
     if (event->button() == Qt::LeftButton) {
         leftMouseDown = false;
         stopPouring();
+        mixingPathActive = false;
+        mixOrbitPhase = 0.0;
         updateCursor();
     }
 
@@ -601,9 +610,12 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
         }
     }
 }
+
 /**
- * @brief stepPhysics.
- *
+ * @brief Advances the physics simulation by one time step.
+ * This method handles the core update loop: applying user-driven forces,
+ * stepping the Box2D world, synchronizing the visual sprites with the
+ * physical bodies, and cleaning up out-of-bounds particles.
  */
 void KitchenView::stepPhysics()
 {
@@ -611,52 +623,140 @@ void KitchenView::stepPhysics()
         return;
     }
 
+    // Apply whisking forces based on user interaction
     applyMixingForces();
+
+    // Step the physics world (standard Box2D update)
     world->Step(kTimeStep, kVelocityIterations, kPositionIterations);
+
+    // Update visual QGraphicsItem positions to match Box2D body positions
     syncGraphics();
+
+    // Remove particles that have fallen out of the scene
     cleanupParticles();
+
+    // Trigger a repaint of the viewport for fluid rendering
     viewport()->update();
 }
 
 /**
- * @brief applyMixingForces.
- *
+ * @brief Calculates and applies procedural whisking forces to particles in the bowl.
+ * * This function creates a whisk motion that apply near the mouse position.
+ * It applies three types of forces to nearby particles:
+ * 1. Tangential: Creates a spinning motion.
+ * 2. Inward: Pulls particles toward the center of the bowl.
+ * 3. Sweep: Pushes particles in the direction the whisk is moving.
  */
 void KitchenView::applyMixingForces()
 {
+    // Optimization: Skip if there are no particles to move
     if (particleColors.isEmpty()) {
         return;
     }
 
+    // Only apply forces if the whisk tool is active and the mouse is held down
     if (currentTool != ToolType::Whisk || !leftMouseDown) {
+        mixingPathActive = false;
         return;
     }
 
-    const QPointF mixCenter = lastMouseScenePos;
-    if (!bowlArea.contains(mixCenter)) {
+    // Ensure the mouse is actually within the bowl region
+    if (!bowlArea.contains(lastMouseScenePos)) {
+        mixingPathActive = false;
         return;
     }
 
-    const float forceStrength = 0.009f;
+    // Define the boundaries for the mixing logic
+    const QRectF activeArea = bowlArea.adjusted(10.0, 6.0, -10.0, -8.0);
+    const QPointF bowlCenter = activeArea.center();
 
+    // Clamp mouse positions to stay within the active mixing zone
+    const QPointF clampedMouse(
+        std::clamp(lastMouseScenePos.x(), activeArea.left(), activeArea.right()),
+        std::clamp(lastMouseScenePos.y(), activeArea.top(), activeArea.bottom())
+        );
+    const QPointF clampedPreviousMouse(
+        std::clamp(previousMixMouseScenePos.x(), activeArea.left(), activeArea.right()),
+        std::clamp(previousMixMouseScenePos.y(), activeArea.top(), activeArea.bottom())
+        );
+
+    // Initialize tracking variables if the mixing stroke just started
+    if (!mixingPathActive) {
+        previousMixMouseScenePos = clampedMouse;
+        lastMixForceCenter = clampedMouse;
+        mixingPathActive = true;
+    }
+
+    // Increase rotation speed of the virtual whisk based on mouse movement speed
+    const double mouseTravel = QLineF(clampedPreviousMouse, clampedMouse).length();
+    mixOrbitPhase += 0.28 + std::min(mouseTravel * 0.02, 0.22);
+
+    // Calculate the mix center
+    // mouseBias allows the user to drag the center; orbitOffset adds a procedural figure-8 motion
+    const QPointF mouseBias = (clampedMouse - bowlCenter) * 0.35;
+    const QPointF orbitOffset(
+        std::cos(mixOrbitPhase) * activeArea.width() * 0.18,
+        std::sin(mixOrbitPhase * 1.35) * activeArea.height() * 0.20
+        );
+
+    QPointF mixCenter = bowlCenter + mouseBias + orbitOffset;
+    mixCenter.setX(std::clamp(mixCenter.x(), activeArea.left(), activeArea.right()));
+    mixCenter.setY(std::clamp(mixCenter.y(), activeArea.top(), activeArea.bottom()));
+
+    // Calculate the movement vector of the whisk head
+    QPointF sweepVelocity = mixCenter - lastMixForceCenter;
+    lastMixForceCenter = mixCenter;
+    previousMixMouseScenePos = clampedMouse;
+
+    const double sweepSpeed = std::hypot(sweepVelocity.x(), sweepVelocity.y());
+    QPointF sweepDirection(0.0, 0.0);
+    if (sweepSpeed > 0.001) {
+        sweepDirection = sweepVelocity / sweepSpeed;
+    }
+
+    // Strength constants for the three components of the whisking force
+    const float tangentialStrength = 0.0095f;
+    const float inwardStrength = 0.0038f;
+    const float sweepStrength = 0.0055f;
+    const double whiskReach = activeArea.width() * 0.48; // How far the whisk effect reaches
+
+    // Iterate through all particles and apply forces based on their distance to the mixCenter
     for (auto it = particleColors.cbegin(); it != particleColors.cend(); ++it) {
         b2Body *body = it.key();
         const QPointF pos = worldToScene(body->GetPosition());
 
-        if (!bowlArea.contains(pos)) {
+        // Skip particles that aren't currently in the bowl's active area
+        if (!activeArea.contains(pos)) {
             continue;
         }
 
         const QPointF radial = pos - mixCenter;
         const double distSq = radial.x() * radial.x() + radial.y() * radial.y();
+
+        // Skip particles exactly at the center to avoid division by zero/extreme forces
         if (distSq < 4.0) {
             continue;
         }
 
-        const double invLen = 1.0 / std::sqrt(distSq);
-        const QPointF tangent(-radial.y() * invLen, radial.x() * invLen);
-        const QPointF forceScene = tangent * forceStrength * 60.0;
+        const double dist = std::sqrt(distSq);
+        const double invLen = 1.0 / dist;
 
+        // 1. Tangent vector: Perpendicular to the radius (creates spin)
+        const QPointF tangent(-radial.y() * invLen, radial.x() * invLen);
+
+        // 2. Inward vector: Points toward the bowl center (prevents spill)
+        const QPointF inward = (bowlCenter - pos) * (1.0 / std::max(QLineF(pos, bowlCenter).length(), 1.0));
+
+        // Calculate falloff: particles further from the whisk feel less force
+        const double whiskInfluence = std::clamp(1.0 - dist / whiskReach, 0.18, 1.0);
+
+        // Combine all force components (60.0 is a scaling factor for the physics engine)
+        const QPointF forceScene =
+            tangent * tangentialStrength * whiskInfluence * 60.0 +
+            inward * inwardStrength * whiskInfluence * 60.0 +
+            sweepDirection * sweepStrength * whiskInfluence * 60.0;
+
+        // Apply the calculated force to the Box2D body (converted from pixels to meters)
         body->ApplyForceToCenter(
             b2Vec2(
                 pixelsToMeters(static_cast<float>(forceScene.x())),
@@ -666,7 +766,6 @@ void KitchenView::applyMixingForces()
             );
     }
 }
-
 /**
  * @brief syncGraphics.
  *

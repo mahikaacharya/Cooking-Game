@@ -309,6 +309,14 @@ private:
     bool isPouring = false;
     /// Last known mouse position in scene coordinates.
     QPointF lastMouseScenePos;
+    /// Previous whisk position used to estimate stirring direction.
+    QPointF previousMixMouseScenePos;
+    /// Last computed whisk force center inside the bowl.
+    QPointF lastMixForceCenter;
+    /// Tracks whether the stirring path has been initialized.
+    bool mixingPathActive = false;
+    /// Phase used to move the whisk around the bowl while mixing.
+    qreal mixOrbitPhase = 0.0;
 
     /// Scene-space rectangle defining the bowl bounds.
     QRectF bowlArea;
