@@ -69,6 +69,16 @@ public:
      */
     EvaluationResult evaluate(QMap<QString, float> userInputs) const;
 
+    // For TODO: RECIPE MUST EMIT TITLE, EXPLANATION...
+    QString getScienceExplanation() const { return m_scienceTopic; } // Or a more detailed string
+
+    // For TODO: SIMULATION STARTED CONNECTS TO RECIPE GIVING INGREDIENT INFO
+    // This returns a bitmask/vector of which ingredients are active for this recipe
+    std::vector<bool> getIncludedIngredients() const;
+
+    // Returns a string representation of the "Perfect" ratios for the science page
+    QString getExampleRecipe() const;
+
 protected:
     /**
      * @brief List of components needed for the recipe.

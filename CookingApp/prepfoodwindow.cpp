@@ -73,6 +73,8 @@ void prepFoodWindow::syncToolButtonCursors()
 
 void prepFoodWindow::setupConnections()
 {
+    ui->ingredients->setExclusive(false);
+
     const QVector<QPair<QPushButton *, KitchenView::ToolType>> toolButtons = {
         {ui->flourButton, KitchenView::ToolType::Flour},
         {ui->yeastButton, KitchenView::ToolType::Yeast},

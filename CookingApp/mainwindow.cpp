@@ -1,5 +1,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "kitchenview.h"
+#include "RecipeManager.h"
+#include "Recipe.h"
 
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -90,10 +93,18 @@ void MainWindow::setupToolButtons()
     applyImageButton(ui->flourButton, ":/flour.png");
     applyImageButton(ui->yeastButton, ":/yeast.png");
     applyImageButton(ui->butterButton, ":/butter.png");
+    applyImageButton(ui->creamButton, ":/cream.png");
+    applyImageButton(ui->creamcheeseButton, ":/creamcheese.png");
+    applyImageButton(ui->eggButton, ":/eggs.png");
     applyImageButton(ui->sugarButton, ":/sugar.png");
+    applyImageButton(ui->mustardButton, ":/mustard.png");
+    applyImageButton(ui->oilButton, ":/oil.png");
     applyImageButton(ui->saltButton, ":/salt.png");
+    applyImageButton(ui->vanillaButton, ":/vanilla.png");
     applyImageButton(ui->waterButton, ":/water.png");
+    applyImageButton(ui->vinegarButton, ":/vinegar.png");
     applyImageButton(ui->mixButton, ":/whisk.png");
+    //TODO THERMOMETER VISUAL
 
     ui->recomendedRecipe->setCursor(kitchenView->cursor());
     ui->userRecipe->setCursor(kitchenView->cursor());
@@ -106,21 +117,68 @@ void MainWindow::syncToolButtonCursors()
     ui->flourButton->setCursor(cursor);
     ui->yeastButton->setCursor(cursor);
     ui->butterButton->setCursor(cursor);
+    ui->creamButton->setCursor(cursor);
+    ui->creamcheeseButton->setCursor(cursor);
+    ui->eggButton->setCursor(cursor);
     ui->sugarButton->setCursor(cursor);
+    ui->mustardButton->setCursor(cursor);
+    ui->oilButton->setCursor(cursor);
     ui->saltButton->setCursor(cursor);
+    ui->vanillaButton->setCursor(cursor);
     ui->waterButton->setCursor(cursor);
+    ui->vinegarButton->setCursor(cursor);
     ui->mixButton->setCursor(cursor);
     ui->recomendedRecipe->setCursor(cursor);
     ui->userRecipe->setCursor(cursor);
-}
+
+    ui->thermometer->setRange(70, 360);
+    ui->thermometer->setValue(70);
+    ui->thermometer->setTickPosition(QSlider::TicksBothSides);
+    ui->thermometer->setTickInterval(10);
+    ui->thermometer->setVisible(false);
+    ui->thermometer->setStyleSheet(R"(
+        QSlider::groove:vertical {
+            background: #e0e0e0;
+            width: 10px;
+            border-radius: 5px;
+        }
+
+        QSlider::add-page:vertical {
+            background: qlineargradient(x1:0, y1:1, x2:0, y2:0,
+                                        stop:0 #4444ff, stop:1 #ff0000);
+            border-radius: 5px;
+        }
+
+        QSlider::handle:vertical {
+            background: red;
+            border: 2px solid darkred;
+            height: 20px;
+            width: 20px;
+            margin: -5px;
+            border-radius: 10px;
+        }
+    )");
+    }
 
 void MainWindow::setupConnections()
 {
+    //Enable to check or recheck the button
+    ui->ingredients->setExclusive(false);
+
     ui->breadButton->installEventFilter(this);
     ui->cookieButton->installEventFilter(this);
     ui->caramelButton->installEventFilter(this);
     ui->vinegretteButton->installEventFilter(this);
     ui->cheesecakeButton->installEventFilter(this);
+
+    connect(ui->heatButton,
+            &QPushButton::clicked,
+            this,
+            [this]() {
+                bool isOn = ui->thermometer->isVisible();
+                ui->thermometer->setVisible(!isOn);
+                ui->thermometer->raise();
+            });
 
     connect(ui->returnMainMenuScience,
             &QPushButton::clicked,
@@ -155,34 +213,80 @@ void MainWindow::setupConnections()
                 emit simulationStarted(recipe);
             });
 
-    // TODO RECIPE MUST EMIT TITLE, EXPLENATION, AND EXAMPLE RECIPE
-    // connect(/*recipe object*/,
-    //         /*recipe info emition signal*/,
-    //         this,
-    //         MainWindow::fillSciencePage);
-
-    // TODO SIMULATION STARTED CONNECTS TO RECIPE GIVING INGREIDNET INFO
-    // connect(/*recipe object*/,
-    //         /*recipe ingreident needed emition*/,
-    //         this,
-    //         MainWindow::fillSimulationPage);
-
-    // TODO RESULTS PAGE POPULATES WITH INFO FROM RECIPE
-    // connect(/*recipe object*/,
-    //         /*recipe results signal*/,
-    //         this,
-    //         MainWindow::fillFinalResult);
-
     // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
-    // TODO CONNECT SUBMIT BUTTON WITH RECIPE RESULT LOGIC
+    // TODO CLEAR SIMULATION AFTER SUBMISSION
+
+    connect(this, 
+        &MainWindow::recipeSelected, 
+        this, 
+        [this](QString name) {
+            m_currentRecipe = m_recipeManager.getRecipe(name);
+            if (!m_currentRecipe) return;
+
+            fillSciencePage(
+                m_currentRecipe->getName(),
+                m_currentRecipe->getScienceTopic(),
+                m_currentRecipe->getExampleRecipe()
+                );
+        });
+
+    connect(ui->simulateButton, 
+        &QPushButton::clicked, 
+        this, 
+        [this]() {
+            if (!m_currentRecipe) return;
+
+            fillSimulationPage(
+                m_currentRecipe->getName(),
+                "Target: " + m_currentRecipe->getExampleRecipe(),
+                m_currentRecipe->getIncludedIngredients()
+                );
+        });
+
+    connect(ui->submitButton, 
+        &QPushButton::clicked, 
+        this, 
+        [this]() {
+            if (!m_currentRecipe) return;
+
+            // Final evaluation
+            Recipe::EvaluationResult finalResult = m_currentRecipe->evaluate(m_latestBowlWeights);
+
+            // Populate the final UI page
+            fillFinalResult(
+                m_currentRecipe->getName(),
+                "Simulation Complete", // Or a summary of weights
+                finalResult.outcome + "\n\n" + finalResult.interactionWarnings.join("\n")
+                );
+        });
+
+
+    connect(kitchenView, 
+        &KitchenView::bowlWeightsChanged, 
+        this, 
+        [this](QMap<QString, float> weights) {
+            m_latestBowlWeights = weights; // Keep a local copy for whenever Submit is clicked
+
+            if (m_currentRecipe) {
+                auto result = m_currentRecipe->evaluate(weights);
+                ui->outcome->setText(result.outcome); // Shows "Too dry", "Good", etc. live
+            }
+        });
 
     const QVector<QPair<QPushButton *, KitchenView::ToolType>> toolButtons = {
         {ui->flourButton, KitchenView::ToolType::Flour},
         {ui->yeastButton, KitchenView::ToolType::Yeast},
         {ui->butterButton, KitchenView::ToolType::Butter},
+        {ui->creamButton, KitchenView::ToolType::Cream},
+        {ui->creamcheeseButton, KitchenView::ToolType::CreamCheese},
+        {ui->eggButton, KitchenView::ToolType::Egg},
         {ui->sugarButton, KitchenView::ToolType::Sugar},
+        {ui->mustardButton, KitchenView::ToolType::Mustard},
+        {ui->oilButton, KitchenView::ToolType::Oil},
         {ui->saltButton, KitchenView::ToolType::Salt},
+        {ui->vanillaButton, KitchenView::ToolType::Vanilla},
         {ui->waterButton, KitchenView::ToolType::Water},
+        {ui->vinegarButton, KitchenView::ToolType::Vinegar},
         {ui->mixButton, KitchenView::ToolType::Whisk}
     };
 
@@ -259,6 +363,7 @@ void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentag
 {
     ui->stackedWidget->setCurrentWidget(ui->simulationPage);
     ui->recipeTitle_2->setText(recipeTitle);
+    ui->recomendedRecipe->setText(recipePercentages);
 
     if ((int)(includedIngredients.size()) != 15) {
         throw new invalid_argument("includedIngredients bool array does match total number of ingredient buttons");

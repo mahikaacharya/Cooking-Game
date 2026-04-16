@@ -92,6 +92,7 @@ void KitchenView::setupScene()
 void KitchenView::drawBackground(QPainter *painter, const QRectF &rect)
 {
     Q_UNUSED(rect);
+
     // Always stretch the image to fill the entire scene rect
     QPixmap bg(":/scene.png");
     painter->drawPixmap(sceneRect().toRect(), bg);
@@ -136,6 +137,35 @@ void KitchenView::setupTimers()
     pourTimer = new QTimer(this);
     connect(pourTimer, &QTimer::timeout, this, &KitchenView::spawnIngredientParticles);
     pourTimer->setInterval(50);
+
+    bowlUpdateTimer = new QTimer(this);
+    connect(bowlUpdateTimer, &QTimer::timeout, this, [this]() {
+        // 1. Get the raw particle counts from the physics world
+        QMap<ToolType, int> counts = getBowlContents();
+
+        // 2. Create the weight map with String keys for the Logic Engine
+        QMap<QString, float> weights;
+
+        // --- MAPPING BLOCK: Enum -> String ---
+        // Basics & Bread
+        weights["Flour"]          = static_cast<float>(counts[ToolType::Flour]);
+        weights["Water"]          = static_cast<float>(counts[ToolType::Water]);
+        weights["Yeast"]          = static_cast<float>(counts[ToolType::Yeast]);
+        weights["Salt"]           = static_cast<float>(counts[ToolType::Salt]);
+        weights["Sugar"]          = static_cast<float>(counts[ToolType::Sugar]);
+        weights["Butter"]         = static_cast<float>(counts[ToolType::Butter]);
+        weights["Eggs"]           = static_cast<float>(counts[ToolType::Egg]);
+        weights["Cream Cheese"]   = static_cast<float>(counts[ToolType::CreamCheese]);
+        weights["Vanilla Extract"] = static_cast<float>(counts[ToolType::Vanilla]);
+        weights["Vinegar"]   = static_cast<float>(counts[ToolType::Vinegar]);
+        weights["Oil"]            = static_cast<float>(counts[ToolType::Oil]);
+        weights["Mustard"]        = static_cast<float>(counts[ToolType::Mustard]);
+        weights["Cream"]          = static_cast<float>(counts[ToolType::Cream]);
+
+        // 3. Emit the completed data package
+        emit bowlWeightsChanged(weights);
+    });
+    bowlUpdateTimer->start(500); // Update twice per second for smoothness
 }
 
 /**
@@ -183,7 +213,7 @@ void KitchenView::setupCursors()
     const double hotYRatio = 0.0;
     const double pressRotation = 300.0;
 
-    auto buildCursorPair = [cursorSize, hotXRatio, hotYRatio, pressRotation](
+    auto buildCursorPair = [hotXRatio, hotYRatio, pressRotation](
                                const QString &resourcePath,
                                QCursor &normal,
                                QCursor &pressed) {
@@ -217,6 +247,13 @@ void KitchenView::setupCursors()
     buildCursorPair(":/sugar.png", sugarCursor, sugarCursorPressed);
     buildCursorPair(":/salt.png", saltCursor, saltCursorPressed);
     buildCursorPair(":/water.png", waterCursor, waterCursorPressed);
+    buildCursorPair(":/cream.png", creamCursor, creamCursorPressed);
+    buildCursorPair(":/creamcheese.png", creamCheeseCursor, creamCheeseCursorPressed);
+    buildCursorPair(":/eggs.png", eggCursor, eggCursorPressed);
+    buildCursorPair(":/mustard.png", mustardCursor, mustardCursorPressed);
+    buildCursorPair(":/oil.png", oilCursor, oilCursorPressed);
+    buildCursorPair(":/vinegar.png", vinegarCursor, vinegarCursorPressed);
+    buildCursorPair(":/vanilla.png", vanillaCursor, vanillaCursorPressed);
     buildCursorPair(":/whisk.png", whiskCursor, whiskCursorPressed);
 
     QPixmap handPixmap(":/hand.png");
@@ -332,6 +369,7 @@ QPointF KitchenView::worldToScene(const b2Vec2 &p) const
  */
 bool KitchenView::isMouseOverBowl(const QPointF &scenePos) const
 {
+     Q_UNUSED(scenePos);
     return true;
 }
 
@@ -350,9 +388,46 @@ bool KitchenView::isPourTool(ToolType tool) const
     case ToolType::Sugar:
     case ToolType::Salt:
     case ToolType::Water:
+    case ToolType::Cream:
+    case ToolType::CreamCheese:
+    case ToolType::Egg:
+    case ToolType::Mustard:
+    case ToolType::Oil:
+    case ToolType::Vinegar:
+    case ToolType::Vanilla:
         return true;
     case ToolType::Whisk:
     case ToolType::None:
+        return false;
+    }
+    return false;
+}
+
+/**
+ * @brief isFluidTool.
+ *
+ * @param tool Parameter.
+ * @return Result.
+ */
+bool KitchenView::isFluidTool(ToolType tool) const
+{
+    switch (tool) {
+    case ToolType::Water:
+    case ToolType::Egg:
+    case ToolType::Mustard:
+    case ToolType::Oil:
+    case ToolType::Vinegar:
+    case ToolType::Vanilla:
+        return true;
+    case ToolType::None:
+    case ToolType::Flour:
+    case ToolType::Yeast:
+    case ToolType::Butter:
+    case ToolType::Sugar:
+    case ToolType::Salt:
+    case ToolType::Cream:
+    case ToolType::CreamCheese:
+    case ToolType::Whisk:
         return false;
     }
     return false;
@@ -378,7 +453,21 @@ QColor KitchenView::ingredientColor(ToolType tool) const
     case ToolType::Salt:
         return QColor(255, 255, 255);
     case ToolType::Water:
-        return QColor(120, 170, 255);
+        return QColor(0, 102, 204);
+    case ToolType::Cream:
+        return QColor(247, 240, 222);
+    case ToolType::CreamCheese:
+        return QColor(242, 234, 214);
+    case ToolType::Egg:
+        return QColor(236, 192, 68);
+    case ToolType::Mustard:
+        return QColor(185, 148, 68);
+    case ToolType::Oil:
+        return QColor(244, 226, 140);
+    case ToolType::Vinegar:
+        return QColor(238, 221, 146);
+    case ToolType::Vanilla:
+        return QColor(139, 69, 19);
     case ToolType::Whisk:
     case ToolType::None:
         return QColor(248, 248, 240);
@@ -401,6 +490,20 @@ const QCursor *KitchenView::cursorForTool(ToolType tool, bool pressed) const
         return pressed ? &saltCursorPressed : &saltCursor;
     case ToolType::Water:
         return pressed ? &waterCursorPressed : &waterCursor;
+    case ToolType::Cream:
+        return pressed ? &creamCursorPressed : &creamCursor;
+    case ToolType::CreamCheese:
+        return pressed ? &creamCheeseCursorPressed : &creamCheeseCursor;
+    case ToolType::Egg:
+        return pressed ? &eggCursorPressed : &eggCursor;
+    case ToolType::Mustard:
+        return pressed ? &mustardCursorPressed : &mustardCursor;
+    case ToolType::Oil:
+        return pressed ? &oilCursorPressed : &oilCursor;
+    case ToolType::Vinegar:
+        return pressed ? &vinegarCursorPressed : &vinegarCursor;
+    case ToolType::Vanilla:
+        return pressed ? &vanillaCursorPressed : &vanillaCursor;
     case ToolType::Whisk:
         return pressed ? &whiskCursorPressed : &whiskCursor;
     case ToolType::None:
@@ -567,8 +670,9 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
     body->ApplyLinearImpulse(b2Vec2(horizontalImpulse, 0.0f), body->GetWorldCenter(), true);
 
     particleColors.insert(body, color);
+    particleTypes.insert(body, sourceTool);
 
-    if (sourceTool == ToolType::Water) {
+    if (isFluidTool(sourceTool)) {
         fluidParticles.insert(body);
     } else {
         auto *item = scene->addEllipse(-radiusPx, -radiusPx,
@@ -579,7 +683,7 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
         item->setPos(scenePos);
         ParticleData pData;
         pData.visualItem = item;
-        pData.ingredientType = currentTool; // Save what tool made this!
+        pData.ingredientType = sourceTool;
 
         particleItems.insert(body, pData);
     }
@@ -603,6 +707,10 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
         }
         if (particleColors.contains(oldestBody)) {
             particleColors.remove(oldestBody);
+            bodyTracked = true;
+        }
+        if (particleTypes.contains(oldestBody)) {
+            particleTypes.remove(oldestBody);
             bodyTracked = true;
         }
         if (bodyTracked) {
@@ -741,10 +849,10 @@ void KitchenView::applyMixingForces()
         const double dist = std::sqrt(distSq);
         const double invLen = 1.0 / dist;
 
-        // 1. Tangent vector: Perpendicular to the radius (creates spin)
+        // Tangent vector: Perpendicular to the radius (creates spin)
         const QPointF tangent(-radial.y() * invLen, radial.x() * invLen);
 
-        // 2. Inward vector: Points toward the bowl center (prevents spill)
+        // Inward vector: Points toward the bowl center (prevents spill)
         const QPointF inward = (bowlCenter - pos) * (1.0 / std::max(QLineF(pos, bowlCenter).length(), 1.0));
 
         // Calculate falloff: particles further from the whisk feel less force
@@ -804,10 +912,15 @@ void KitchenView::cleanupParticles()
         }
         fluidParticles.remove(body);
         particleColors.remove(body);
+        particleTypes.remove(body);
         world->DestroyBody(body);
     }
 }
 
+/**
+ * @brief ensureFluidBuffers.
+ *
+ */
 void KitchenView::ensureFluidBuffers()
 {
     const QSize targetSize = sceneRect().toAlignedRect().size();
@@ -822,7 +935,7 @@ void KitchenView::ensureFluidBuffers()
     fieldSize = targetSize;
     const int pixelCount = fieldSize.width() * fieldSize.height();
 
-    fluidSurface = QImage(fieldSize, QImage::Format_ARGB32_Premultiplied);
+    fluidSurface = QImage(fieldSize, QImage::Format_ARGB32);
     fluidSurface.fill(Qt::transparent);
 
     fieldAlpha.resize(pixelCount);
@@ -831,7 +944,14 @@ void KitchenView::ensureFluidBuffers()
     fieldBlue.resize(pixelCount);
 }
 
-void KitchenView::stampFluidParticle(const QPointF &centerPx, float radiusPx)
+/**
+ * @brief stampFluidParticle.
+ *
+ * @param centerPx Parameter.
+ * @param radiusPx Parameter.
+ * @param color Parameter.
+ */
+void KitchenView::stampFluidParticle(const QPointF &centerPx, float radiusPx, const QColor &color)
 {
     if (fieldSize.isEmpty() || radiusPx <= 0.0f) {
         return;
@@ -863,16 +983,23 @@ void KitchenView::stampFluidParticle(const QPointF &centerPx, float radiusPx)
             const float contribution = baseRadiusSq / (distSq + baseRadiusSq * 0.35f);
             const int idx = y * fieldSize.width() + x;
             fieldAlpha[idx] += contribution;
+            fieldRed[idx] += contribution * static_cast<float>(color.red());
+            fieldGreen[idx] += contribution * static_cast<float>(color.green());
+            fieldBlue[idx] += contribution * static_cast<float>(color.blue());
         }
     }
 }
 
+/**
+ * @brief renderFluid.
+ *
+ * @param painter Parameter.
+ */
 void KitchenView::renderFluid(QPainter *painter)
 {
     if (fluidParticles.isEmpty()) {
         return;
     }
-
     ensureFluidBuffers();
     if (fieldSize.isEmpty()) {
         return;
@@ -884,18 +1011,20 @@ void KitchenView::renderFluid(QPainter *painter)
     std::fill(fieldBlue.begin(), fieldBlue.end(), 0.0f);
     fluidSurface.fill(Qt::transparent);
 
-    const float metaballRadiusPx = 8.6f * 0.2f;
-    const QColor fluidBlue(144, 213, 255);
-    for (b2Body *body : fluidParticles) {
+    const float metaballRadiusPx = 8.6f* 0.2f;
+
+    for (b2Body *body : std::as_const(fluidParticles)) {
         if (!particleColors.contains(body)) {
             continue;
         }
         const QPointF pos = worldToScene(body->GetPosition());
-        stampFluidParticle(pos, metaballRadiusPx);
+        stampFluidParticle(pos, metaballRadiusPx, particleColors.value(body));
     }
 
     const int width = fieldSize.width();
     const int height = fieldSize.height();
+
+    // fieldAlpha is always >= minThreshold below this, safe to divide
     const float minThreshold = 1.15f;
     const float maxThreshold = 2.35f;
 
@@ -910,22 +1039,27 @@ void KitchenView::renderFluid(QPainter *painter)
 
             const float normalizedStrength =
                 qBound(0.0f, (strength - minThreshold) / (maxThreshold - minThreshold), 1.0f);
-            float r = static_cast<float>(fluidBlue.red());
-            float g = static_cast<float>(fluidBlue.green());
-            float b = static_cast<float>(fluidBlue.blue());
 
-            const float gx = fieldAlpha[idx + 1] - fieldAlpha[idx - 1];
-            const float gy = fieldAlpha[idx + width] - fieldAlpha[idx - width];
-            const float shade = qBound(0.68f, 0.95f + (-gx * 0.13f - gy * 0.24f), 1.12f);
+            // Weighted average colour for this field cell
+            float r = fieldRed[idx] / strength;
+            float g = fieldGreen[idx] / strength;
+            float b = fieldBlue[idx] / strength;
 
+            // Central-difference gradient for cheap specular shading
+            const float gx = fieldAlpha[idx + 1]     - fieldAlpha[idx - 1];
+            const float gy = fieldAlpha[idx + width]  - fieldAlpha[idx - width];
+
+            //Clamp shade to [0, 1] so r/g/b stay in [0, 255] before the cast,
+            // preventing silent luminance clipping from shade values above 1.0
+            const float shade = qBound(0.68f, 0.95f + (-gx * 0.13f - gy * 0.24f), 1.0f);
             r *= shade;
             g *= shade;
             b *= shade;
 
             const int alpha = qBound(0, static_cast<int>(85.0f + normalizedStrength * 135.0f), 255);
             row[x] = qRgba(
-                qBound(0, static_cast<int>(r), 0),
-                qBound(0, static_cast<int>(g), 0),
+                qBound(0, static_cast<int>(r), 255),
+                qBound(0, static_cast<int>(g), 255),
                 qBound(0, static_cast<int>(b), 255),
                 alpha
                 );
@@ -949,18 +1083,25 @@ void KitchenView::getBowlContents()
     accumulator["Salt"] = 0;
     accumulator["Sugar"] = 0;
     accumulator["Yeast"] = 0;
+    accumulator["Cream"] = 0;
+    accumulator["CreamCheese"] = 0;
+    accumulator["Egg"] = 0;
+    accumulator["Mustard"]] = 0;
+    accumulator["Oil"] = 0;
+    accumulator["Vinegar"] = 0;
+    accumulator["Vanilla"] = 0;
 
     // Make sure this is slightly smaller than bowl graphic
     // so it doesn't count things falling outside
     QRectF measuringZone(140, 170, 80, 40); // Adjust these to fit inside bowlArea
 
     // Loop through every particle in the simulation
-    for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
+    for (auto it = particleTypes.cbegin(); it != particleTypes.cend(); ++it) {
         b2Body* body = it.key();
-        ToolType type = it.value().ingredientType;
+        ToolType type = it.value();
 
         // Where it is on the screen
-        QPointF screenPos = worldToScene(body->GetPosition());
+        const QPointF screenPos = worldToScene(body->GetPosition());
 
         // If it's inside the measuring zone, figure out its name and add to the count
         if (measuringZone.contains(screenPos)) {
@@ -974,6 +1115,13 @@ void KitchenView::getBowlContents()
             case ToolType::Salt:   ingredientName = "Salt";   break;
             case ToolType::Sugar:  ingredientName = "Sugar";  break;
             case ToolType::Yeast:  ingredientName = "Yeast";  break;
+            case ToolType::Cream: ingredientName = "Cream"; break;
+            case ToolType::CreamCheese: ingredientName = "creamCheese"; break;
+            case ToolType::Egg: ingredientName = "Egg"; break;
+            case ToolType::Mustard: ingredientName = "Mustard"; break;
+            case ToolType::Oil: ingredientName = "Oil"; break;
+            case ToolType::Vinegar: ingredientName = "Vinegar"; break;
+            case ToolType::Vanilla: ingredientName = "Vanilla"; break;
             default: continue; // Skip if it's not any of these
             }
 
