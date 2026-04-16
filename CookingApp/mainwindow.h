@@ -9,6 +9,9 @@
 
 #include <QMainWindow>
 #include "kitchenview.h"
+#include <vector>
+
+using std::vector;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -86,6 +89,12 @@ signals:
     void recipeSelected(const QString &recipeName);
     void simulationStarted(const QString &recipeName);
     void simulationSubmitted(const QString &recipeName);
+    void recipeInfo(const QString &recipeName);
+
+public slots:
+    void fillSciencePage(QString recipeTitle, QString recipeScience, QString exampleRecipe);
+    void fillSimulationPage(QString recipeTitle, QString recipePercentages, vector<bool> includedIngredients);
+    void fillFinalResult(QString recipeTitle, QString userRecipe, QString results);
 };
 
 #endif // MAINWINDOW_H
