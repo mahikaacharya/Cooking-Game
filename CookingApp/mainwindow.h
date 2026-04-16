@@ -8,8 +8,12 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include "kitchenview.h"
 #include <vector>
+
+#include "kitchenview.h"
+#include "RecipeManager.h"
+#include "Recipe.h"
+#include "RecipeData.h"
 
 using std::vector;
 
@@ -84,6 +88,10 @@ private:
     KitchenView *kitchenView = nullptr;
 
     QString recipe;
+
+    RecipeManager m_recipeManager;       // Holds all 5 recipes
+    Recipe* m_currentRecipe = nullptr;   // Tracks which recipe the user picked
+    QMap<QString, float> m_latestBowlWeights; // Stores the data coming from Box2D
 
 signals:
     void recipeSelected(const QString &recipeName);

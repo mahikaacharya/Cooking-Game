@@ -138,6 +138,10 @@ private slots:
      */
     void spawnIngredientParticles();
 
+
+signals:
+    void bowlWeightsChanged(const QMap<QString, float>& weights);
+
 private:
     static constexpr float kPixelsPerMeter = 30.0f;
     static constexpr float kTimeStep = 1.0f / 60.0f;
@@ -423,6 +427,12 @@ private:
     QVector<float> fieldGreen;
     QVector<float> fieldBlue;
     QSize fieldSize;
+
+    // This defines the timer variable
+    QTimer *bowlUpdateTimer;
+
+    // Also make sure you have this for storing latest data
+    QMap<QString, float> m_latestBowlWeights;
 };
 
 #endif // KITCHENVIEW_H
