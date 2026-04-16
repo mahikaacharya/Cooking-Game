@@ -1,1 +1,70 @@
 #include "VinaigretteRecipe.h"
+
+VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification") {
+
+    addIngredient(Ingredient("Oil", "%",
+                             {100.0f, 200.0f, 400.0f, 450.0f},
+                             {
+                                 {Level::CriticalLow,  "0-100%: just flavored vinegar, not a dressing."},
+                                 {Level::Low,          "100-200%: doesn't coat food, too acidic and harsh."},
+                                 {Level::Good,         "200-400%: best ratio, coats food well."},
+                                 {Level::High,         "400-450%: thick and creamy, very little acidity."},
+                                 {Level::CriticalHigh, "450%+: just lightly flavored oil. Critical failure."}
+                             }
+                             ));
+
+    addIngredient(Ingredient("Salt", "%",
+                             {0.0f, 1.0f, 2.0f, 5.0f},
+                             {
+                                 {Level::CriticalLow,  "No salt: flat, underdeveloped flavor."},
+                                 {Level::Low,          "0-1%: slightly less flavorful but acceptable."},
+                                 {Level::Good,         "1-2%: good flavor balance."},
+                                 {Level::High,         "2-5%: metallic and gross."},
+                                 {Level::CriticalHigh, "5%+: inedible. Critical failure."}
+                             }
+                             ));
+
+    addIngredient(Ingredient("Mustard", "%",
+                             {18.0f, 18.0f, 75.0f, 75.0f},
+                             {
+                                 {Level::CriticalLow,  "0-18%: oil and vinegar separate in minutes, poor emulsification."},
+                                 {Level::Low,          "0-18%: weak emulsifier, dressing separates quickly."},
+                                 {Level::Good,         "18-75%: good emulsification, ratio depends on desired flavor."},
+                                 {Level::High,         "18-75%: strong emulsifier, stable dressing."},
+                                 {Level::CriticalHigh, "75%+: too much mustard, just oily mustard at this point."}
+                             }
+                             ));
+}
+
+QStringList VinaigretteRecipe::examineInteractions(const QMap<QString, float>& inputs,
+                                                   const QMap<QString, IngredientResult>& results) const {
+    QStringList warnings;
+    float oil     = inputs.value("Oil", 0.0f);
+    float mustard = inputs.value("Mustard", 0.0f);
+
+    if (oil > 400.0f && mustard < 18.0f)
+        warnings << "High oil + low mustard: dressing will separate almost immediately.";
+    if (oil < 200.0f && mustard > 75.0f)
+        warnings << "Low oil + high mustard: overwhelmingly mustardy with barely any dressing.";
+    if (mustard < 18.0f)
+        warnings << "Without enough mustard the mixture separates too easily — constant agitation required.";
+
+    return warnings;
+}
+
+QString VinaigretteRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
+                                         const QStringList& warnings) const {
+    for (auto it = results.begin(); it != results.end(); ++it)
+        if (it.value().isCritical())
+            return "Critical failure — your vinaigrette won't hold together.";
+
+    if (!warnings.isEmpty())
+        return "Your vinaigrette will have emulsification or flavor issues.";
+
+    if (results.value("Oil").level == Level::High)
+        return "Thick, creamy dressing — great for dipping or heavier salads.";
+    if (results.value("Oil").level == Level::Low)
+        return "Light, acidic dressing — sharp flavor, good for delicate greens.";
+
+    return "Well-balanced vinaigrette — good emulsification and flavor!";
+}
