@@ -1,5 +1,8 @@
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
+#include "kitchenview.h"
+#include "RecipeManager.h"
+#include "Recipe.h"
 
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -178,11 +181,14 @@ void MainWindow::setupConnections()
     //         this,
     //         MainWindow::fillSciencePage);
 
+
     // TODO SIMULATION STARTED CONNECTS TO RECIPE GIVING INGREIDNET INFO
     // connect(/*recipe object*/,
     //         /*recipe ingreident needed emition*/,
     //         this,
     //         MainWindow::fillSimulationPage);
+
+    // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
 
     // TODO RESULTS PAGE POPULATES WITH INFO FROM RECIPE
     // connect(/*recipe object*/,
@@ -190,8 +196,52 @@ void MainWindow::setupConnections()
     //         this,
     //         MainWindow::fillFinalResult);
 
-    // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
     // TODO CONNECT SUBMIT BUTTON WITH RECIPE RESULT LOGIC
+
+    connect(this, &MainWindow::recipeSelected, this, [this](QString name) {
+        m_currentRecipe = m_recipeManager.getRecipe(name);
+        if (!m_currentRecipe) return;
+
+        fillSciencePage(
+            m_currentRecipe->getName(),
+            m_currentRecipe->getScienceTopic(),
+            m_currentRecipe->getExampleRecipe()
+            );
+    });
+
+    connect(ui->simulateButton, &QPushButton::clicked, this, [this]() {
+        if (!m_currentRecipe) return;
+
+        fillSimulationPage(
+            m_currentRecipe->getName(),
+            "Target: " + m_currentRecipe->getExampleRecipe(),
+            m_currentRecipe->getIncludedIngredients()
+            );
+    });
+
+    connect(ui->submitButton, &QPushButton::clicked, this, [this]() {
+        if (!m_currentRecipe) return;
+
+        // Final evaluation
+        Recipe::EvaluationResult finalResult = m_currentRecipe->evaluate(m_latestBowlWeights);
+
+        // Populate the final UI page
+        fillFinalResult(
+            m_currentRecipe->getName(),
+            "Simulation Complete", // Or a summary of weights
+            finalResult.outcome + "\n\n" + finalResult.interactionWarnings.join("\n")
+            );
+    });
+
+
+    connect(kitchenView, &KitchenView::bowlWeightsChanged, this, [this](QMap<QString, float> weights) {
+        m_latestBowlWeights = weights; // Keep a local copy for whenever Submit is clicked
+
+        if (m_currentRecipe) {
+            auto result = m_currentRecipe->evaluate(weights);
+            ui->outcome->setText(result.outcome); // Shows "Too dry", "Good", etc. live
+        }
+    });
 
     const QVector<QPair<QPushButton *, KitchenView::ToolType>> toolButtons = {
         {ui->flourButton, KitchenView::ToolType::Flour},

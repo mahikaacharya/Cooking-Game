@@ -45,3 +45,24 @@ QString Recipe::decideOutcome(const QMap<QString, IngredientResult>& results, co
 QStringList Recipe::examineInteractions(const QMap<QString, float>& inputs, const QMap<QString, IngredientResult>& results) const {
     return {}; // base class so has no interactions
 }
+
+std::vector<bool> Recipe::getIncludedIngredients() const {
+    // Order matches your UI buttons: Flour, Yeast, Butter, Cream, CreamCheese, etc.
+    std::vector<QString> uiOrder = {
+        "Flour", "Yeast", "Butter", "Cream", "Cream Cheese", "Egg",
+        "Sugar", "Mustard", "Oil", "Salt", "Vanilla", "Water", "Vinegar"
+    };
+
+    std::vector<bool> visibility(15, false); // 15 buttons total
+
+    for(int i = 0; i < uiOrder.size(); ++i) {
+        for(const auto& ing : m_ingredients) {
+            if(ing.getName() == uiOrder[i]) {
+                visibility[i] = true;
+                break;
+            }
+        }
+    }
+    visibility[13] = true; // Always show Whisk/Mix
+    return visibility;
+}

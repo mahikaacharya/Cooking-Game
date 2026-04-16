@@ -137,6 +137,35 @@ void KitchenView::setupTimers()
     pourTimer = new QTimer(this);
     connect(pourTimer, &QTimer::timeout, this, &KitchenView::spawnIngredientParticles);
     pourTimer->setInterval(50);
+
+    bowlUpdateTimer = new QTimer(this);
+    connect(bowlUpdateTimer, &QTimer::timeout, this, [this]() {
+        // 1. Get the raw particle counts from the physics world
+        QMap<ToolType, int> counts = getBowlContents();
+
+        // 2. Create the weight map with String keys for the Logic Engine
+        QMap<QString, float> weights;
+
+        // --- MAPPING BLOCK: Enum -> String ---
+        // Basics & Bread
+        weights["Flour"]          = static_cast<float>(counts[ToolType::Flour]);
+        weights["Water"]          = static_cast<float>(counts[ToolType::Water]);
+        weights["Yeast"]          = static_cast<float>(counts[ToolType::Yeast]);
+        weights["Salt"]           = static_cast<float>(counts[ToolType::Salt]);
+        weights["Sugar"]          = static_cast<float>(counts[ToolType::Sugar]);
+        weights["Butter"]         = static_cast<float>(counts[ToolType::Butter]);
+        weights["Eggs"]           = static_cast<float>(counts[ToolType::Egg]);
+        weights["Cream Cheese"]   = static_cast<float>(counts[ToolType::CreamCheese]);
+        weights["Vanilla Extract"] = static_cast<float>(counts[ToolType::Vanilla]);
+        weights["Vinegar"]   = static_cast<float>(counts[ToolType::Vinegar]);
+        weights["Oil"]            = static_cast<float>(counts[ToolType::Oil]);
+        weights["Mustard"]        = static_cast<float>(counts[ToolType::Mustard]);
+        weights["Cream"]          = static_cast<float>(counts[ToolType::Cream]);
+
+        // 3. Emit the completed data package
+        emit bowlWeightsChanged(weights);
+    });
+    bowlUpdateTimer->start(500); // Update twice per second for smoothness
 }
 
 /**
