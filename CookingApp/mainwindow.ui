@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1301</width>
+    <width>1560</width>
     <height>774</height>
    </rect>
   </property>
@@ -378,11 +378,18 @@
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="2,10,2">
+           <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="2,0,10,2">
             <item>
              <widget class="QLabel" name="recomendedRecipe">
               <property name="text">
                <string>RECOMENDED RECIPE HERE</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QSlider" name="thermometer">
+              <property name="orientation">
+               <enum>Qt::Orientation::Vertical</enum>
               </property>
              </widget>
             </item>

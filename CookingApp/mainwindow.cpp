@@ -101,6 +101,7 @@ void MainWindow::setupToolButtons()
     applyImageButton(ui->waterButton, ":/water.png");
     applyImageButton(ui->vinegarButton, ":/vinegar.png");
     applyImageButton(ui->mixButton, ":/whisk.png");
+    //TODO THERMOMETER VISUAL
 
     ui->recomendedRecipe->setCursor(kitchenView->cursor());
     ui->userRecipe->setCursor(kitchenView->cursor());
@@ -126,7 +127,35 @@ void MainWindow::syncToolButtonCursors()
     ui->mixButton->setCursor(cursor);
     ui->recomendedRecipe->setCursor(cursor);
     ui->userRecipe->setCursor(cursor);
-}
+
+    ui->thermometer->setRange(70, 360);
+    ui->thermometer->setValue(70);
+    ui->thermometer->setTickPosition(QSlider::TicksBothSides);
+    ui->thermometer->setTickInterval(10);
+    ui->thermometer->setVisible(false);
+    ui->thermometer->setStyleSheet(R"(
+        QSlider::groove:vertical {
+            background: #e0e0e0;
+            width: 10px;
+            border-radius: 5px;
+        }
+
+        QSlider::add-page:vertical {
+            background: qlineargradient(x1:0, y1:1, x2:0, y2:0,
+                                        stop:0 #4444ff, stop:1 #ff0000);
+            border-radius: 5px;
+        }
+
+        QSlider::handle:vertical {
+            background: red;
+            border: 2px solid darkred;
+            height: 20px;
+            width: 20px;
+            margin: -5px;
+            border-radius: 10px;
+        }
+    )");
+    }
 
 void MainWindow::setupConnections()
 {
@@ -138,6 +167,15 @@ void MainWindow::setupConnections()
     ui->caramelButton->installEventFilter(this);
     ui->vinegretteButton->installEventFilter(this);
     ui->cheesecakeButton->installEventFilter(this);
+
+    connect(ui->heatButton,
+            &QPushButton::clicked,
+            this,
+            [this]() {
+                bool isOn = ui->thermometer->isVisible();
+                ui->thermometer->setVisible(!isOn);
+                ui->thermometer->raise();
+            });
 
     connect(ui->returnMainMenuScience,
             &QPushButton::clicked,
@@ -190,7 +228,7 @@ void MainWindow::setupConnections()
     //         this,
     //         MainWindow::fillFinalResult);
 
-    // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
+    // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE (including heat)
     // TODO CONNECT SUBMIT BUTTON WITH RECIPE RESULT LOGIC
     // TODO CLEAR SIMULATION AFTER SUBMISSION
 
