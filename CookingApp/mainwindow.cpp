@@ -175,6 +175,7 @@ void MainWindow::setupConnections()
 
     // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
     // TODO CONNECT SUBMIT BUTTON WITH RECIPE RESULT LOGIC
+    // TODO CLEAR SIMULATION AFTER SUBMISSION
 
     const QVector<QPair<QPushButton *, KitchenView::ToolType>> toolButtons = {
         {ui->flourButton, KitchenView::ToolType::Flour},
@@ -259,6 +260,7 @@ void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentag
 {
     ui->stackedWidget->setCurrentWidget(ui->simulationPage);
     ui->recipeTitle_2->setText(recipeTitle);
+    ui->recomendedRecipe->setText(recipePercentages);
 
     if ((int)(includedIngredients.size()) != 15) {
         throw new invalid_argument("includedIngredients bool array does match total number of ingredient buttons");
