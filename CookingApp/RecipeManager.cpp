@@ -9,6 +9,11 @@ RecipeManager::RecipeManager(){
     loadRecipes();
 }
 
+RecipeManager::~RecipeManager() {
+    qDeleteAll(m_recipes);
+    m_recipes.clear();
+}
+
 void RecipeManager::loadRecipes(){
     m_recipes.append(new BreadRecipe());
     m_recipes.append(new SugarCookiesRecipe());

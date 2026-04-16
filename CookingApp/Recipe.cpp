@@ -19,6 +19,18 @@ QList<Ingredient> Recipe::getIncredients() const {
     return m_ingredients;
 }
 
+QString Recipe::getExampleRecipe() const {
+    QString example = "Ingredients needed: ";
+    QStringList parts;
+
+    for (const auto& ing : m_ingredients) {
+        // This builds a string like "Flour (500g), Water (65%)"
+        parts << QString("%1 (%2)").arg(ing.getName(), ing.getUnit());
+    }
+
+    return parts.join(", ");
+}
+
 Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const {
     EvaluationResult result;
 
@@ -64,5 +76,6 @@ std::vector<bool> Recipe::getIncludedIngredients() const {
         }
     }
     visibility[13] = true; // Always show Whisk/Mix
+    visibility[14] = true; // Always show Heat
     return visibility;
 }
