@@ -197,6 +197,7 @@ void MainWindow::setupConnections()
     //         MainWindow::fillFinalResult);
 
     // TODO CONNECT SUBMIT BUTTON WITH RECIPE RESULT LOGIC
+    // TODO CLEAR SIMULATION AFTER SUBMISSION
 
     connect(this, &MainWindow::recipeSelected, this, [this](QString name) {
         m_currentRecipe = m_recipeManager.getRecipe(name);
@@ -333,6 +334,7 @@ void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentag
 {
     ui->stackedWidget->setCurrentWidget(ui->simulationPage);
     ui->recipeTitle_2->setText(recipeTitle);
+    ui->recomendedRecipe->setText(recipePercentages);
 
     if ((int)(includedIngredients.size()) != 15) {
         throw new invalid_argument("includedIngredients bool array does match total number of ingredient buttons");
