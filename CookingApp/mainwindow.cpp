@@ -90,9 +90,16 @@ void MainWindow::setupToolButtons()
     applyImageButton(ui->flourButton, ":/flour.png");
     applyImageButton(ui->yeastButton, ":/yeast.png");
     applyImageButton(ui->butterButton, ":/butter.png");
+    applyImageButton(ui->creamButton, ":/cream.png");
+    applyImageButton(ui->creamcheeseButton, ":/creamcheese.png");
+    applyImageButton(ui->eggButton, ":/eggs.png");
     applyImageButton(ui->sugarButton, ":/sugar.png");
+    applyImageButton(ui->mustardButton, ":/mustard.png");
+    applyImageButton(ui->oilButton, ":/oil.png");
     applyImageButton(ui->saltButton, ":/salt.png");
+    applyImageButton(ui->vanillaButton, ":/vanilla.png");
     applyImageButton(ui->waterButton, ":/water.png");
+    applyImageButton(ui->vinegarButton, ":/vinegar.png");
     applyImageButton(ui->mixButton, ":/whisk.png");
 
     ui->recomendedRecipe->setCursor(kitchenView->cursor());
@@ -106,9 +113,16 @@ void MainWindow::syncToolButtonCursors()
     ui->flourButton->setCursor(cursor);
     ui->yeastButton->setCursor(cursor);
     ui->butterButton->setCursor(cursor);
+    ui->creamButton->setCursor(cursor);
+    ui->creamcheeseButton->setCursor(cursor);
+    ui->eggButton->setCursor(cursor);
     ui->sugarButton->setCursor(cursor);
+    ui->mustardButton->setCursor(cursor);
+    ui->oilButton->setCursor(cursor);
     ui->saltButton->setCursor(cursor);
+    ui->vanillaButton->setCursor(cursor);
     ui->waterButton->setCursor(cursor);
+    ui->vinegarButton->setCursor(cursor);
     ui->mixButton->setCursor(cursor);
     ui->recomendedRecipe->setCursor(cursor);
     ui->userRecipe->setCursor(cursor);
@@ -116,6 +130,9 @@ void MainWindow::syncToolButtonCursors()
 
 void MainWindow::setupConnections()
 {
+    //Enable to check or recheck the button
+    ui->ingredients->setExclusive(false);
+
     ui->breadButton->installEventFilter(this);
     ui->cookieButton->installEventFilter(this);
     ui->caramelButton->installEventFilter(this);
@@ -180,9 +197,16 @@ void MainWindow::setupConnections()
         {ui->flourButton, KitchenView::ToolType::Flour},
         {ui->yeastButton, KitchenView::ToolType::Yeast},
         {ui->butterButton, KitchenView::ToolType::Butter},
+        {ui->creamButton, KitchenView::ToolType::Cream},
+        {ui->creamcheeseButton, KitchenView::ToolType::CreamCheese},
+        {ui->eggButton, KitchenView::ToolType::Egg},
         {ui->sugarButton, KitchenView::ToolType::Sugar},
+        {ui->mustardButton, KitchenView::ToolType::Mustard},
+        {ui->oilButton, KitchenView::ToolType::Oil},
         {ui->saltButton, KitchenView::ToolType::Salt},
+        {ui->vanillaButton, KitchenView::ToolType::Vanilla},
         {ui->waterButton, KitchenView::ToolType::Water},
+        {ui->vinegarButton, KitchenView::ToolType::Vinegar},
         {ui->mixButton, KitchenView::ToolType::Whisk}
     };
 
