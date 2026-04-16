@@ -46,6 +46,13 @@ public:
         Sugar,
         Salt,
         Water,
+        Cream,
+        CreamCheese,
+        Egg,
+        Mustard,
+        Oil,
+        Vinegar,
+        Vanilla,
         Whisk
     };
 
@@ -209,6 +216,14 @@ private:
     bool isPourTool(ToolType tool) const;
 
     /**
+     * @brief Indicates whether a tool should render as fluid.
+     *
+     * @param tool Tool to check.
+     * @return True if the tool should use the fluid renderer.
+     */
+    bool isFluidTool(ToolType tool) const;
+
+    /**
      * @brief Provides the particle color for a tool.
      *
      * @param tool Tool to map to a color.
@@ -248,6 +263,7 @@ private:
      *
      * @param scenePos Position in scene coordinates.
      * @param color Fill color for the particle.
+     * @param sourceTool Tool that spawned the particle.
      */
     void createIngredientParticle(const QPointF &scenePos, const QColor &color, ToolType sourceTool);
 
@@ -267,7 +283,9 @@ private:
     void cleanupParticles();
 
     /**
-     * @brief Renders water particles as a smooth fluid surface.
+     * @brief Renders fluid particles as a smooth surface.
+     *
+     * @param painter Painter used to draw the fluid surface.
      */
     void renderFluid(QPainter *painter);
 
@@ -277,9 +295,13 @@ private:
     void ensureFluidBuffers();
 
     /**
-     * @brief Adds one water particle contribution to the fluid field.
+     * @brief Adds one fluid particle contribution to the fluid field.
+     *
+     * @param centerPx Fluid particle center in scene pixels.
+     * @param radiusPx Particle radius in pixels.
+     * @param color Color contribution for the fluid particle.
      */
-    void stampFluidParticle(const QPointF &centerPx, float radiusPx);
+    void stampFluidParticle(const QPointF &centerPx, float radiusPx, const QColor &color);
 
 private:
     /// A Queue to only allow a maximum amount of particles on the screen (MAX_PARTICLES). This prevents lag.
@@ -348,6 +370,34 @@ private:
     QCursor waterCursor;
     /// Cursor for water tool (pressed state).
     QCursor waterCursorPressed;
+    /// Cursor for cream tool (normal state).
+    QCursor creamCursor;
+    /// Cursor for cream tool (pressed state).
+    QCursor creamCursorPressed;
+    /// Cursor for cream cheese tool (normal state).
+    QCursor creamCheeseCursor;
+    /// Cursor for cream cheese tool (pressed state).
+    QCursor creamCheeseCursorPressed;
+    /// Cursor for egg tool (normal state).
+    QCursor eggCursor;
+    /// Cursor for egg tool (pressed state).
+    QCursor eggCursorPressed;
+    /// Cursor for mustard tool (normal state).
+    QCursor mustardCursor;
+    /// Cursor for mustard tool (pressed state).
+    QCursor mustardCursorPressed;
+    /// Cursor for oil tool (normal state).
+    QCursor oilCursor;
+    /// Cursor for oil tool (pressed state).
+    QCursor oilCursorPressed;
+    /// Cursor for vinegar tool (normal state).
+    QCursor vinegarCursor;
+    /// Cursor for vinegar tool (pressed state).
+    QCursor vinegarCursorPressed;
+    /// Cursor for vanilla tool (normal state).
+    QCursor vanillaCursor;
+    /// Cursor for vanilla tool (pressed state).
+    QCursor vanillaCursorPressed;
     /// Cursor for whisk tool (normal state).
     QCursor whiskCursor;
     /// Cursor for whisk tool (pressed state).
@@ -359,11 +409,14 @@ private:
     QMap<b2Body*, ParticleData> particleItems;
     /// Color assigned to each particle body.
     QHash<b2Body *, QColor> particleColors;
+    /// Ingredient type assigned to each particle body.
+    QHash<b2Body *, ToolType> particleTypes;
     /// Water particles rendered through metaball-like surface extraction.
     QSet<b2Body *> fluidParticles;
 
     /// Color output buffer for the fluid surface.
     QImage fluidSurface;
+
     /// Accumulation buffers used by the fluid field renderer.
     QVector<float> fieldAlpha;
     QVector<float> fieldRed;
