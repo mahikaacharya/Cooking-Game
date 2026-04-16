@@ -1072,24 +1072,24 @@ void KitchenView::renderFluid(QPainter *painter)
 // Calculates the particles of each ingredient inside the bowl.
 // Then emits a [key, value] where the key is the ingredient string,
 // and the value is the amount of that ingredient inside the bowl.
-void KitchenView::getBowlContents()
+QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
 {
-    QMap<QString, float> accumulator;
+    QMap<ToolType, int> accumulator;
 
     // Initialize the scorecard so everything exists with 0
-    accumulator["Flour"] = 0;
-    accumulator["Water"] = 0;
-    accumulator["Butter"] = 0;
-    accumulator["Salt"] = 0;
-    accumulator["Sugar"] = 0;
-    accumulator["Yeast"] = 0;
-    accumulator["Cream"] = 0;
-    accumulator["CreamCheese"] = 0;
-    accumulator["Egg"] = 0;
-    accumulator["Mustard"]] = 0;
-    accumulator["Oil"] = 0;
-    accumulator["Vinegar"] = 0;
-    accumulator["Vanilla"] = 0;
+    accumulator[ToolType::Flour] = 0;
+    accumulator[ToolType::Water] = 0;
+    accumulator[ToolType::Butter] = 0;
+    accumulator[ToolType::Salt] = 0;
+    accumulator[ToolType::Sugar] = 0;
+    accumulator[ToolType::Yeast] = 0;
+    accumulator[ToolType::Cream] = 0;
+    accumulator[ToolType::CreamCheese] = 0;
+    accumulator[ToolType::Egg] = 0;
+    accumulator[ToolType::Mustard] = 0;
+    accumulator[ToolType::Oil] = 0;
+    accumulator[ToolType::Vinegar] = 0;
+    accumulator[ToolType::Vanilla] = 0;
 
     // Make sure this is slightly smaller than bowl graphic
     // so it doesn't count things falling outside
@@ -1103,33 +1103,12 @@ void KitchenView::getBowlContents()
         // Where it is on the screen
         const QPointF screenPos = worldToScene(body->GetPosition());
 
-        // If it's inside the measuring zone, figure out its name and add to the count
+        // If it's inside the measuring zone, add to the count
         if (measuringZone.contains(screenPos)) {
-
-            // Translate the ToolType enum to a QString
-            QString ingredientName;
-            switch(type) {
-            case ToolType::Flour:  ingredientName = "Flour";  break;
-            case ToolType::Water:  ingredientName = "Water";  break;
-            case ToolType::Butter: ingredientName = "Butter"; break;
-            case ToolType::Salt:   ingredientName = "Salt";   break;
-            case ToolType::Sugar:  ingredientName = "Sugar";  break;
-            case ToolType::Yeast:  ingredientName = "Yeast";  break;
-            case ToolType::Cream: ingredientName = "Cream"; break;
-            case ToolType::CreamCheese: ingredientName = "creamCheese"; break;
-            case ToolType::Egg: ingredientName = "Egg"; break;
-            case ToolType::Mustard: ingredientName = "Mustard"; break;
-            case ToolType::Oil: ingredientName = "Oil"; break;
-            case ToolType::Vinegar: ingredientName = "Vinegar"; break;
-            case ToolType::Vanilla: ingredientName = "Vanilla"; break;
-            default: continue; // Skip if it's not any of these
-            }
-
-            // Add 10 grams for that particle
-            accumulator[ingredientName] += 10;
+            // Add 10 grams for that particle directly to the enum key
+            accumulator[type] += 10;
         }
     }
 
-    //
-    emit currentBowlContents(accumulator);
+    return accumulator;
 }

@@ -85,14 +85,7 @@ public:
      * @return [key, value] where the key is the ingredient, and the value is the amount
      * of that ingredient inside the bowl.
      */
-    void getBowlContents();
-    \
-signals:
-
-    /**
-     * @brief currentBowlContents
-     */
-    void currentBowlContents(QMap<QString, float>);
+    QMap<KitchenView::ToolType, int> getBowlContents();
 
 protected:
     /**
