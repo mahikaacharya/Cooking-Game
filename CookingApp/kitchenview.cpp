@@ -936,20 +936,19 @@ void KitchenView::renderFluid(QPainter *painter)
 }
 
 // Calculates the particles of each ingredient inside the bowl.
-// Then returns a [key, value] where the key is the ingredient, and the value is the amount
-// of that ingredient inside the bowl.
-QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
+// Then emits a [key, value] where the key is the ingredient string,
+// and the value is the amount of that ingredient inside the bowl.
+void KitchenView::getBowlContents()
 {
-    // Create a blank scorecard
-    QMap<ToolType, int> accumulator;
+    QMap<QString, float> accumulator;
 
-    // Initialize the scorecard
-    accumulator[ToolType::Flour] = 0;
-    accumulator[ToolType::Water] = 0;
-    accumulator[ToolType::Butter] = 0;
-    accumulator[ToolType::Salt] = 0;
-    accumulator[ToolType::Sugar] = 0;
-    accumulator[ToolType::Yeast] = 0;
+    // Initialize the scorecard so everything exists with 0
+    accumulator["Flour"] = 0;
+    accumulator["Water"] = 0;
+    accumulator["Butter"] = 0;
+    accumulator["Salt"] = 0;
+    accumulator["Sugar"] = 0;
+    accumulator["Yeast"] = 0;
 
     // Make sure this is slightly smaller than bowl graphic
     // so it doesn't count things falling outside
@@ -963,11 +962,26 @@ QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
         // Where it is on the screen
         QPointF screenPos = worldToScene(body->GetPosition());
 
-        // If it's inside the measuring zone, add it to the count
+        // If it's inside the measuring zone, figure out its name and add to the count
         if (measuringZone.contains(screenPos)) {
-            accumulator[type]++;
+
+            // Translate the ToolType enum to a QString
+            QString ingredientName;
+            switch(type) {
+            case ToolType::Flour:  ingredientName = "Flour";  break;
+            case ToolType::Water:  ingredientName = "Water";  break;
+            case ToolType::Butter: ingredientName = "Butter"; break;
+            case ToolType::Salt:   ingredientName = "Salt";   break;
+            case ToolType::Sugar:  ingredientName = "Sugar";  break;
+            case ToolType::Yeast:  ingredientName = "Yeast";  break;
+            default: continue; // Skip if it's not any of these
+            }
+
+            // Add 10 grams for that particle
+            accumulator[ingredientName] += 10;
         }
     }
 
-    return accumulator;
+    //
+    emit currentBowlContents(accumulator);
 }

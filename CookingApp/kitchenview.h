@@ -78,7 +78,14 @@ public:
      * @return [key, value] where the key is the ingredient, and the value is the amount
      * of that ingredient inside the bowl.
      */
-    QMap<ToolType, int> getBowlContents();
+    void getBowlContents();
+    \
+signals:
+
+    /**
+     * @brief currentBowlContents
+     */
+    void currentBowlContents(QMap<QString, float>);
 
 protected:
     /**
@@ -118,7 +125,7 @@ protected:
     /**
      * @brief Draws fluid overlays after normal scene elements.
      */
-    void drawForeground(QPainter *painter, const QRectF &rect) override;
+    void drawForeground(QPainter *painter, const QRectF &rect) override;    
 
 private slots:
     /**
