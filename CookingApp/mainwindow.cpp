@@ -3,6 +3,9 @@
 
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <stdexcept>
+
+using std::invalid_argument;
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -24,35 +27,35 @@ MainWindow::~MainWindow()
 void MainWindow::setupMainMenu()
 {
     QPixmap pix(":/bread.jpg");
-    pix = pix.scaled(ui->breadPicture->size(),
+    pix = pix.scaled(ui->breadPicture->size()*3,
                      Qt::KeepAspectRatio,
                      Qt::SmoothTransformation);
     ui->breadPicture->setPixmap(pix);
     ui->breadPicture->setAlignment(Qt::AlignCenter);
 
     pix = QPixmap(":/cookie.jpg");
-    pix = pix.scaled(ui->cookiePicture->size(),
+    pix = pix.scaled(ui->cookiePicture->size()*3,
                      Qt::KeepAspectRatio,
                      Qt::SmoothTransformation);
     ui->cookiePicture->setPixmap(pix);
     ui->cookiePicture->setAlignment(Qt::AlignCenter);
 
     pix = QPixmap(":/caramel.jpg");
-    pix = pix.scaled(ui->caramelPicture->size(),
+    pix = pix.scaled(ui->caramelPicture->size()*3,
                      Qt::KeepAspectRatio,
                      Qt::SmoothTransformation);
     ui->caramelPicture->setPixmap(pix);
     ui->caramelPicture->setAlignment(Qt::AlignCenter);
 
     pix = QPixmap(":/vinegrette.jpg");
-    pix = pix.scaled(ui->vinegrettePicture->size(),
+    pix = pix.scaled(ui->vinegrettePicture->size()*3,
                      Qt::KeepAspectRatio,
                      Qt::SmoothTransformation);
     ui->vinegrettePicture->setPixmap(pix);
     ui->vinegrettePicture->setAlignment(Qt::AlignCenter);
 
     pix = QPixmap(":/cheesecake.jpg");
-    pix = pix.scaled(ui->cheesecakePicture->size(),
+    pix = pix.scaled(ui->cheesecakePicture->size()*3,
                      Qt::KeepAspectRatio,
                      Qt::SmoothTransformation);
     ui->cheesecakePicture->setPixmap(pix);
@@ -119,7 +122,7 @@ void MainWindow::setupConnections()
     ui->vinegretteButton->installEventFilter(this);
     ui->cheesecakeButton->installEventFilter(this);
 
-    connect(ui->returnScienceButton,
+    connect(ui->returnMainMenuScience,
             &QPushButton::clicked,
             this,
             [this]() {
@@ -130,14 +133,12 @@ void MainWindow::setupConnections()
             &QPushButton::clicked,
             this,
             [this]() {
-                ui->stackedWidget->setCurrentWidget(ui->simulationPage);
                 emit simulationStarted(recipe);
             });
     connect(ui->submitButton,
             &QPushButton::clicked,
             this,
             [this]() {
-                ui->stackedWidget->setCurrentWidget(ui->finalPage);
                 emit simulationSubmitted(recipe);
             });
     connect(ui->returnMainMenu,
@@ -151,9 +152,29 @@ void MainWindow::setupConnections()
             &QPushButton::clicked,
             this,
             [this]() {
-                ui->stackedWidget->setCurrentWidget(ui->simulationPage);
                 emit simulationStarted(recipe);
             });
+
+    // TODO RECIPE MUST EMIT TITLE, EXPLENATION, AND EXAMPLE RECIPE
+    // connect(/*recipe object*/,
+    //         /*recipe info emition signal*/,
+    //         this,
+    //         MainWindow::fillSciencePage);
+
+    // TODO SIMULATION STARTED CONNECTS TO RECIPE GIVING INGREIDNET INFO
+    // connect(/*recipe object*/,
+    //         /*recipe ingreident needed emition*/,
+    //         this,
+    //         MainWindow::fillSimulationPage);
+
+    // TODO RESULTS PAGE POPULATES WITH INFO FROM RECIPE
+    // connect(/*recipe object*/,
+    //         /*recipe results signal*/,
+    //         this,
+    //         MainWindow::fillFinalResult);
+
+    // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
+    // TODO CONNECT SUBMIT BUTTON WITH RECIPE RESULT LOGIC
 
     const QVector<QPair<QPushButton *, KitchenView::ToolType>> toolButtons = {
         {ui->flourButton, KitchenView::ToolType::Flour},
@@ -207,26 +228,52 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() == QEvent::MouseButtonPress) {
         if (watched == ui->breadButton) {
-            ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            recipe = "bread";
+            recipe = "Bread";
             emit recipeSelected(recipe);
         } else if (watched == ui->cookieButton) {
-            ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            recipe = "cookie";
+            recipe = "Cookies";
             emit recipeSelected(recipe);
         } else if (watched == ui->caramelButton) {
-            ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            recipe = "caramel";
+            recipe = "Caramel";
             emit recipeSelected(recipe);
         } else if (watched == ui->vinegretteButton) {
-            ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            recipe = "vinegrette";
+            recipe = "Vinegrette";
             emit recipeSelected(recipe);
         } else if (watched == ui->cheesecakeButton) {
-            ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-            recipe = "cheesecake";
+            recipe = "Cheesecake";
             emit recipeSelected(recipe);
         }
     }
     return QMainWindow::eventFilter(watched, event);
+}
+
+void MainWindow::fillSciencePage(QString recipeTitle, QString recipeScience, QString exampleRecipe)
+{
+    ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
+    ui->recipeTitle->setText(recipeTitle);
+    ui->explanationLabel->setText(recipeScience);
+    ui->exampleRecipeLabel->setText(exampleRecipe);
+}
+
+void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentages, vector<bool> includedIngredients)
+{
+    ui->stackedWidget->setCurrentWidget(ui->simulationPage);
+    ui->recipeTitle_2->setText(recipeTitle);
+
+    if ((int)(includedIngredients.size()) != 15) {
+        throw new invalid_argument("includedIngredients bool array does match total number of ingredient buttons");
+    }
+    int i = 0;
+    for (auto btn : ui->ingredients->buttons()) {
+        btn->setVisible(includedIngredients[i]);
+        i++;
+    }
+}
+
+void MainWindow::fillFinalResult(QString recipeTitle, QString userRecipe, QString results)
+{
+    ui->stackedWidget->setCurrentWidget(ui->finalPage);
+    ui->recipeTitle_3->setText(recipeTitle);
+    ui->userRecipe_2->setText(userRecipe);
+    ui->outcome->setText(results);
 }
