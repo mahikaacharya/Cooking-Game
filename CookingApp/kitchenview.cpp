@@ -1093,7 +1093,7 @@ QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
 
     // Make sure this is slightly smaller than bowl graphic
     // so it doesn't count things falling outside
-    QRectF measuringZone(140, 170, 80, 40); // Adjust these to fit inside bowlArea
+    QRectF measuringZone(0, 0, 360, 260); // Adjust these to fit inside bowlArea
 
     // Loop through every particle in the simulation
     for (auto it = particleTypes.cbegin(); it != particleTypes.cend(); ++it) {
