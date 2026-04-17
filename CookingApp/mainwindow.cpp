@@ -4,11 +4,123 @@
 #include "RecipeManager.h"
 #include "Recipe.h"
 
+#include <QFontDatabase>
+#include <QPainter>
+#include <QPainterPath>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <stdexcept>
 
 using std::invalid_argument;
+
+namespace {
+//=============UI set up=======================
+QFont pickFont(const QStringList &candidateFamilies,
+               int pointSize,
+               QFont::Weight weight,
+               QFont::StyleHint styleHint = QFont::SansSerif)
+{
+    const QFontDatabase fontDatabase;
+    for (const QString &family : candidateFamilies) {
+        if (fontDatabase.families().contains(family)) {
+            QFont font(family, pointSize);
+            font.setWeight(weight);
+            font.setStyleStrategy(QFont::PreferAntialias);
+            return font;
+        }
+    }
+
+    QFont fallbackFont;
+    fallbackFont.setPointSize(pointSize);
+    fallbackFont.setWeight(weight);
+    fallbackFont.setStyleHint(styleHint);
+    fallbackFont.setStyleStrategy(QFont::PreferAntialias);
+    return fallbackFont;
+}
+
+QFont makeBubblyTitleFont(int pointSize = 46)
+{
+    return pickFont(
+        {
+            "Varela Round",
+            "Montserrat SemiBold",
+            "Montserrat",
+            "Nunito SemiBold",
+            "Nunito",
+            "Avenir Next Demi Bold",
+            "Arial Rounded MT Bold"
+        },
+        pointSize,
+        QFont::DemiBold
+        );
+}
+
+QFont makeMenuFont(int pointSize)
+{
+    return pickFont(
+        {
+            "Montserrat SemiBold",
+            "Montserrat",
+            "Avenir Next Demi Bold",
+            "Trebuchet MS",
+            "Arial"
+        },
+        pointSize,
+        QFont::DemiBold
+        );
+}
+
+QFont makeBodyFont(int pointSize)
+{
+    return pickFont(
+        {
+            "Open Sans Light",
+            "Open Sans",
+            "Lato Light",
+            "Lato",
+            "Avenir Next",
+            "Helvetica Neue",
+            "Arial"
+        },
+        pointSize,
+        QFont::Normal
+        );
+}
+
+QPixmap buildOutlinedTitle(const QString &title)
+{
+    const QFont titleFont = makeBubblyTitleFont();
+    QPainterPath textPath;
+    textPath.addText(0, 0, titleFont, title);
+
+    const QRectF textBounds = textPath.boundingRect();
+    const qreal outlineWidth = 8.0;
+    const int padding = static_cast<int>(outlineWidth * 2);
+    const QSize pixmapSize(
+        static_cast<int>(textBounds.width()) + padding * 2,
+        static_cast<int>(textBounds.height()) + padding * 2
+        );
+
+    QPixmap titlePixmap(pixmapSize);
+    titlePixmap.fill(Qt::transparent);
+
+    QPainter painter(&titlePixmap);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    painter.setRenderHint(QPainter::TextAntialiasing, true);
+    painter.translate(
+        padding - textBounds.left(),
+        padding - textBounds.top()
+        );
+
+    painter.fillPath(textPath.translated(3.0, 4.0), QColor(60, 37, 22, 110));
+
+    QPen outlinePen(QColor("#7A4921"), outlineWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    painter.strokePath(textPath, outlinePen);
+    painter.fillPath(textPath, QColor("#DE902B"));
+
+    return titlePixmap;
+}
+}
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -16,6 +128,9 @@ MainWindow::MainWindow(QWidget *parent)
 {
     ui->setupUi(this);
     setupMainMenu();
+    setupTutorialPage();
+    setupSimulationPage();
+    setupFinalPage();
     setupKitchenView();
     setupToolButtons();
     syncToolButtonCursors();
@@ -29,42 +144,102 @@ MainWindow::~MainWindow()
 
 void MainWindow::setupMainMenu()
 {
-    QPixmap pix(":/bread.jpg");
-    pix = pix.scaled(ui->breadPicture->size()*3,
-                     Qt::KeepAspectRatio,
-                     Qt::SmoothTransformation);
-    ui->breadPicture->setPixmap(pix);
-    ui->breadPicture->setAlignment(Qt::AlignCenter);
+    ui->label->setText("");
+    ui->label->setPixmap(buildOutlinedTitle("Mama's Cooking Lessons"));
+    ui->label->setAlignment(Qt::AlignCenter);
 
-    pix = QPixmap(":/cookie.jpg");
-    pix = pix.scaled(ui->cookiePicture->size()*3,
-                     Qt::KeepAspectRatio,
-                     Qt::SmoothTransformation);
-    ui->cookiePicture->setPixmap(pix);
-    ui->cookiePicture->setAlignment(Qt::AlignCenter);
+    ui->instructionsLabel->setFont(makeMenuFont(16));
+    ui->instructionsLabel->setWordWrap(true);
+    ui->instructionsLabel->setAlignment(Qt::AlignCenter);
 
-    pix = QPixmap(":/caramel.jpg");
-    pix = pix.scaled(ui->caramelPicture->size()*3,
-                     Qt::KeepAspectRatio,
-                     Qt::SmoothTransformation);
-    ui->caramelPicture->setPixmap(pix);
-    ui->caramelPicture->setAlignment(Qt::AlignCenter);
+    const auto applyMenuCardStyle = [this](QFrame *cardFrame,
+                                           QLabel *pictureLabel,
+                                           QLabel *titleLabel,
+                                           QLabel *descriptionLabel,
+                                           const QString &titleText,
+                                           const QString &imagePath) {
+        cardFrame->setMinimumHeight(108);
+        pictureLabel->setFixedSize(138, 86);
+        pictureLabel->setAlignment(Qt::AlignCenter);
 
-    pix = QPixmap(":/vinaigrette.jpg");
-    pix = pix.scaled(ui->vinaigrettePicture->size()*3,
-                     Qt::KeepAspectRatio,
-                     Qt::SmoothTransformation);
-    ui->vinaigrettePicture->setPixmap(pix);
-    ui->vinaigrettePicture->setAlignment(Qt::AlignCenter);
+        titleLabel->setText(titleText);
+        titleLabel->setTextFormat(Qt::PlainText);
+        titleLabel->setFont(makeMenuFont(22));
+        titleLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 
-    pix = QPixmap(":/cheesecake.jpg");
-    pix = pix.scaled(ui->cheesecakePicture->size()*3,
-                     Qt::KeepAspectRatio,
-                     Qt::SmoothTransformation);
-    ui->cheesecakePicture->setPixmap(pix);
-    ui->cheesecakePicture->setAlignment(Qt::AlignCenter);
+        descriptionLabel->setFont(makeBodyFont(15));
+        descriptionLabel->setWordWrap(true);
+        QPixmap pix(imagePath);
+        pix = pix.scaled(
+            pictureLabel->size() - QSize(20, 16),
+            Qt::KeepAspectRatio,
+            Qt::SmoothTransformation
+            );
+        pictureLabel->setPixmap(pix);
+    };
 
+    applyMenuCardStyle(ui->breadButton, ui->breadPicture, ui->breadTitle, ui->breadDescription, "Bread", ":/bread.jpg");
+    applyMenuCardStyle(ui->cookieButton, ui->cookiePicture, ui->cookieTitle, ui->cookieDescription, "Sugar Cookies", ":/cookie.jpg");
+    applyMenuCardStyle(ui->caramelButton, ui->caramelPicture, ui->caramelTitle, ui->caramelDescription, "Caramel Sauce", ":/caramel.jpg");
+    applyMenuCardStyle(ui->vinaigretteButton, ui->vinaigrettePicture, ui->vinaigretteTitle, ui->vinaigretteDescription, "Classic Vinaigrette", ":/vinaigrette.jpg");
+    applyMenuCardStyle(ui->cheesecakeButton, ui->cheesecakePicture, ui->cheesecakeTitle, ui->cheesecakeDescription, "Classic Cheesecake", ":/cheesecake.jpg");
+}
+
+void MainWindow::setupTutorialPage()
+{
+    ui->recipeTitle->setText("");
+    ui->recipeTitle->setAlignment(Qt::AlignCenter);
+
+    ui->explanationLabel->setFont(makeBodyFont(16));
     ui->explanationLabel->setWordWrap(true);
+    ui->explanationLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    ui->exampleRecipeLabel->setFont(makeBodyFont(16));
+    ui->exampleRecipeLabel->setWordWrap(true);
+    ui->exampleRecipeLabel->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    ui->returnMainMenuScience->setFont(makeMenuFont(16));
+    ui->simulateButton->setFont(makeMenuFont(16));
+    ui->returnMainMenuScience->setMinimumHeight(68);
+    ui->simulateButton->setMinimumHeight(68);
+}
+
+void MainWindow::setupSimulationPage()
+{
+    ui->recipeTitle_2->setText("");
+    ui->recipeTitle_2->setAlignment(Qt::AlignCenter);
+
+    ui->recomendedRecipe->setFont(makeBodyFont(15));
+    ui->recomendedRecipe->setWordWrap(true);
+    ui->recomendedRecipe->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    ui->userRecipe->setFont(makeBodyFont(15));
+    ui->userRecipe->setWordWrap(true);
+    ui->userRecipe->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    ui->submitButton->setFont(makeMenuFont(16));
+    ui->submitButton->setMinimumHeight(68);
+    ui->heatButton->setFont(makeMenuFont(13));
+    ui->heatButton->setFixedSize(78, 54);
+}
+
+void MainWindow::setupFinalPage()
+{
+    ui->recipeTitle_3->setText("");
+    ui->recipeTitle_3->setAlignment(Qt::AlignCenter);
+
+    ui->userRecipe_2->setFont(makeBodyFont(15));
+    ui->userRecipe_2->setWordWrap(true);
+    ui->userRecipe_2->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    ui->outcome->setFont(makeBodyFont(15));
+    ui->outcome->setWordWrap(true);
+    ui->outcome->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+
+    ui->returnMainMenu->setFont(makeMenuFont(16));
+    ui->repeatRecipeButton->setFont(makeMenuFont(16));
+    ui->returnMainMenu->setMinimumHeight(68);
+    ui->repeatRecipeButton->setMinimumHeight(68);
 }
 
 void MainWindow::setupKitchenView()
@@ -395,7 +570,7 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 void MainWindow::fillSciencePage(QString recipeTitle, QString recipeScience, QString exampleRecipe)
 {
     ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
-    ui->recipeTitle->setText(recipeTitle);
+    ui->recipeTitle->setPixmap(buildOutlinedTitle(recipeTitle));
     ui->explanationLabel->setText(recipeScience);
     ui->exampleRecipeLabel->setText(exampleRecipe);
 }
@@ -403,7 +578,7 @@ void MainWindow::fillSciencePage(QString recipeTitle, QString recipeScience, QSt
 void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentages, vector<bool> includedIngredients)
 {
     ui->stackedWidget->setCurrentWidget(ui->simulationPage);
-    ui->recipeTitle_2->setText(recipeTitle);
+    ui->recipeTitle_2->setPixmap(buildOutlinedTitle(recipeTitle));
     ui->recomendedRecipe->setText(recipePercentages);
 
     if ((int)(includedIngredients.size()) != 15) {
@@ -419,7 +594,7 @@ void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentag
 void MainWindow::fillFinalResult(QString recipeTitle, QString userRecipe, QString results)
 {
     ui->stackedWidget->setCurrentWidget(ui->finalPage);
-    ui->recipeTitle_3->setText(recipeTitle);
+    ui->recipeTitle_3->setPixmap(buildOutlinedTitle(recipeTitle));
     ui->userRecipe_2->setText(userRecipe);
     ui->outcome->setText(results);
 }

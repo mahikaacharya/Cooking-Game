@@ -73,6 +73,21 @@ private:
     void setupMainMenu();
 
     /**
+     * @brief Applies the tutorial page visual styling.
+     */
+    void setupTutorialPage();
+
+    /**
+     * @brief Applies the simulation page visual styling.
+     */
+    void setupSimulationPage();
+
+    /**
+     * @brief Applies the final result page visual styling.
+     */
+    void setupFinalPage();
+
+    /**
      * @brief allows the QFrames used for the recipes be clicked
      * @param watched
      * @param event
