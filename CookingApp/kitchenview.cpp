@@ -906,7 +906,7 @@ void KitchenView::cleanupParticles()
         }
     }
 
-    for (b2Body *body : deadBodies) {
+    for (b2Body *body : std::as_const(deadBodies)) {
         if (QGraphicsItem *item = particleItems.take(body).visualItem) {
             scene->removeItem(item);
             delete item;

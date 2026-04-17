@@ -152,12 +152,12 @@ void MainWindow::setupMainMenu()
     ui->instructionsLabel->setWordWrap(true);
     ui->instructionsLabel->setAlignment(Qt::AlignCenter);
 
-    const auto applyMenuCardStyle = [this](QFrame *cardFrame,
-                                           QLabel *pictureLabel,
-                                           QLabel *titleLabel,
-                                           QLabel *descriptionLabel,
-                                           const QString &titleText,
-                                           const QString &imagePath) {
+    const auto applyMenuCardStyle = [](QFrame *cardFrame,
+                                       QLabel *pictureLabel,
+                                       QLabel *titleLabel,
+                                       QLabel *descriptionLabel,
+                                       const QString &titleText,
+                                       const QString &imagePath) {
         cardFrame->setMinimumHeight(108);
         pictureLabel->setFixedSize(138, 86);
         pictureLabel->setAlignment(Qt::AlignCenter);
