@@ -209,6 +209,7 @@ void KitchenView::setupBowl()
 void KitchenView::setupCursors()
 {
     const int cursorSize = 70;
+    const int handCursorSize = static_cast<int>(cursorSize * (2.0 / 3.0) + 0.5);
     const double hotXRatio = 0.6;
     const double hotYRatio = 0.0;
     const double pressRotation = 300.0;
@@ -259,8 +260,8 @@ void KitchenView::setupCursors()
     QPixmap handPixmap(":/hand.png");
     if (!handPixmap.isNull()) {
         QPixmap scaled = handPixmap.scaled(
-            cursorSize,
-            cursorSize,
+            handCursorSize,
+            handCursorSize,
             Qt::KeepAspectRatio,
             Qt::SmoothTransformation
             );
