@@ -2,6 +2,17 @@
 
 CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
 
+    addIngredient(Ingredient("Sugar", "g",
+                             {100.0f, 100.0f, 800.0f, 800.0f},
+                             {
+                                 {Level::CriticalLow,  "Too little sugar: nothing to caramelize."},
+                                 {Level::Low,          "Low sugar: small yield, weak caramel flavor."},
+                                 {Level::Good,         "Good amount: enough sugar to develop rich caramel."},
+                                 {Level::High,         "High sugar: large batch, watch your pot size."},
+                                 {Level::CriticalHigh, "Over 800g: exceeds most large pots, cream expansion risk. Critical failure."}
+                             }
+                             ));
+
     addIngredient(Ingredient("Cream", "%",
                              {15.0f, 50.0f, 75.0f, 100.0f},
                              {

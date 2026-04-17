@@ -2,6 +2,17 @@
 
 CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation") {
 
+    addIngredient(Ingredient("Cream Cheese", "g",
+                             {225.0f, 225.0f, 2000.0f, 2000.0f},
+                             {
+                                 {Level::CriticalLow,  "Under 225g: too small to realistically measure other ingredients. Critical failure."},
+                                 {Level::Low,          "Small amount: everything else scales from cream cheese, small yield."},
+                                 {Level::Good,         "Good base amount: everything else scales from here."},
+                                 {Level::High,         "Large batch: getting close to the limit."},
+                                 {Level::CriticalHigh, "Over 2000g: more than 10 blocks of cream cheese. Critical failure."}
+                             }
+                             ));
+
     addIngredient(Ingredient("Sugar", "%",
                              {15.0f, 25.0f, 35.0f, 40.0f},
                              {

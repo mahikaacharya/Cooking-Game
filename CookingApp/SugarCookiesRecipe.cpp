@@ -2,6 +2,17 @@
 
 SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Sugar Structure") {
 
+    addIngredient(Ingredient("Flour", "g",
+                             {100.0f, 100.0f, 1200.0f, 1200.0f},
+                             {
+                                 {Level::CriticalLow,  "Under 100g: too small to realistically measure other ingredients. Critical failure."},
+                                 {Level::Low,          "Small amount: everything else scales from flour, small yield."},
+                                 {Level::Good,         "Good base amount: everything else scales from here."},
+                                 {Level::High,         "Large batch: more than a small bakery uses in a day."},
+                                 {Level::CriticalHigh, "Over 1200g: more than a small bakery uses in a day. Critical failure."}
+                             }
+                             ));
+
     addIngredient(Ingredient("Sugar", "%",
                              {30.0f, 40.0f, 50.0f, 60.0f},
                              {
