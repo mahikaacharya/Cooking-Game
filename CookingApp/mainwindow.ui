@@ -459,7 +459,7 @@ background-color: #C98022;
        </property>
        <property name="styleSheet">
         <string notr="true">QWidget#simulationPage {
-border-image: url(:/scene.png) 0 0 0 0 stretch stretch;
+border-image: url(:/simulationbg.png) 0 0 0 0 stretch stretch;
 }
 QLabel#recomendedRecipe, QLabel#userRecipe {
 background-color: rgba(252, 245, 232, 228);
