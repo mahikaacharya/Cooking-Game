@@ -25,3 +25,8 @@
 | Logic checking (A class that the recipes are stored in) | Mahika Acharya | Completed |
 | Initial Box2D environment setup | Fernando Lemus & Tuyet Minh Vu | Completed|
 
+Background music: Main Menu (From 'Overcooked! All You Can Eat') - by Ben Ridge
+https://open.spotify.com/track/4F0LCBsiUPPjSsPtExD4E2?si=e51d8aa9b8924f10
+
+Background scene: https://www.istockphoto.com/vector/vector-cartoon-illustration-of-kitchen-interior-gm941950288-257436777
+
