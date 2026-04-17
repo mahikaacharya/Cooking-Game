@@ -23,6 +23,11 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+class QAudioOutput;
+class QMediaPlayer;
+class QPushButton;
+class QResizeEvent;
+
 /**
  * @class MainWindow
  * @brief Main application window for launching UI flows.
@@ -88,12 +93,33 @@ private:
     void setupFinalPage();
 
     /**
+     * @brief Sets up looping background music playback.
+     */
+    void setupBackgroundMusic();
+
+    /**
+     * @brief Creates and styles the music toggle button.
+     */
+    void setupMusicToggleButton();
+
+    /**
+     * @brief Refreshes the music toggle button label.
+     */
+    void updateMusicToggleButton();
+
+    /**
+     * @brief Positions overlay controls relative to the current window size.
+     */
+    void positionOverlayControls();
+
+    /**
      * @brief allows the QFrames used for the recipes be clicked
      * @param watched
      * @param event
      * @return
      */
     bool eventFilter(QObject *watched, QEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     /// Pointer to the generated UI object for this window.
@@ -107,6 +133,10 @@ private:
     RecipeManager m_recipeManager;       // Holds all 5 recipes
     Recipe* m_currentRecipe = nullptr;   // Tracks which recipe the user picked
     QMap<QString, float> m_latestBowlWeights; // Stores the data coming from Box2D
+    QMediaPlayer *m_musicPlayer = nullptr;
+    QAudioOutput *m_musicAudioOutput = nullptr;
+    QPushButton *m_musicToggleButton = nullptr;
+    bool m_musicEnabled = true;
 
 signals:
     void recipeSelected(const QString &recipeName);

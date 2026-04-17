@@ -23,5 +23,6 @@
         <file>vinaigrette.jpg</file>
         <file>fonts/Montserrat-Regular.ttf</file>
         <file>fonts/Montserrat-Bold.ttf</file>
+        <file>bgmusic.mp3</file>
     </qresource>
 </RCC>

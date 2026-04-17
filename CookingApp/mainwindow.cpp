@@ -4,11 +4,16 @@
 #include "RecipeManager.h"
 #include "Recipe.h"
 
+#include <QMediaPlayer>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
+#include <QResizeEvent>
+#include <QtGlobal>
+#include <QUrl>
 #include <QVBoxLayout>
 #include <stdexcept>
+#include <QAudioOutput>
 
 using std::invalid_argument;
 
@@ -84,8 +89,11 @@ MainWindow::MainWindow(QWidget *parent)
     setupFinalPage();
     setupKitchenView();
     setupToolButtons();
+    setupBackgroundMusic();
+    setupMusicToggleButton();
     syncToolButtonCursors();
     setupConnections();
+    positionOverlayControls();
 }
 
 MainWindow::~MainWindow()
@@ -201,6 +209,100 @@ void MainWindow::setupKitchenView()
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
     layout->addWidget(kitchenView);
+}
+
+void MainWindow::setupBackgroundMusic()
+{
+    m_musicPlayer = new QMediaPlayer(this);
+    m_musicAudioOutput = new QAudioOutput(this);
+    m_musicAudioOutput->setVolume(0.35f);
+    m_musicPlayer->setAudioOutput(m_musicAudioOutput);
+    m_musicPlayer->setSource(QUrl("qrc:/bgmusic.mp3"));
+
+    connect(m_musicPlayer,
+            &QMediaPlayer::mediaStatusChanged,
+            this,
+            [this](QMediaPlayer::MediaStatus status) {
+                if (status == QMediaPlayer::EndOfMedia && m_musicEnabled) {
+                    m_musicPlayer->setPosition(0);
+                    m_musicPlayer->play();
+                }
+            });
+
+    if (m_musicEnabled) {
+        m_musicPlayer->play();
+    }
+}
+
+void MainWindow::setupMusicToggleButton()
+{
+    m_musicToggleButton = new QPushButton(ui->centralwidget);
+    m_musicToggleButton->setCheckable(true);
+    m_musicToggleButton->setChecked(m_musicEnabled);
+    m_musicToggleButton->setFont(makeMenuFont(13));
+    m_musicToggleButton->setCursor(Qt::PointingHandCursor);
+    m_musicToggleButton->setFixedSize(118, 42);
+    m_musicToggleButton->setStyleSheet(
+        "QPushButton {"
+        "background-color: rgba(34, 34, 34, 170);"
+        "color: #FCF5E8;"
+        "border: 2px solid rgba(252, 245, 232, 210);"
+        "border-radius: 16px;"
+        "padding: 6px 12px;"
+        "}"
+        "QPushButton:hover {"
+        "background-color: rgba(52, 52, 52, 190);"
+        "}"
+        "QPushButton:checked {"
+        "background-color: rgba(222, 144, 43, 205);"
+        "border-color: #DDAA3D;"
+        "}"
+    );
+    updateMusicToggleButton();
+    m_musicToggleButton->raise();
+
+    connect(m_musicToggleButton,
+            &QPushButton::toggled,
+            this,
+            [this](bool checked) {
+                m_musicEnabled = checked;
+                updateMusicToggleButton();
+
+                if (!m_musicPlayer) {
+                    return;
+                }
+
+                if (m_musicEnabled) {
+                    m_musicPlayer->setPosition(0);
+                    m_musicPlayer->play();
+                } else {
+                    m_musicPlayer->stop();
+                }
+            });
+}
+
+void MainWindow::updateMusicToggleButton()
+{
+    if (!m_musicToggleButton) {
+        return;
+    }
+
+    m_musicToggleButton->setText(m_musicEnabled ? "Music: On" : "Music: Off");
+}
+
+void MainWindow::positionOverlayControls()
+{
+    if (!m_musicToggleButton || !ui->centralwidget) {
+        return;
+    }
+
+    const int margin = 18;
+    const QSize buttonSize = m_musicToggleButton->size();
+    m_musicToggleButton->move(
+        ui->centralwidget->width() - buttonSize.width() - margin,
+        margin
+        );
+    m_musicToggleButton->raise();
 }
 
 void MainWindow::setupToolButtons()
@@ -516,6 +618,12 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
         }
     }
     return QMainWindow::eventFilter(watched, event);
+}
+
+void MainWindow::resizeEvent(QResizeEvent *event)
+{
+    QMainWindow::resizeEvent(event);
+    positionOverlayControls();
 }
 
 void MainWindow::fillSciencePage(QString recipeTitle, QString recipeScience, QString exampleRecipe)
