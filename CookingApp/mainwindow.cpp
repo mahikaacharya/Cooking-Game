@@ -646,6 +646,7 @@ void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentag
     int i = 0;
     for (auto btn : ui->ingredients->buttons()) {
         btn->setVisible(includedIngredients[i]);
+        btn->raise();
         i++;
     }
 }
