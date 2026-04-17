@@ -1107,7 +1107,7 @@ QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
         // If it's inside the measuring zone, add to the count
         if (measuringZone.contains(screenPos)) {
             // Add 10 grams for that particle directly to the enum key
-            accumulator[type] += 10;
+            accumulator[type] += 3;
         }
     }
 
