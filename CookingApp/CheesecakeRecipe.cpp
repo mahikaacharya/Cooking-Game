@@ -1,8 +1,30 @@
 #include "CheesecakeRecipe.h"
 
-CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation") {
+QString scienceCheesecake = "Cheesecake is a dessert made with a soft fresh cheese (typically"
+                            " cottage cheese, cream cheese, quark or ricotta), eggs, and sugar."
+                            " It may have a crust or base made from crushed cookies (or digestive"
+                            " biscuits), graham crackers, pastry, or sometimes sponge cake."
+                            " Cheesecake is known for its rich, creamy flavor and smooth texture. It"
+                            " may be baked or unbaked and is usually served chilled.\n\nVanilla,"
+                            " spices, lemon, chocolate, pumpkin, or other flavors may be added to the"
+                            " main cheese layer. Additional flavors and visual appeal may be added by"
+                            " topping the finished dessert with fruit, whipped cream, nuts, cookies,"
+                            " fruit sauce, chocolate syrup, or other ingredients.\n\nFrom Wikipedia.";
 
-    addIngredient(Ingredient("Sugar", "%",
+CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
+
+    addIngredient(Ingredient("Cream Cheese", "g", "1112",
+                             {225.0f, 225.0f, 2000.0f, 2000.0f},
+                             {
+                                 {Level::CriticalLow,  "Under 225g: too small to realistically measure other ingredients. Critical failure."},
+                                 {Level::Low,          "Small amount: everything else scales from cream cheese, small yield."},
+                                 {Level::Good,         "Good base amount: everything else scales from here."},
+                                 {Level::High,         "Large batch: getting close to the limit."},
+                                 {Level::CriticalHigh, "Over 2000g: more than 10 blocks of cream cheese. Critical failure."}
+                             }
+                             ));
+
+    addIngredient(Ingredient("Sugar", "%", "333",
                              {15.0f, 25.0f, 35.0f, 40.0f},
                              {
                                  {Level::CriticalLow,  "0-15%: why make a cake with no sugar?"},
@@ -13,7 +35,7 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation
                              }
                              ));
 
-    addIngredient(Ingredient("Cream", "%",
+    addIngredient(Ingredient("Cream", "%", "278",
                              {0.0f, 20.0f, 30.0f, 40.0f},
                              {
                                  {Level::CriticalLow,  "No cream: very dense without it, possible without cream though."},
@@ -24,7 +46,7 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation
                              }
                              ));
 
-    addIngredient(Ingredient("Eggs", "%",
+    addIngredient(Ingredient("Eggs", "%", "278",
                              {16.0f, 20.0f, 30.0f, 40.0f},
                              {
                                  {Level::CriticalLow,  "0-16%: not enough protein to set. Critical failure."},
@@ -39,6 +61,10 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation
 QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                 const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float base = inputs.value("Cream Cheese", 0.0f);
+    if (base <= 0) return {"Missing base ingredient: Cream Cheese."};
+
     float eggs         = inputs.value("Eggs", 0.0f);
     float sugar        = inputs.value("Sugar", 0.0f);
     float cream        = inputs.value("Cream", 0.0f);

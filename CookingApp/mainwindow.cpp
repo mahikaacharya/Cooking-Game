@@ -50,12 +50,12 @@ void MainWindow::setupMainMenu()
     ui->caramelPicture->setPixmap(pix);
     ui->caramelPicture->setAlignment(Qt::AlignCenter);
 
-    pix = QPixmap(":/vinegrette.jpg");
-    pix = pix.scaled(ui->vinegrettePicture->size()*3,
+    pix = QPixmap(":/vinaigrette.jpg");
+    pix = pix.scaled(ui->vinaigrettePicture->size()*3,
                      Qt::KeepAspectRatio,
                      Qt::SmoothTransformation);
-    ui->vinegrettePicture->setPixmap(pix);
-    ui->vinegrettePicture->setAlignment(Qt::AlignCenter);
+    ui->vinaigrettePicture->setPixmap(pix);
+    ui->vinaigrettePicture->setAlignment(Qt::AlignCenter);
 
     pix = QPixmap(":/cheesecake.jpg");
     pix = pix.scaled(ui->cheesecakePicture->size()*3,
@@ -63,6 +63,8 @@ void MainWindow::setupMainMenu()
                      Qt::SmoothTransformation);
     ui->cheesecakePicture->setPixmap(pix);
     ui->cheesecakePicture->setAlignment(Qt::AlignCenter);
+
+    ui->explanationLabel->setWordWrap(true);
 }
 
 void MainWindow::setupKitchenView()
@@ -168,7 +170,7 @@ void MainWindow::setupConnections()
     ui->breadButton->installEventFilter(this);
     ui->cookieButton->installEventFilter(this);
     ui->caramelButton->installEventFilter(this);
-    ui->vinegretteButton->installEventFilter(this);
+    ui->vinaigretteButton->installEventFilter(this);
     ui->cheesecakeButton->installEventFilter(this);
 
     connect(ui->heatButton,
@@ -187,18 +189,7 @@ void MainWindow::setupConnections()
                 ui->stackedWidget->setCurrentWidget(ui->mainMenu);
                 recipe = "";
             });
-    connect(ui->simulateButton,
-            &QPushButton::clicked,
-            this,
-            [this]() {
-                emit simulationStarted(recipe);
-            });
-    connect(ui->submitButton,
-            &QPushButton::clicked,
-            this,
-            [this]() {
-                emit simulationSubmitted(recipe);
-            });
+
     connect(ui->returnMainMenu,
             &QPushButton::clicked,
             this,
@@ -206,72 +197,122 @@ void MainWindow::setupConnections()
                 ui->stackedWidget->setCurrentWidget(ui->mainMenu);
                 recipe = "";
             });
+
     connect(ui->repeatRecipeButton,
             &QPushButton::clicked,
             this,
             [this]() {
-                emit simulationStarted(recipe);
+                kitchenView->clearSimulation();
+                ui->thermometer->setValue(0);
+                ui->thermometer->setVisible(false);
+                m_latestBowlWeights.clear();
+
+                if (!m_currentRecipe) return;
+
+                fillSimulationPage(
+                    m_currentRecipe->getName(),
+                    m_currentRecipe->getExampleRecipe(),
+                    m_currentRecipe->getIncludedIngredients()
+                    );
             });
 
-    // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
-    // TODO CLEAR SIMULATION AFTER SUBMISSION
+    connect(this,
+            &MainWindow::recipeSelected,
+            this,
+            [this](QString name) {
+                m_currentRecipe = m_recipeManager.getRecipe(name);
+                if (!m_currentRecipe) return;
 
-    connect(this, 
-        &MainWindow::recipeSelected, 
-        this, 
-        [this](QString name) {
-            m_currentRecipe = m_recipeManager.getRecipe(name);
-            if (!m_currentRecipe) return;
-
-            fillSciencePage(
-                m_currentRecipe->getName(),
-                m_currentRecipe->getScienceTopic(),
-                m_currentRecipe->getExampleRecipe()
-                );
-        });
+                fillSciencePage(
+                    m_currentRecipe->getName(),
+                    m_currentRecipe->getScienceTopic(),
+                    m_currentRecipe->getExampleRecipe()
+                    );
+            });
 
     connect(ui->simulateButton, 
-        &QPushButton::clicked, 
-        this, 
-        [this]() {
-            if (!m_currentRecipe) return;
+            &QPushButton::clicked,
+            this,
+            [this]() {
+                kitchenView->clearSimulation();
+                ui->thermometer->setValue(0);
+                ui->thermometer->setVisible(false);
+                m_latestBowlWeights.clear();
 
-            fillSimulationPage(
-                m_currentRecipe->getName(),
-                "Target: " + m_currentRecipe->getExampleRecipe(),
-                m_currentRecipe->getIncludedIngredients()
-                );
-        });
+                if (!m_currentRecipe) return;
+
+                fillSimulationPage(
+                    m_currentRecipe->getName(),
+                    m_currentRecipe->getExampleRecipe(),
+                    m_currentRecipe->getIncludedIngredients()
+                    );
+            });
 
     connect(ui->submitButton, 
-        &QPushButton::clicked, 
-        this, 
-        [this]() {
-            if (!m_currentRecipe) return;
+            &QPushButton::clicked,
+            this,
+            [this]() {
+                if (!m_currentRecipe) return;
 
-            // Final evaluation
-            Recipe::EvaluationResult finalResult = m_currentRecipe->evaluate(m_latestBowlWeights);
+                // Final evaluation
+                Recipe::EvaluationResult finalResult = m_currentRecipe->evaluate(m_latestBowlWeights);
 
-            // Populate the final UI page
-            fillFinalResult(
-                m_currentRecipe->getName(),
-                "Simulation Complete", // Or a summary of weights
-                finalResult.outcome + "\n\n" + finalResult.interactionWarnings.join("\n")
-                );
-        });
+                //user recipe card
+                QString display = "Your Recipe:\n";
+                for (auto it = m_latestBowlWeights.begin(); it != m_latestBowlWeights.end(); ++it) {
+                    if (it.value() != 0) {
+                        QString unit = "g";
+                        if (it.key() == "Heat") unit = "°F";
+                        display += it.key() + ": " + QString::number(it.value()) + unit + "\n";
+                    }
+                }
+
+                // Populate the final UI page
+                fillFinalResult(
+                    m_currentRecipe->getName(),
+                    display,
+                    finalResult.outcome + "\n\n" + finalResult.interactionWarnings.join("\n")
+                    );
+            });
 
 
-    connect(kitchenView, 
-        &KitchenView::bowlWeightsChanged, 
-        this, 
-        [this](QMap<QString, float> weights) {
-            m_latestBowlWeights = weights; // Keep a local copy for whenever Submit is clicked
+    connect(kitchenView,
+            &KitchenView::bowlWeightsChanged,
+            this,
+            [this](QMap<QString, float> weights) {
+                float temp = m_latestBowlWeights["Heat"];
+                m_latestBowlWeights = weights; // Keep a local copy for whenever Submit is clicked
+                m_latestBowlWeights["Heat"] = temp;
 
-            if (m_currentRecipe) {
-                auto result = m_currentRecipe->evaluate(weights);
-                ui->outcome->setText(result.outcome); // Shows "Too dry", "Good", etc. live
-            }
-        });
+                //user recipe card
+                QString display = "Your Recipe:\n";
+                for (auto it = m_latestBowlWeights.begin(); it != m_latestBowlWeights.end(); ++it) {
+                    if (it.value() != 0) {
+                        QString unit = "g";
+                        if (it.key() == "Heat") unit = "°F";
+                        display += it.key() + ": " + QString::number(it.value()) + unit + "\n";
+                    }
+                }
+                ui->userRecipe->setText(display);
+            });
+
+    connect(ui->thermometer,
+            &QAbstractSlider::valueChanged,
+            this,
+            [this](int temp) {
+                m_latestBowlWeights["Heat"] = temp;
+
+                //user recipe card
+                QString display = "Your Recipe:\n";
+                for (auto it = m_latestBowlWeights.begin(); it != m_latestBowlWeights.end(); ++it) {
+                    if (it.value() != 0) {
+                        QString unit = "g";
+                        if (it.key() == "Heat") unit = "°F";
+                        display += it.key() + ": " + QString::number(it.value()) + unit + "\n";
+                    }
+                }
+                ui->userRecipe->setText(display);
+            });
 
     const QVector<QPair<QPushButton *, KitchenView::ToolType>> toolButtons = {
         {ui->flourButton, KitchenView::ToolType::Flour},
@@ -335,13 +376,13 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
             recipe = "Bread";
             emit recipeSelected(recipe);
         } else if (watched == ui->cookieButton) {
-            recipe = "Cookies";
+            recipe = "Sugar Cookies";
             emit recipeSelected(recipe);
         } else if (watched == ui->caramelButton) {
             recipe = "Caramel";
             emit recipeSelected(recipe);
-        } else if (watched == ui->vinegretteButton) {
-            recipe = "Vinegrette";
+        } else if (watched == ui->vinaigretteButton) {
+            recipe = "Vinaigrette";
             emit recipeSelected(recipe);
         } else if (watched == ui->cheesecakeButton) {
             recipe = "Cheesecake";

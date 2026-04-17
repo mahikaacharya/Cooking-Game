@@ -1094,7 +1094,7 @@ QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
 
     // Make sure this is slightly smaller than bowl graphic
     // so it doesn't count things falling outside
-    QRectF measuringZone(140, 170, 80, 40); // Adjust these to fit inside bowlArea
+    QRectF measuringZone(0, 0, 360, 260); // Adjust these to fit inside bowlArea
 
     // Loop through every particle in the simulation
     for (auto it = particleTypes.cbegin(); it != particleTypes.cend(); ++it) {
@@ -1112,4 +1112,44 @@ QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
     }
 
     return accumulator;
+}
+
+
+// Destroys all active ingredient particles
+void KitchenView::clearSimulation()
+{
+    // Destroy all Box2D bodies and Qt visuals safely
+    for (auto it = particleTypes.cbegin(); it != particleTypes.cend(); ++it) {
+        b2Body* body = it.key();
+
+        // If it has a solid Qt graphic, remove and delete it
+        if (particleItems.contains(body)) {
+            QGraphicsItem* item = particleItems.take(body).visualItem;
+            if (item) {
+                scene->removeItem(item);
+                delete item;
+            }
+        }
+
+        // Destroy the actual physics body
+        world->DestroyBody(body);
+    }
+
+    // Wipe the memory trackers clean
+    particleItems.clear();
+    particleTypes.clear();
+    particleColors.clear();
+    fluidParticles.clear();
+    particleQueue.clear();
+
+    // Flush the fluid buffers so the screen immediately updates
+    if (!fieldSize.isEmpty()) {
+        std::fill(fieldAlpha.begin(), fieldAlpha.end(), 0.0f);
+        std::fill(fieldRed.begin(), fieldRed.end(), 0.0f);
+        std::fill(fieldGreen.begin(), fieldGreen.end(), 0.0f);
+        std::fill(fieldBlue.begin(), fieldBlue.end(), 0.0f);
+        fluidSurface.fill(Qt::transparent);
+    }
+
+    viewport()->update();
 }

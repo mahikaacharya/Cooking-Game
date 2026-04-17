@@ -26,7 +26,7 @@ public:
      * @param thresholds The ratio boundaries for the ingredient.
      * @param feedback Links levels to specific scientific using a Map.
      */
-    Ingredient(QString name, QString unit, Thresholds thresholds, QMap<Level, QString> feedback);
+    Ingredient(QString name, QString unit, QString example, Thresholds thresholds, QMap<Level, QString> feedback);
 
     /**
      * @brief Gets the display name of the ingredient.
@@ -39,6 +39,12 @@ public:
      * @return The measurement unit.
      */
     QString getUnit() const;
+
+    /**
+     * @brief Gets the example value.
+     * @return The example value
+     */
+    QString getExampleValue() const;
 
     /**
      * @brief Classifies a given ratio into an IngredientResult.
@@ -67,6 +73,11 @@ private:
      * @brief Provides the "why" behind the results shown to user.
      */
     QMap<Level, QString> m_feedback;
+
+    /**
+     * @brief The example recipe value for this ingredient
+     */
+    QString m_exampleValue;
 };
 
 #endif // INGREDIENT_H

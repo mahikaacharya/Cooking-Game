@@ -1,8 +1,27 @@
 #include "SugarCookiesRecipe.h"
 
-SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Sugar Structure") {
+QString scienceCookie = "A sugar cookie, or sugar biscuit, is a cookie with the main"
+                        " ingredients being sugar, flour, butter, eggs, vanilla, and"
+                        " either baking powder or baking soda. Sugar cookies may"
+                        " be formed by hand, dropped, or rolled and cut into shapes."
+                        " They may be decorated with additional sugar, icing, sprinkles,"
+                        " or a combination of these. Decorative shapes and figures can be"
+                        " cut into the rolled-out dough using a cookie cutter.\n\nFrom Wikipedia.";
 
-    addIngredient(Ingredient("Sugar", "%",
+SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie) {
+
+    addIngredient(Ingredient("Flour", "g", "650",
+                             {100.0f, 100.0f, 1200.0f, 1200.0f},
+                             {
+                                 {Level::CriticalLow,  "Under 100g: too small to realistically measure other ingredients. Critical failure."},
+                                 {Level::Low,          "Small amount: everything else scales from flour, small yield."},
+                                 {Level::Good,         "Good base amount: everything else scales from here."},
+                                 {Level::High,         "Large batch: more than a small bakery uses in a day."},
+                                 {Level::CriticalHigh, "Over 1200g: more than a small bakery uses in a day. Critical failure."}
+                             }
+                             ));
+
+    addIngredient(Ingredient("Sugar", "%", "293",
                              {30.0f, 40.0f, 50.0f, 60.0f},
                              {
                                  {Level::CriticalLow,  "0-30%: pointless amount of sugar, no sweetness or structure."},
@@ -13,7 +32,7 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Suga
                              }
                              ));
 
-    addIngredient(Ingredient("Butter", "%",
+    addIngredient(Ingredient("Butter", "%", "423",
                              {36.0f, 60.0f, 70.0f, 80.0f},
                              {
                                  {Level::CriticalLow,  "0-36%: just powders mixed together, no fat to bind."},
@@ -24,7 +43,7 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Suga
                              }
                              ));
 
-    addIngredient(Ingredient("Eggs", "%",
+    addIngredient(Ingredient("Eggs", "%", "81",
                              {10.0f, 10.0f, 15.0f, 30.0f},
                              {
                                  {Level::CriticalLow,  "0-10%: very dense and crumbly, no structure."},
@@ -35,7 +54,7 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Suga
                              }
                              ));
 
-    addIngredient(Ingredient("Vanilla Extract", "%",
+    addIngredient(Ingredient("Vanilla Extract", "%", "23",
                              {0.0f, 2.0f, 5.0f, 5.0f},
                              {
                                  {Level::CriticalLow,  "No vanilla: bland cookies."},
@@ -46,7 +65,7 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Suga
                              }
                              ));
 
-    addIngredient(Ingredient("Salt", "%",
+    addIngredient(Ingredient("Salt", "%", "10",
                              {0.0f, 1.0f, 2.0f, 5.0f},
                              {
                                  {Level::CriticalLow,  "No salt: too sweet, lacking balance."},
@@ -61,6 +80,10 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Suga
 QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                     const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float base = inputs.value("Flour", 0.0f);
+    if (base <= 0) return {"Missing base: Flour."};
+
     float butter = inputs.value("Butter", 0.0f);
     float eggs   = inputs.value("Eggs", 0.0f);
     float sugar  = inputs.value("Sugar", 0.0f);

@@ -1,8 +1,28 @@
 #include "CaramelRecipe.h"
 
-CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
+QString scienceCaramel = "Caramel is a range of food ingredients made by heating sugars "
+                  "to high temperatures. It is used as a flavoring in puddings and"
+                  " desserts, as a filling in bonbons or candy bars, as a topping "
+                  "for ice cream and custard, and as a colorant commonly used in drinks."
+                  "\n\nThe process of caramelization primarily consists of heating sugars "
+                  "slowly to around 170 °C (340 °F). As the sugar heats, the molecules "
+                  "break down and re-form into compounds with a characteristic colour "
+                  "and flavour.\n\nFrom Wikipedia.";
 
-    addIngredient(Ingredient("Cream", "%",
+CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
+
+    addIngredient(Ingredient("Sugar", "g", "450",
+                             {100.0f, 100.0f, 800.0f, 800.0f},
+                             {
+                                 {Level::CriticalLow,  "Too little sugar: nothing to caramelize."},
+                                 {Level::Low,          "Low sugar: small yield, weak caramel flavor."},
+                                 {Level::Good,         "Good amount: enough sugar to develop rich caramel."},
+                                 {Level::High,         "High sugar: large batch, watch your pot size."},
+                                 {Level::CriticalHigh, "Over 800g: exceeds most large pots, cream expansion risk. Critical failure."}
+                             }
+                             ));
+
+    addIngredient(Ingredient("Cream", "%", "281",
                              {15.0f, 50.0f, 75.0f, 100.0f},
                              {
                                  {Level::CriticalLow,  "0-15%: very hard candy, not sauce-like at all."},
@@ -13,7 +33,7 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
                              }
                              ));
 
-    addIngredient(Ingredient("Butter", "%",
+    addIngredient(Ingredient("Butter", "%", "97",
                              {6.0f, 6.0f, 37.0f, 50.0f},
                              {
                                  {Level::CriticalLow,  "0-6%: too brittle, not rich enough."},
@@ -24,7 +44,7 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
                              }
                              ));
 
-    addIngredient(Ingredient("Heat", "°F",
+    addIngredient(Ingredient("Heat", "°F", "345",
                              {320.0f, 340.0f, 350.0f, 350.0f},
                              {
                                  {Level::CriticalLow,  "Below 320°F: sugar stays a powder, won't caramelize."},
@@ -39,6 +59,10 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
 QStringList CaramelRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float sugar = inputs.value("Sugar", 0.0f);
+    if (sugar <= 0.0f) return {"No sugar provided: caramelization impossible."};
+
     float cream  = inputs.value("Cream", 0.0f);
     float butter = inputs.value("Butter", 0.0f);
     float heat   = inputs.value("Heat", 0.0f);

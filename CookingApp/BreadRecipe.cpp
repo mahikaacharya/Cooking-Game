@@ -1,8 +1,21 @@
 #include "BreadRecipe.h"
 
-BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
+QString scienceBread = "Bread is a baked food product made from water, flour, and often yeast."
+                       " It is a staple food across the world, particularly in Europe and the"
+                       " Middle East. Throughout recorded history and around the world, it has"
+                       " been an important part of many cultures' diets. It is one of the oldest"
+                       " human-made foods, having been of significance since the dawn of agriculture,"
+                       " and plays an essential role in both religious rituals and secular culture."
+                       " \n\nBread may be leavened by naturally occurring microbes (e.g. sourdough),"
+                       " chemicals (e.g. baking soda), industrially produced yeast, or high-pressure"
+                       " aeration, which creates the gas bubbles that fluff up bread. Bread may also"
+                       " be unleavened. In many countries, mass-produced bread often contains additives"
+                       " to improve flavor, texture, color, shelf life, nutrition, and ease of production."
+                       "\n\nFrom Wikipedia";
 
-    addIngredient(Ingredient("Flour", "g",
+BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
+
+    addIngredient(Ingredient("Flour", "g", "650",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},
                              {
                                  {Level::CriticalLow,  "Less than 100g is too small to realistically measure."},
@@ -10,10 +23,9 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                                  {Level::Good,         "Standard batch size: ideal for gluten development."},
                                  {Level::High,         "Large batch: ensure your mixing container is large enough!"},
                                  {Level::CriticalHigh, "Over 1200g: exceeds home bakery capacity."}
-                             }
-                             ));
+                             }));
 
-    addIngredient(Ingredient("Water", "%",
+    addIngredient(Ingredient("Water", "%", "422",
                              {50.0f, 60.0f, 70.0f, 80.0f},
                              {
                                  {Level::CriticalLow,  "0-50%: can't form gluten. Damp flour at best."},
@@ -24,7 +36,7 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                              }
                              ));
 
-    addIngredient(Ingredient("Yeast", "%",
+    addIngredient(Ingredient("Yeast", "%", "8",
                              {0.5f, 1.0f, 1.5f, 2.5f},
                              {
                                  {Level::CriticalLow,  "0-0.5%: won't rise at all. Critical failure."},
@@ -35,7 +47,7 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                              }
                              ));
 
-    addIngredient(Ingredient("Sugar", "%",
+    addIngredient(Ingredient("Sugar", "%", "52",
                              {0.0f, 4.0f, 12.0f, 16.0f},
                              {
                                  {Level::CriticalLow,  "No sugar: slower rise, very savory."},
@@ -46,7 +58,7 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                              }
                              ));
 
-    addIngredient(Ingredient("Salt", "%",
+    addIngredient(Ingredient("Salt", "%", "7",
                              {0.0f, 0.0f, 2.0f, 5.0f},
                              {
                                  {Level::CriticalLow,  "No salt: bland but edible."},
