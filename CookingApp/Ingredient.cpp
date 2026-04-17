@@ -1,7 +1,7 @@
 #include "Ingredient.h"
 
-Ingredient::Ingredient(QString name, QString unit, Thresholds thresholds, QMap<Level, QString> feedback):
-    m_name(name), m_unit(unit), m_thresholds(thresholds), m_feedback(feedback) {}
+Ingredient::Ingredient(QString name, QString unit, QString exampleValue, Thresholds thresholds, QMap<Level, QString> feedback):
+    m_name(name), m_unit(unit), m_thresholds(thresholds), m_feedback(feedback), m_exampleValue(exampleValue) {}
 
 QString Ingredient::getName() const {
     return m_name;
@@ -26,6 +26,6 @@ IngredientResult Ingredient::evaluate(float ratio) const {
         level = Level::CriticalHigh;
     }
 
-    return {level, m_feedback.value(level, "No scientific data for thi ratio.")};
+    return {level, m_feedback.value(level, "No scientific data for this ratio.")};
 }
 

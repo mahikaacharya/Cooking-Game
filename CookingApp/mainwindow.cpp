@@ -50,12 +50,12 @@ void MainWindow::setupMainMenu()
     ui->caramelPicture->setPixmap(pix);
     ui->caramelPicture->setAlignment(Qt::AlignCenter);
 
-    pix = QPixmap(":/vinegrette.jpg");
-    pix = pix.scaled(ui->vinegrettePicture->size()*3,
+    pix = QPixmap(":/vinaigrette.jpg");
+    pix = pix.scaled(ui->vinaigrettePicture->size()*3,
                      Qt::KeepAspectRatio,
                      Qt::SmoothTransformation);
-    ui->vinegrettePicture->setPixmap(pix);
-    ui->vinegrettePicture->setAlignment(Qt::AlignCenter);
+    ui->vinaigrettePicture->setPixmap(pix);
+    ui->vinaigrettePicture->setAlignment(Qt::AlignCenter);
 
     pix = QPixmap(":/cheesecake.jpg");
     pix = pix.scaled(ui->cheesecakePicture->size()*3,
@@ -63,6 +63,8 @@ void MainWindow::setupMainMenu()
                      Qt::SmoothTransformation);
     ui->cheesecakePicture->setPixmap(pix);
     ui->cheesecakePicture->setAlignment(Qt::AlignCenter);
+
+    ui->explanationLabel->setWordWrap(true);
 }
 
 void MainWindow::setupKitchenView()
@@ -168,7 +170,7 @@ void MainWindow::setupConnections()
     ui->breadButton->installEventFilter(this);
     ui->cookieButton->installEventFilter(this);
     ui->caramelButton->installEventFilter(this);
-    ui->vinegretteButton->installEventFilter(this);
+    ui->vinaigretteButton->installEventFilter(this);
     ui->cheesecakeButton->installEventFilter(this);
 
     connect(ui->heatButton,
@@ -213,7 +215,6 @@ void MainWindow::setupConnections()
                 emit simulationStarted(recipe);
             });
 
-    // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
     // TODO CLEAR SIMULATION AFTER SUBMISSION
 
     connect(this, 
@@ -267,6 +268,17 @@ void MainWindow::setupConnections()
         [this](QMap<QString, float> weights) {
             m_latestBowlWeights = weights; // Keep a local copy for whenever Submit is clicked
 
+            //user recipe card
+            QString display = "Your Recipe:\n";
+            for (auto it = weights.begin(); it != weights.end(); ++it) {
+                if (it.value() != 0) {
+                    display += it.key() + ": " + QString::number(it.value()) + "g\n";
+                }
+            }
+            ui->userRecipe->setText(display);
+            ui->userRecipe_2->setText(display);
+
+            //final result card
             if (m_currentRecipe) {
                 auto result = m_currentRecipe->evaluate(weights);
                 ui->outcome->setText(result.outcome); // Shows "Too dry", "Good", etc. live
@@ -335,13 +347,13 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
             recipe = "Bread";
             emit recipeSelected(recipe);
         } else if (watched == ui->cookieButton) {
-            recipe = "Cookies";
+            recipe = "Sugar Cookies";
             emit recipeSelected(recipe);
         } else if (watched == ui->caramelButton) {
             recipe = "Caramel";
             emit recipeSelected(recipe);
-        } else if (watched == ui->vinegretteButton) {
-            recipe = "Vinegrette";
+        } else if (watched == ui->vinaigretteButton) {
+            recipe = "Vinaigrette";
             emit recipeSelected(recipe);
         } else if (watched == ui->cheesecakeButton) {
             recipe = "Cheesecake";

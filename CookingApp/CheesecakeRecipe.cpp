@@ -2,6 +2,17 @@
 
 CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation") {
 
+    addIngredient(Ingredient("Cream Cheese", "g",
+                             {225.0, 225.0, 2000.0, 2000.0},
+                             {
+                                 {Level::CriticalLow,  "Less than 225g is too small to realistically measure."},
+                                 {Level::Low,          "Small batch: might not fill the crust."},
+                                 {Level::Good,         "Standard batch size: ideal for parties."},
+                                 {Level::High,         "Large batch: Who do you know who likes Cheesecake this much?"},
+                                 {Level::CriticalHigh, "Over 1200g: exceeds home bakery capacity."}
+                             }
+                             ));
+
     addIngredient(Ingredient("Sugar", "%",
                              {15.0f, 25.0f, 35.0f, 40.0f},
                              {

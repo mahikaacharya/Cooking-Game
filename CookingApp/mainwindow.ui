@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1560</width>
-    <height>774</height>
+    <height>822</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -30,7 +30,7 @@
        </sizepolicy>
       </property>
       <property name="currentIndex">
-       <number>2</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="mainMenu">
        <property name="sizePolicy">
@@ -204,7 +204,7 @@
            </widget>
           </item>
           <item>
-           <widget class="QFrame" name="vinegretteButton">
+           <widget class="QFrame" name="vinaigretteButton">
             <property name="layoutDirection">
              <enum>Qt::LayoutDirection::LeftToRight</enum>
             </property>
@@ -219,31 +219,31 @@
               <rect>
                <x>10</x>
                <y>10</y>
-               <width>1121</width>
+               <width>1156</width>
                <height>91</height>
               </rect>
              </property>
              <layout class="QHBoxLayout" name="horizontalLayout_5" stretch="1,4">
               <item>
-               <widget class="QLabel" name="vinegrettePicture">
+               <widget class="QLabel" name="vinaigrettePicture">
                 <property name="text">
-                 <string>VINEGRETTE PICTURE HERE</string>
+                 <string>VINAIGRETTE PICTURE HERE</string>
                 </property>
                </widget>
               </item>
               <item>
                <layout class="QVBoxLayout" name="verticalLayout_6">
                 <item>
-                 <widget class="QLabel" name="vinegretteTitle">
+                 <widget class="QLabel" name="vinaigretteTitle">
                   <property name="text">
-                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;Classic Vinegrette&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                   <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;&lt;span style=&quot; font-size:18pt;&quot;&gt;Classic Vinaigrette&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
                   </property>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QLabel" name="vinegretteDescription">
+                 <widget class="QLabel" name="vinaigretteDescription">
                   <property name="text">
-                   <string>Vinegrette is a delicious salad topping, but knowing how to make it is a little complicated, esspecially when combing oil and vinegar.</string>
+                   <string>Vinaigrette is a delicious salad topping, but knowing how to make it is a little complicated, esspecially when combing oil and vinegar.</string>
                   </property>
                  </widget>
                 </item>
@@ -319,6 +319,11 @@
          <layout class="QVBoxLayout" name="verticalLayout_5" stretch="1,10,4,1">
           <item>
            <widget class="QLabel" name="recipeTitle">
+            <property name="font">
+             <font>
+              <pointsize>30</pointsize>
+             </font>
+            </property>
             <property name="text">
              <string>RECIPE TITLE</string>
             </property>
@@ -326,6 +331,17 @@
           </item>
           <item>
            <widget class="QLabel" name="explanationLabel">
+            <property name="maximumSize">
+             <size>
+              <width>1300</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="font">
+             <font>
+              <pointsize>16</pointsize>
+             </font>
+            </property>
             <property name="text">
              <string>SCIENCE HERE</string>
             </property>
@@ -333,6 +349,11 @@
           </item>
           <item>
            <widget class="QLabel" name="exampleRecipeLabel">
+            <property name="font">
+             <font>
+              <pointsize>16</pointsize>
+             </font>
+            </property>
             <property name="text">
              <string>EXAMPLE RECIPE HERE</string>
             </property>
@@ -398,6 +419,11 @@
             </item>
             <item>
              <widget class="QLabel" name="userRecipe">
+              <property name="font">
+               <font>
+                <pointsize>16</pointsize>
+               </font>
+              </property>
               <property name="text">
                <string>USER RECIPE HERE</string>
               </property>
@@ -608,6 +634,11 @@
            <layout class="QHBoxLayout" name="horizontalLayout_10">
             <item>
              <widget class="QLabel" name="userRecipe_2">
+              <property name="font">
+               <font>
+                <pointsize>20</pointsize>
+               </font>
+              </property>
               <property name="text">
                <string>USER RECIPE HERE</string>
               </property>

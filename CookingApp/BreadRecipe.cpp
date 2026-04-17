@@ -1,8 +1,30 @@
 #include "BreadRecipe.h"
 
-BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
+QString science = "Gluten forms when glutenin molecules cross-link via disulfide bonds "
+                  "to form a submicroscopic network attached to gliadin, which contributes "
+                  "viscosity (thickness) and extensibility to the mix. If this dough is leavened "
+                  "with yeast, fermentation produces carbon dioxide bubbles, which, trapped by the "
+                  "gluten network, cause the dough to rise. Baking coagulates the gluten, which, "
+                  "along with starch, stabilizes the shape of the final product. Gluten content has "
+                  "been implicated as a factor in the staling of bread, possibly because it binds water "
+                  "through hydration.\n\nThe formation of gluten affects the texture of the baked goods."
+                  " Gluten's attainable elasticity is proportional to its content of glutenins with low "
+                  "molecular weights, as this portion contains the preponderance of the sulfur atoms "
+                  "responsible for the cross-linking in the gluten network. Using flour with "
+                  "higher gluten content leads to chewier doughs such as those found in pizza and bagels, "
+                  "while using flour with less gluten content yields tender baked goods such as pastry "
+                  "products.\n\nGenerally, bread flours are high in gluten (hard wheat); pastry flours have "
+                  "a lower gluten content. Kneading promotes the formation of gluten strands and cross-links, "
+                  "creating baked products that are chewier (as opposed to more brittle or crumbly). The \"chewiness\""
+                  " increases as the dough is kneaded for longer. An increased moisture content in the dough enhances "
+                  "gluten development, and very wet doughs left to rise for a long time require no kneading (see "
+                  "no-knead bread). Shortening inhibits formation of cross-links and is used, along with diminished water "
+                  "and less kneading, when a tender and flaky product, such as a pie crust, is desired."
+                  "\n\nFrom Wikipedia";
 
-    addIngredient(Ingredient("Flour", "g",
+BreadRecipe::BreadRecipe() : Recipe("Bread", science) {
+
+    addIngredient(Ingredient("Flour", "g", "650",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},
                              {
                                  {Level::CriticalLow,  "Less than 100g is too small to realistically measure."},
@@ -10,10 +32,9 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                                  {Level::Good,         "Standard batch size: ideal for gluten development."},
                                  {Level::High,         "Large batch: ensure your mixing container is large enough!"},
                                  {Level::CriticalHigh, "Over 1200g: exceeds home bakery capacity."}
-                             }
-                             ));
+                             }));
 
-    addIngredient(Ingredient("Water", "%",
+    addIngredient(Ingredient("Water", "%", "422",
                              {50.0f, 60.0f, 70.0f, 80.0f},
                              {
                                  {Level::CriticalLow,  "0-50%: can't form gluten. Damp flour at best."},
@@ -24,7 +45,7 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                              }
                              ));
 
-    addIngredient(Ingredient("Yeast", "%",
+    addIngredient(Ingredient("Yeast", "%", "8",
                              {0.5f, 1.0f, 1.5f, 2.5f},
                              {
                                  {Level::CriticalLow,  "0-0.5%: won't rise at all. Critical failure."},
@@ -35,7 +56,7 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                              }
                              ));
 
-    addIngredient(Ingredient("Sugar", "%",
+    addIngredient(Ingredient("Sugar", "%", "52",
                              {0.0f, 4.0f, 12.0f, 16.0f},
                              {
                                  {Level::CriticalLow,  "No sugar: slower rise, very savory."},
@@ -46,7 +67,7 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", "Gluten Development") {
                              }
                              ));
 
-    addIngredient(Ingredient("Salt", "%",
+    addIngredient(Ingredient("Salt", "%", "7",
                              {0.0f, 0.0f, 2.0f, 5.0f},
                              {
                                  {Level::CriticalLow,  "No salt: bland but edible."},

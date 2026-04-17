@@ -20,15 +20,15 @@ QList<Ingredient> Recipe::getIncredients() const {
 }
 
 QString Recipe::getExampleRecipe() const {
-    QString example = "Ingredients needed: ";
+    QString example = "Ingredients needed: \n";
     QStringList parts;
 
     for (const auto& ing : m_ingredients) {
-        // This builds a string like "Flour (500g), Water (65%)"
-        parts << QString("%1 (%2)").arg(ing.getName(), ing.getUnit());
+        // This builds a string like "Flour (500g) \nWater (65%)"
+        parts << QString("%1 (%2g)").arg(ing.getName(), ing.getExampleValue());
     }
 
-    return parts.join(", ");
+    return example + parts.join("\n");
 }
 
 Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const {
@@ -59,15 +59,17 @@ QStringList Recipe::examineInteractions(const QMap<QString, float>& inputs, cons
 }
 
 std::vector<bool> Recipe::getIncludedIngredients() const {
-    // Order matches your UI buttons: Flour, Yeast, Butter, Cream, CreamCheese, etc.
+    // Order matches your UI buttons
     std::vector<QString> uiOrder = {
-        "Flour", "Yeast", "Butter", "Cream", "Cream Cheese", "Egg",
-        "Sugar", "Mustard", "Oil", "Salt", "Vanilla", "Water", "Vinegar"
+        "Butter", "Cream", "Cream Cheese", "Eggs",
+        "Flour", "Heat", "Mustard", "Oil", "Salt",
+        "Sugar", "Vanilla Extract", "Water", "Mix",
+        "Vinegar", "Yeast"
     };
 
     std::vector<bool> visibility(15, false); // 15 buttons total
 
-    for(int i = 0; i < uiOrder.size(); ++i) {
+    for(int i = 0; i < 15; i++) {
         for(const auto& ing : m_ingredients) {
             if(ing.getName() == uiOrder[i]) {
                 visibility[i] = true;
@@ -75,7 +77,6 @@ std::vector<bool> Recipe::getIncludedIngredients() const {
             }
         }
     }
-    visibility[13] = true; // Always show Whisk/Mix
-    visibility[14] = true; // Always show Heat
+    visibility[12] = true; // Always show whisk
     return visibility;
 }
