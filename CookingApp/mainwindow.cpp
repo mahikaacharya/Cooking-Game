@@ -20,9 +20,9 @@ QFont pickFont(const QStringList &candidateFamilies,
                QFont::Weight weight,
                QFont::StyleHint styleHint = QFont::SansSerif)
 {
-    const QFontDatabase fontDatabase;
+    static const QStringList availableFamilies = QFontDatabase::families();
     for (const QString &family : candidateFamilies) {
-        if (fontDatabase.families().contains(family)) {
+        if (availableFamilies.contains(family)) {
             QFont font(family, pointSize);
             font.setWeight(weight);
             font.setStyleStrategy(QFont::PreferAntialias);
@@ -114,9 +114,9 @@ QPixmap buildOutlinedTitle(const QString &title)
 
     painter.fillPath(textPath.translated(3.0, 4.0), QColor(60, 37, 22, 110));
 
-    QPen outlinePen(QColor("#7A4921"), outlineWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+    QPen outlinePen(QColor(0x7A, 0x49, 0x21), outlineWidth, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
     painter.strokePath(textPath, outlinePen);
-    painter.fillPath(textPath, QColor("#DE902B"));
+    painter.fillPath(textPath, QColor(0xDE, 0x90, 0x2B));
 
     return titlePixmap;
 }
