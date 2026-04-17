@@ -1,8 +1,17 @@
 #include "CaramelRecipe.h"
 
-CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
+QString scienceCaramel = "Caramel is a range of food ingredients made by heating sugars "
+                  "to high temperatures. It is used as a flavoring in puddings and"
+                  " desserts, as a filling in bonbons or candy bars, as a topping "
+                  "for ice cream and custard, and as a colorant commonly used in drinks."
+                  "\n\nThe process of caramelization primarily consists of heating sugars "
+                  "slowly to around 170 °C (340 °F). As the sugar heats, the molecules "
+                  "break down and re-form into compounds with a characteristic colour "
+                  "and flavour.\n\nFrom Wikipedia.";
 
-    addIngredient(Ingredient("Sugar", "g",
+CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
+
+    addIngredient(Ingredient("Sugar", "g", "450",
                              {100.0f, 100.0f, 800.0f, 800.0f},
                              {
                                  {Level::CriticalLow,  "Too little sugar: nothing to caramelize."},
@@ -13,7 +22,7 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
                              }
                              ));
 
-    addIngredient(Ingredient("Cream", "%",
+    addIngredient(Ingredient("Cream", "%", "281",
                              {15.0f, 50.0f, 75.0f, 100.0f},
                              {
                                  {Level::CriticalLow,  "0-15%: very hard candy, not sauce-like at all."},
@@ -24,7 +33,7 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
                              }
                              ));
 
-    addIngredient(Ingredient("Butter", "%",
+    addIngredient(Ingredient("Butter", "%", "97",
                              {6.0f, 6.0f, 37.0f, 50.0f},
                              {
                                  {Level::CriticalLow,  "0-6%: too brittle, not rich enough."},
@@ -35,7 +44,7 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
                              }
                              ));
 
-    addIngredient(Ingredient("Heat", "°F",
+    addIngredient(Ingredient("Heat", "°F", "345",
                              {320.0f, 340.0f, 350.0f, 350.0f},
                              {
                                  {Level::CriticalLow,  "Below 320°F: sugar stays a powder, won't caramelize."},

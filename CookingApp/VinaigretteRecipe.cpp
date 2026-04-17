@@ -1,8 +1,18 @@
 #include "VinaigretteRecipe.h"
 
-VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification") {
+QString scienceVinaigrette = "Vinaigrette is a dressing made by mixing an edible oil with a mild"
+                             " acid such as vinegar (acetic acid) or lemon juice (citric acid)."
+                             " The mixture can be enhanced with salt, herbs and/or spices. It is"
+                             " used most commonly as a salad dressing, but can also be used as"
+                             " a marinade.\n\nTraditionally, a vinaigrette consists of 3 parts oil"
+                             " and 1 part vinegar mixed into a stable emulsion, but the term is also"
+                             " applied to mixtures with different proportions and to unstable emulsions"
+                             " which last only a short time before separating into layered oil and"
+                             " vinegar phases.\n\nFrom Wikipedia.";
 
-    addIngredient(Ingredient("Vinegar", "g",
+VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", scienceVinaigrette) {
+
+    addIngredient(Ingredient("Vinegar", "g", "230",
                              {10.0f, 10.0f, 450.0f, 450.0f},
                              {
                                  {Level::CriticalLow,  "Under 10g: too little to measure accurately. Critical failure."},
@@ -13,7 +23,7 @@ VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification")
                              }
                              ));
 
-    addIngredient(Ingredient("Oil", "%",
+    addIngredient(Ingredient("Oil", "%", "690",
                              {100.0f, 200.0f, 400.0f, 450.0f},
                              {
                                  {Level::CriticalLow,  "0-100%: just flavored vinegar, not a dressing."},
@@ -24,7 +34,7 @@ VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification")
                              }
                              ));
 
-    addIngredient(Ingredient("Salt", "%",
+    addIngredient(Ingredient("Salt", "%", "3",
                              {0.0f, 1.0f, 2.0f, 5.0f},
                              {
                                  {Level::CriticalLow,  "No salt: flat, underdeveloped flavor."},
@@ -35,7 +45,7 @@ VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification")
                              }
                              ));
 
-    addIngredient(Ingredient("Mustard", "%",
+    addIngredient(Ingredient("Mustard", "%", "107",
                              {18.0f, 18.0f, 75.0f, 75.0f},
                              {
                                  {Level::CriticalLow,  "0-18%: oil and vinegar separate in minutes, poor emulsification."},

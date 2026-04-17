@@ -1,28 +1,19 @@
 #include "BreadRecipe.h"
 
-QString science = "Gluten forms when glutenin molecules cross-link via disulfide bonds "
-                  "to form a submicroscopic network attached to gliadin, which contributes "
-                  "viscosity (thickness) and extensibility to the mix. If this dough is leavened "
-                  "with yeast, fermentation produces carbon dioxide bubbles, which, trapped by the "
-                  "gluten network, cause the dough to rise. Baking coagulates the gluten, which, "
-                  "along with starch, stabilizes the shape of the final product. Gluten content has "
-                  "been implicated as a factor in the staling of bread, possibly because it binds water "
-                  "through hydration.\n\nThe formation of gluten affects the texture of the baked goods."
-                  " Gluten's attainable elasticity is proportional to its content of glutenins with low "
-                  "molecular weights, as this portion contains the preponderance of the sulfur atoms "
-                  "responsible for the cross-linking in the gluten network. Using flour with "
-                  "higher gluten content leads to chewier doughs such as those found in pizza and bagels, "
-                  "while using flour with less gluten content yields tender baked goods such as pastry "
-                  "products.\n\nGenerally, bread flours are high in gluten (hard wheat); pastry flours have "
-                  "a lower gluten content. Kneading promotes the formation of gluten strands and cross-links, "
-                  "creating baked products that are chewier (as opposed to more brittle or crumbly). The \"chewiness\""
-                  " increases as the dough is kneaded for longer. An increased moisture content in the dough enhances "
-                  "gluten development, and very wet doughs left to rise for a long time require no kneading (see "
-                  "no-knead bread). Shortening inhibits formation of cross-links and is used, along with diminished water "
-                  "and less kneading, when a tender and flaky product, such as a pie crust, is desired."
-                  "\n\nFrom Wikipedia";
+QString scienceBread = "Bread is a baked food product made from water, flour, and often yeast."
+                       " It is a staple food across the world, particularly in Europe and the"
+                       " Middle East. Throughout recorded history and around the world, it has"
+                       " been an important part of many cultures' diets. It is one of the oldest"
+                       " human-made foods, having been of significance since the dawn of agriculture,"
+                       " and plays an essential role in both religious rituals and secular culture."
+                       " \n\nBread may be leavened by naturally occurring microbes (e.g. sourdough),"
+                       " chemicals (e.g. baking soda), industrially produced yeast, or high-pressure"
+                       " aeration, which creates the gas bubbles that fluff up bread. Bread may also"
+                       " be unleavened. In many countries, mass-produced bread often contains additives"
+                       " to improve flavor, texture, color, shelf life, nutrition, and ease of production."
+                       "\n\nFrom Wikipedia";
 
-BreadRecipe::BreadRecipe() : Recipe("Bread", science) {
+BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
 
     addIngredient(Ingredient("Flour", "g", "650",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},

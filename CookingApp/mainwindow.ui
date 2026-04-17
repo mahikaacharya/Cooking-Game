@@ -30,7 +30,7 @@
        </sizepolicy>
       </property>
       <property name="currentIndex">
-       <number>1</number>
+       <number>0</number>
       </property>
       <widget class="QWidget" name="mainMenu">
        <property name="sizePolicy">
@@ -402,6 +402,11 @@
            <layout class="QHBoxLayout" name="horizontalLayout_6" stretch="2,0,10,2">
             <item>
              <widget class="QLabel" name="recomendedRecipe">
+              <property name="font">
+               <font>
+                <pointsize>16</pointsize>
+               </font>
+              </property>
               <property name="text">
                <string>RECOMENDED RECIPE HERE</string>
               </property>
@@ -625,6 +630,11 @@
          <layout class="QVBoxLayout" name="verticalLayout_10" stretch="1,10,1">
           <item>
            <widget class="QLabel" name="recipeTitle_3">
+            <property name="font">
+             <font>
+              <pointsize>30</pointsize>
+             </font>
+            </property>
             <property name="text">
              <string>RECIPE TITLE HERE</string>
             </property>
@@ -646,6 +656,11 @@
             </item>
             <item>
              <widget class="QLabel" name="outcome">
+              <property name="font">
+               <font>
+                <pointsize>20</pointsize>
+               </font>
+              </property>
               <property name="text">
                <string>PASS/FAIL HERE</string>
               </property>

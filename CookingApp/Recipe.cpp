@@ -20,15 +20,16 @@ QList<Ingredient> Recipe::getIncredients() const {
 }
 
 QString Recipe::getExampleRecipe() const {
-    QString example = "Ingredients needed: \n";
+    QString example = "<b>Suggested Recipe:</b> <br>";
     QStringList parts;
 
     for (const auto& ing : m_ingredients) {
-        // This builds a string like "Flour (500g) \nWater (65%)"
-        parts << QString("%1 (%2g)").arg(ing.getName(), ing.getExampleValue());
+        QString unit = "g";
+        if (ing.getUnit() == "°F") unit = "°F";
+        parts << QString("%1 (%2%3)").arg(ing.getName(), ing.getExampleValue(), unit);
     }
 
-    return example + parts.join("\n");
+    return example + parts.join("<br>");
 }
 
 Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const {

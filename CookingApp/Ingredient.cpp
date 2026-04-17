@@ -11,6 +11,10 @@ QString Ingredient::getUnit() const {
     return m_unit;
 }
 
+QString Ingredient::getExampleValue() const {
+    return m_exampleValue;
+}
+
 IngredientResult Ingredient::evaluate(float ratio) const {
     Level level;
 
