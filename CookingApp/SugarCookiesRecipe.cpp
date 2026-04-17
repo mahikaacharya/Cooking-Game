@@ -72,6 +72,10 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", "Fat and Suga
 QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                     const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float base = inputs.value("Flour", 0.0f);
+    if (base <= 0) return {"Missing base: Flour."};
+
     float butter = inputs.value("Butter", 0.0f);
     float eggs   = inputs.value("Eggs", 0.0f);
     float sugar  = inputs.value("Sugar", 0.0f);

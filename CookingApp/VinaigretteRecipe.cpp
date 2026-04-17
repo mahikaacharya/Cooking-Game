@@ -50,6 +50,10 @@ VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification")
 QStringList VinaigretteRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                    const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float vinegar = inputs.value("Vinegar", 0.0f);
+    if (vinegar <= 0) return {"Missing base ingredient: Vinegar."};
+
     float oil     = inputs.value("Oil", 0.0f);
     float mustard = inputs.value("Mustard", 0.0f);
 

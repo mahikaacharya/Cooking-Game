@@ -50,6 +50,10 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
 QStringList CaramelRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float sugar = inputs.value("Sugar", 0.0f);
+    if (sugar <= 0.0f) return {"No sugar provided: caramelization impossible."};
+
     float cream  = inputs.value("Cream", 0.0f);
     float butter = inputs.value("Butter", 0.0f);
     float heat   = inputs.value("Heat", 0.0f);

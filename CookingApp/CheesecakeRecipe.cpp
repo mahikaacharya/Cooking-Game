@@ -50,6 +50,10 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation
 QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                 const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float base = inputs.value("Cream Cheese", 0.0f);
+    if (base <= 0) return {"Missing base ingredient: Cream Cheese."};
+
     float eggs         = inputs.value("Eggs", 0.0f);
     float sugar        = inputs.value("Sugar", 0.0f);
     float cream        = inputs.value("Cream", 0.0f);
