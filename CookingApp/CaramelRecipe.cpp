@@ -2,6 +2,17 @@
 
 CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
 
+    addIngredient(Ingredient("Sugar", "g",
+                             {100.0f, 100.0f, 800.0f, 800.0f},
+                             {
+                                 {Level::CriticalLow,  "Too little sugar: nothing to caramelize."},
+                                 {Level::Low,          "Low sugar: small yield, weak caramel flavor."},
+                                 {Level::Good,         "Good amount: enough sugar to develop rich caramel."},
+                                 {Level::High,         "High sugar: large batch, watch your pot size."},
+                                 {Level::CriticalHigh, "Over 800g: exceeds most large pots, cream expansion risk. Critical failure."}
+                             }
+                             ));
+
     addIngredient(Ingredient("Cream", "%",
                              {15.0f, 50.0f, 75.0f, 100.0f},
                              {
@@ -39,6 +50,10 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", "Sugar and Heat") {
 QStringList CaramelRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float sugar = inputs.value("Sugar", 0.0f);
+    if (sugar <= 0.0f) return {"No sugar provided: caramelization impossible."};
+
     float cream  = inputs.value("Cream", 0.0f);
     float butter = inputs.value("Butter", 0.0f);
     float heat   = inputs.value("Heat", 0.0f);

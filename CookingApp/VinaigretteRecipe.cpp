@@ -2,6 +2,17 @@
 
 VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification") {
 
+    addIngredient(Ingredient("Vinegar", "g",
+                             {10.0f, 10.0f, 450.0f, 450.0f},
+                             {
+                                 {Level::CriticalLow,  "Under 10g: too little to measure accurately. Critical failure."},
+                                 {Level::Low,          "Small amount: everything else is based on this, small yield."},
+                                 {Level::Good,         "Good base amount: everything else scales from here."},
+                                 {Level::High,         "Large batch: dressing will go bad before being eaten."},
+                                 {Level::CriticalHigh, "Over 450g: too large a batch, will spoil. Critical failure."}
+                             }
+                             ));
+
     addIngredient(Ingredient("Oil", "%",
                              {100.0f, 200.0f, 400.0f, 450.0f},
                              {
@@ -39,6 +50,10 @@ VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", "Emulsification")
 QStringList VinaigretteRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                    const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float vinegar = inputs.value("Vinegar", 0.0f);
+    if (vinegar <= 0) return {"Missing base ingredient: Vinegar."};
+
     float oil     = inputs.value("Oil", 0.0f);
     float mustard = inputs.value("Mustard", 0.0f);
 

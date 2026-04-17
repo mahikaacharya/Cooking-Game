@@ -3,13 +3,13 @@
 CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation") {
 
     addIngredient(Ingredient("Cream Cheese", "g",
-                             {225.0, 225.0, 2000.0, 2000.0},
+                             {225.0f, 225.0f, 2000.0f, 2000.0f},
                              {
-                                 {Level::CriticalLow,  "Less than 225g is too small to realistically measure."},
-                                 {Level::Low,          "Small batch: might not fill the crust."},
-                                 {Level::Good,         "Standard batch size: ideal for parties."},
-                                 {Level::High,         "Large batch: Who do you know who likes Cheesecake this much?"},
-                                 {Level::CriticalHigh, "Over 1200g: exceeds home bakery capacity."}
+                                 {Level::CriticalLow,  "Under 225g: too small to realistically measure other ingredients. Critical failure."},
+                                 {Level::Low,          "Small amount: everything else scales from cream cheese, small yield."},
+                                 {Level::Good,         "Good base amount: everything else scales from here."},
+                                 {Level::High,         "Large batch: getting close to the limit."},
+                                 {Level::CriticalHigh, "Over 2000g: more than 10 blocks of cream cheese. Critical failure."}
                              }
                              ));
 
@@ -50,6 +50,10 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", "Protein Coagulation
 QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                 const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
+
+    float base = inputs.value("Cream Cheese", 0.0f);
+    if (base <= 0) return {"Missing base ingredient: Cream Cheese."};
+
     float eggs         = inputs.value("Eggs", 0.0f);
     float sugar        = inputs.value("Sugar", 0.0f);
     float cream        = inputs.value("Cream", 0.0f);
