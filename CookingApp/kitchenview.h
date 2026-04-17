@@ -87,6 +87,11 @@ public:
      */
     QMap<KitchenView::ToolType, int> getBowlContents();
 
+    /**
+     * @brief Destroys all active ingredient particles, clears trackers, and flushes fluid buffers.
+     */
+    void clearSimulation();
+
 protected:
     /**
      * @brief Handles mouse press events for pouring or mixing.

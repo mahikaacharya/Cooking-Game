@@ -211,10 +211,11 @@ void MainWindow::setupConnections()
             this,
             [this]() {
                 emit simulationStarted(recipe);
+
+                kitchenView->clearSimulation();
             });
 
     // TODO CONNECT SIMULATION FILLING WITH INGRIEDENTS TO USER RECIPE
-    // TODO CLEAR SIMULATION AFTER SUBMISSION
 
     connect(this, 
         &MainWindow::recipeSelected, 
@@ -258,6 +259,8 @@ void MainWindow::setupConnections()
                 "Simulation Complete", // Or a summary of weights
                 finalResult.outcome + "\n\n" + finalResult.interactionWarnings.join("\n")
                 );
+
+            kitchenView->clearSimulation();
         });
 
 
