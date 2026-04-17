@@ -21,5 +21,7 @@
         <file>bread.jpg</file>
         <file>cookie.jpg</file>
         <file>vinaigrette.jpg</file>
+        <file>fonts/Montserrat-Regular.ttf</file>
+        <file>fonts/Montserrat-Bold.ttf</file>
     </qresource>
 </RCC>

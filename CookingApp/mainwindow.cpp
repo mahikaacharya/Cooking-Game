@@ -4,7 +4,6 @@
 #include "RecipeManager.h"
 #include "Recipe.h"
 
-#include <QFontDatabase>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
@@ -14,77 +13,29 @@
 using std::invalid_argument;
 
 namespace {
-//=============UI set up=======================
-QFont pickFont(const QStringList &candidateFamilies,
-               int pointSize,
-               QFont::Weight weight,
-               QFont::StyleHint styleHint = QFont::SansSerif)
-{
-    static const QStringList availableFamilies = QFontDatabase::families();
-    for (const QString &family : candidateFamilies) {
-        if (availableFamilies.contains(family)) {
-            QFont font(family, pointSize);
-            font.setWeight(weight);
-            font.setStyleStrategy(QFont::PreferAntialias);
-            return font;
-        }
-    }
+constexpr auto fontStyle = "Montserrat";
 
-    QFont fallbackFont;
-    fallbackFont.setPointSize(pointSize);
-    fallbackFont.setWeight(weight);
-    fallbackFont.setStyleHint(styleHint);
-    fallbackFont.setStyleStrategy(QFont::PreferAntialias);
-    return fallbackFont;
+QFont makeAppFont(int pointSize, QFont::Weight weight)
+{
+    QFont font(fontStyle, pointSize);
+    font.setWeight(weight);
+    font.setStyleStrategy(QFont::PreferAntialias);
+    return font;
 }
 
 QFont makeBubblyTitleFont(int pointSize = 46)
 {
-    return pickFont(
-        {
-            "Varela Round",
-            "Montserrat SemiBold",
-            "Montserrat",
-            "Nunito SemiBold",
-            "Nunito",
-            "Avenir Next Demi Bold",
-            "Arial Rounded MT Bold"
-        },
-        pointSize,
-        QFont::DemiBold
-        );
+    return makeAppFont(pointSize, QFont::DemiBold);
 }
 
 QFont makeMenuFont(int pointSize)
 {
-    return pickFont(
-        {
-            "Montserrat SemiBold",
-            "Montserrat",
-            "Avenir Next Demi Bold",
-            "Trebuchet MS",
-            "Arial"
-        },
-        pointSize,
-        QFont::DemiBold
-        );
+    return makeAppFont(pointSize, QFont::DemiBold);
 }
 
 QFont makeBodyFont(int pointSize)
 {
-    return pickFont(
-        {
-            "Open Sans Light",
-            "Open Sans",
-            "Lato Light",
-            "Lato",
-            "Avenir Next",
-            "Helvetica Neue",
-            "Arial"
-        },
-        pointSize,
-        QFont::Normal
-        );
+    return makeAppFont(pointSize, QFont::Normal);
 }
 
 QPixmap buildOutlinedTitle(const QString &title)
