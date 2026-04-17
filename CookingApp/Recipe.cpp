@@ -20,13 +20,12 @@ QList<Ingredient> Recipe::getIncredients() const {
 }
 
 QString Recipe::getExampleRecipe() const {
-    QString example = "<b>Suggested Recipe:</b> <br>";
+    QString example = "<b>Suggested Ratio:</b> <br>";
     QStringList parts;
 
     for (const auto& ing : m_ingredients) {
-        QString unit = "g";
-        if (ing.getUnit() == "°F") unit = "°F";
-        parts << QString("%1 (%2%3)").arg(ing.getName(), ing.getExampleValue(), unit);
+        // If it's Flour/Base, it's just grams. If it's Water/Other, it's % of Flour.
+        parts << QString("%1: %2 %3").arg(ing.getName(), ing.getExampleValue(), ing.getUnit());
     }
 
     return example + parts.join("<br>");
@@ -34,25 +33,63 @@ QString Recipe::getExampleRecipe() const {
 
 Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const {
     EvaluationResult result;
+    QStringList detailedFeedback;
 
+    // 1. Identify the base weight for ratio calculation
+    // Bread/Cookies/Cheesecake use Flour/Cream Cheese. Caramel uses Sugar. Vinaigrette uses Vinegar.
+    float baseWeight = userInputs.value("Flour", 0.0f);
+    if (baseWeight <= 0) baseWeight = userInputs.value("Cream Cheese", 0.0f);
+    if (baseWeight <= 0) baseWeight = userInputs.value("Sugar", 0.0f);
+    if (baseWeight <= 0) baseWeight = userInputs.value("Vinegar", 0.0f);
+
+    // 2. Evaluate each ingredient
     for(const Ingredient& ingredient : m_ingredients) {
-        float val = userInputs.value(ingredient.getName(), 0.0f);
-        result.ingredientResults[ingredient.getName()] = ingredient.evaluate(val);
+        float rawVal = userInputs.value(ingredient.getName(), 0.0f);
+        float ratioOrWeight = 0.0f;
+
+        // If it's the base ingredient, evaluate by absolute grams.
+        // If it's a dependent ingredient, evaluate by percentage of base.
+        if (ingredient.getName() == "Flour" || ingredient.getName() == "Cream Cheese" ||
+            ingredient.getName() == "Sugar" || ingredient.getName() == "Vinegar") {
+            ratioOrWeight = rawVal;
+        } else {
+            ratioOrWeight = (baseWeight > 0) ? (rawVal / baseWeight) * 100.0f : 0.0f;
+        }
+
+        IngredientResult ingResult = ingredient.evaluate(ratioOrWeight);
+        result.ingredientResults[ingredient.getName()] = ingResult;
+
+        // Add to the list of specific feedback for the final screen
+        detailedFeedback << QString("<b>%1:</b> %2").arg(ingredient.getName(), ingResult.feedback);
     }
 
+    // 3. Run high-level logic
     result.interactionWarnings = examineInteractions(userInputs, result.ingredientResults);
-    result.outcome = decideOutcome(result.ingredientResults, result.interactionWarnings);
+
+    // 4. Combine detailed feedback with the final outcome
+    QString summaryOutcome = decideOutcome(result.ingredientResults, result.interactionWarnings);
+
+    // Build the final multi-line string
+    result.outcome = "<h3>" + summaryOutcome + "</h3><br>" +
+                     detailedFeedback.join("<br>") +
+                     "<br><br><b>Science Notes:</b><br>" +
+                     (result.interactionWarnings.isEmpty() ? "None." : result.interactionWarnings.join("<br>"));
+
     return result;
 }
 
 QString Recipe::decideOutcome(const QMap<QString, IngredientResult>& results, const QStringList& warnings) const {
-    for (const IngredientResult& result : results) {
-        if (result.isCritical()){
-            return "Critical failure! Check your ingredient ratios.";
-        }
+    bool allGood = true;
+    for (const IngredientResult& res : results) {
+        if (res.isCritical()) return "Critical failure! The chemical structure is broken.";
+        if (res.level != Level::Good) allGood = false;
     }
 
-    return "Looks good!";
+    if (!warnings.isEmpty()) return "Functional, but check the science notes below.";
+
+    if (allGood) return "Culinary Perfection! You've mastered the science of this recipe.";
+
+    return "Success! You've produced an edible result.";
 }
 
 QStringList Recipe::examineInteractions(const QMap<QString, float>& inputs, const QMap<QString, IngredientResult>& results) const {
