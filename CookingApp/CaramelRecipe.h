@@ -23,23 +23,12 @@ public:
     CaramelRecipe();
 
 protected:
-    /**
-     * @brief Evaluates the result based on the final temperature.
-     * @param results Includes the hear parameter classificaton.
-     * @param warnings Warnings about the dangers of high heat and cream expansion.
-     * @return The resulting state of caramel sauce or candy.
-     */
+protected:
+    QStringList examineInteractions(const QMap<QString, float>& inputs,
+                                    const QMap<QString, float>& ratios,
+                                    const QMap<QString, IngredientResult>& results) const override;
     QString decideOutcome(const QMap<QString, IngredientResult>& results,
                           const QStringList& warnings) const override;
-
-    /**
-     * @brief Examines how the head levels interact with the amount of cream to determine viscosity.
-     * @param inputs Raw weights inputted by user.
-     * @param results Classification of ingredient levels.
-     * @return Feedback on the flavor, color and safety of the process.
-     */
-    QStringList examineInteractions(const QMap<QString, float>& inputs,
-                                    const QMap<QString, IngredientResult>& results) const override;
 };
 
 #endif // CARAMELRECIPE_H

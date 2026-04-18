@@ -71,20 +71,64 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
 }
 
 QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
+                                             const QMap<QString, float>& ratios,
                                              const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
-    float water = inputs.value("Water", 0.0f);
-    float yeast  = inputs.value("Yeast", 0.0f);
-    float sugar  = inputs.value("Sugar", 0.0f);
 
-    if (water < 60.0f && yeast > 1.5f)
-        warnings << "Low water + high yeast: yeast dries out quickly, poor rise.";
-    if (water > 70.0f && yeast < 0.5f)
-        warnings << "High water + low yeast: soupy dough with no rise.";
-    if (sugar > 12.0f && yeast < 1.0f)
-        warnings << "High sugar + low yeast: sugar dehydrates yeast, can't ferment.";
-    if (sugar > 12.0f && yeast > 1.5f)
-        warnings << "High sugar + high yeast: over-fermentation, collapsed structure.";
+    float flourRaw = inputs.value("Flour", 0.0f);
+    float waterRaw = inputs.value("Water", 0.0f);
+    float yeastRaw = inputs.value("Yeast", 0.0f);
+    float sugarRaw = inputs.value("Sugar", 0.0f);
+    float saltRaw  = inputs.value("Salt",  0.0f);
+
+    float water = ratios.value("Water", 0.0f);
+    float yeast = ratios.value("Yeast", 0.0f);
+    float sugar = ratios.value("Sugar", 0.0f);
+    float salt  = ratios.value("Salt",  0.0f);
+
+    int presentCount = 0;
+    if (flourRaw > 0.1f) presentCount++;
+    if (waterRaw > 0.1f) presentCount++;
+    if (yeastRaw > 0.1f) presentCount++;
+    if (sugarRaw > 0.1f) presentCount++;
+    if (saltRaw  > 0.1f) presentCount++;
+
+    if (presentCount == 0) {
+        warnings << "The bowl is empty! Bread requires a combination of flour, water, and yeast to begin fermentation.";
+        return warnings;
+    }
+
+    if (presentCount == 1) {
+        if (flourRaw > 0.1f) {
+            warnings << "You have flour, but it's just a pile of starch. You need water to hydrate the proteins into gluten and yeast to provide life!";
+        } else if (waterRaw > 0.1f) {
+            warnings << "You have water, but nothing to hydrate. Add flour to begin building a protein network.";
+        } else if (yeastRaw > 0.1f) {
+            warnings << "The yeast is ready but has no food! It needs the starches in flour and moisture from water to begin fermentation.";
+        } else if (sugarRaw > 0.1f) {
+            warnings << "You've added sugar, which feeds the yeast, but there is no biological life in the bowl yet. Add yeast and flour!";
+        } else if (saltRaw > 0.1f) {
+            warnings << "You've added salt, which controls fermentation and tightens gluten, but you have neither yeast nor gluten yet!";
+        }
+        return warnings;
+    }
+
+    if (flourRaw > 0 && waterRaw <= 0)
+        warnings << "Missing Water: Glutenin and gliadin cannot bond to form gluten without water. You just have wet powder.";
+    if (flourRaw > 0 && yeastRaw <= 0)
+        warnings << "Missing Yeast: No biological leavening. Without CO2 production, your bread will be a dense brick.";
+    if (saltRaw <= 0)
+        warnings << "Missing Salt: Salt tightens the gluten network and controls yeast growth. Expect a bland, slack dough.";
+
+
+
+    if (water > 80.0f)
+        warnings << "Critical Hydration: The dough is essentially a batter. The starch cannot absorb this much liquid.";
+    else if (water < 60.0f)
+        warnings << "Low Hydration: The dough is too stiff for the yeast to move easily. Expect a very dense crumb.";
+
+    if (salt > 5.0f && yeastRaw > 0)
+        warnings << "Yeast Death: High salt concentration creates osmotic pressure that kills yeast cells.";
 
     return warnings;
 }

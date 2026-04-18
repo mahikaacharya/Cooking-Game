@@ -13,6 +13,8 @@ QString scienceCheesecake = "Cheesecake is a dessert made with a soft fresh chee
 
 CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
 
+    m_baseIngredient = "Cream Cheese";
+
     addIngredient(Ingredient("Cream Cheese", "g", "1112",
                              {225.0f, 225.0f, 2000.0f, 2000.0f},
                              {
@@ -59,32 +61,54 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
 }
 
 QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& inputs,
-                                                const QMap<QString, IngredientResult>& results) const {
+                                                  const QMap<QString, float>& ratios,
+                                                  const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
 
-    float base = inputs.value("Cream Cheese", 0.0f);
-    if (base <= 0) return {"Missing base ingredient: Cream Cheese."};
+    float cheeseRaw = inputs.value("Cream Cheese", 0.0f);
+    float sugarRaw  = inputs.value("Sugar",        0.0f);
+    float creamRaw  = inputs.value("Cream",        0.0f);
+    float eggsRaw   = inputs.value("Eggs",         0.0f);
 
-    float eggs         = inputs.value("Eggs", 0.0f);
-    float sugar        = inputs.value("Sugar", 0.0f);
-    float cream        = inputs.value("Cream", 0.0f);
+    float sugar = ratios.value("Sugar", 0.0f);
+    float cream = ratios.value("Cream", 0.0f);
+    float eggs  = ratios.value("Eggs",  0.0f);
 
-    if (eggs < 20.0f && sugar < 25.0f)
-        warnings << "Low eggs + low sugar: insufficient structure, cheesecake won't set.";
-    if (eggs < 20.0f && sugar > 35.0f)
-        warnings << "Low eggs + high sugar: sugar prevents protein coagulation, won't set.";
-    if (eggs > 30.0f && sugar < 25.0f)
-        warnings << "High eggs + low sugar: too much protein coagulation, rubbery texture.";
-    if (eggs > 30.0f && sugar > 35.0f)
-        warnings << "High eggs + high sugar: may set but too sugary and not creamy.";
-    if (cream < 20.0f && eggs < 20.0f)
-        warnings << "Low cream + low eggs: insufficient protein and fat, poor structure.";
-    if (cream > 30.0f && eggs < 20.0f)
-        warnings << "High cream + low eggs: too loose and watery, proteins can't coagulate.";
-    if (cream < 20.0f && eggs > 30.0f)
-        warnings << "Low cream + high eggs: rubbery and very dense.";
-    if (cream > 30.0f && eggs > 30.0f)
-        warnings << "High cream + high eggs: rubbery texture, too thin, flavor lost.";
+    int presentCount = 0;
+    if (cheeseRaw > 0.1f) presentCount++;
+    if (sugarRaw  > 0.1f) presentCount++;
+    if (creamRaw  > 0.1f) presentCount++;
+    if (eggsRaw   > 0.1f) presentCount++;
+
+    if (presentCount == 0) {
+        warnings << "The bowl is empty! Cheesecake requires cream cheese and eggs to form its characteristic custard structure.";
+        return warnings;
+    }
+
+    if (presentCount == 1) {
+        if (cheeseRaw > 0.1f) {
+            warnings << "You have the cream cheese base, but it won't hold its shape when heated. You need eggs to act as the structural binder.";
+        } else if (eggsRaw > 0.1f) {
+            warnings << "You've added eggs, which provide protein, but without the fats from cream cheese, you'll just have an omelette!";
+        } else if (sugarRaw > 0.1f) {
+            warnings << "You've added sugar, but there's no fat or protein to sweeten. Add cream cheese and eggs to start the custard base.";
+        } else if (creamRaw > 0.1f) {
+            warnings << "Cream alone is just a liquid. It needs the density of cream cheese and the binding power of eggs to become a cake.";
+        }
+        return warnings;
+    }
+
+    if (cheeseRaw > 0 && eggsRaw <= 0)
+        warnings << "No Eggs: Eggs provide the protein structure. Without them, the cake will never set.";
+    if (cheeseRaw > 0 && sugarRaw <= 0)
+        warnings << "No Sugar: Sugar interferes with protein bonding to keep the cake creamy rather than rubbery.";
+
+
+
+    if (eggs < 20.0f && cream > 30.0f)
+        warnings << "Structural Failure: Too much liquid fat (cream) and not enough binder (eggs). Result: Soup.";
+    else if (eggs > 30.0f && cream < 20.0f)
+        warnings << "Over-coagulation: Too many egg proteins with no dairy to soften them. Result: Rubbery texture.";
 
     return warnings;
 }

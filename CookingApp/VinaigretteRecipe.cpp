@@ -12,6 +12,8 @@ QString scienceVinaigrette = "Vinaigrette is a dressing made by mixing an edible
 
 VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", scienceVinaigrette) {
 
+    m_baseIngredient = "Vinegar";
+
     addIngredient(Ingredient("Vinegar", "g", "230",
                              {10.0f, 10.0f, 450.0f, 450.0f},
                              {
@@ -58,21 +60,52 @@ VinaigretteRecipe::VinaigretteRecipe() : Recipe("Vinaigrette", scienceVinaigrett
 }
 
 QStringList VinaigretteRecipe::examineInteractions(const QMap<QString, float>& inputs,
+                                                   const QMap<QString, float>& ratios,
                                                    const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
 
-    float vinegar = inputs.value("Vinegar", 0.0f);
-    if (vinegar <= 0) return {"Missing base ingredient: Vinegar."};
+    float vinegarRaw = inputs.value("Vinegar", 0.0f);
+    float oilRaw     = inputs.value("Oil",     0.0f);
+    float mustardRaw = inputs.value("Mustard", 0.0f);
 
-    float oil     = inputs.value("Oil", 0.0f);
-    float mustard = inputs.value("Mustard", 0.0f);
+    float oil     = ratios.value("Oil",     0.0f);
+    float mustard = ratios.value("Mustard", 0.0f);
+    float saltRaw    = inputs.value("Salt",    0.0f);
 
-    if (oil > 400.0f && mustard < 18.0f)
-        warnings << "High oil + low mustard: dressing will separate almost immediately.";
-    if (oil < 200.0f && mustard > 75.0f)
-        warnings << "Low oil + high mustard: overwhelmingly mustardy with barely any dressing.";
-    if (mustard < 18.0f)
-        warnings << "Without enough mustard the mixture separates too easily — constant agitation required.";
+    int presentCount = 0;
+    if (vinegarRaw > 0.1f) presentCount++;
+    if (oilRaw     > 0.1f) presentCount++;
+    if (mustardRaw > 0.1f) presentCount++;
+    if (saltRaw    > 0.1f) presentCount++;
+
+    if (presentCount == 0) {
+        warnings << "The bowl is empty! An emulsion requires oil and an acid like vinegar.";
+        return warnings;
+    }
+
+    if (presentCount == 1) {
+        if (mustardRaw > 0.1f) {
+            warnings << "You've added mustard, which is a great emulsifier, but it has nothing to bond! "
+                        "Add oil and vinegar to see how the mustard bridges the two.";
+        } else if (vinegarRaw > 0.1f) {
+            warnings << "Vinegar alone is just an acid. To create a dressing, you need a fat (oil) to balance the pH.";
+        } else if (oilRaw > 0.1f) {
+            warnings << "Oil alone is just fat. You need an acidic reactant like vinegar to create the brightness of a vinaigrette.";
+        } else {
+            warnings << "You've added salt, but salt alone isn't a dressing. It needs a liquid base to dissolve into!";
+        }
+        return warnings;
+    }
+
+    if (oilRaw > 0 && vinegarRaw > 0 && mustardRaw <= 0)
+        warnings << "No Emulsifier: Without mustard (a surfactant), the oil and vinegar will repel each other and separate.";
+
+
+
+    if (oil > 450.0f)
+        warnings << "Oil Saturation: The vinegar is completely drowned. This is just flavored oil.";
+    else if (oil < 200.0f)
+        warnings << "Acid Overload: The dressing will be too harsh and won't properly coat salad greens.";
 
     return warnings;
 }

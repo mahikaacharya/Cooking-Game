@@ -23,23 +23,12 @@ public:
     VinaigretteRecipe();
 
 protected:
-    /**
-     * @brief Evaluates if the dressing is stable, broken or too harsh.
-     * @param results Ingredient reuslts that check the mustard ratio.
-     * @param warnings Warnings about lack of emulsifier.
-     * @return An outcome describing the stability of the mixture.
-     */
+protected:
+    QStringList examineInteractions(const QMap<QString, float>& inputs,
+                                    const QMap<QString, float>& ratios,
+                                    const QMap<QString, IngredientResult>& results) const override;
     QString decideOutcome(const QMap<QString, IngredientResult>& results,
                           const QStringList& warnings) const override;
-
-    /**
-     * @brief Checks if the oil-vinegar ratio is correct and if enough mustard is there to prevent separation.
-     * @param inputs Raw weights inputted by user.
-     * @param results Levels used to identify separation physics.
-     * @return Feedback on stability of emulsion.
-     */
-    QStringList examineInteractions(const QMap<QString, float>& inputs,
-                                    const QMap<QString, IngredientResult>& results) const override;
 };
 
 #endif // VINAIGRETTERECIPE_H

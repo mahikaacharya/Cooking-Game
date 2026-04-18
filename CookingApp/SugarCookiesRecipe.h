@@ -24,22 +24,11 @@ public:
     SugarCookiesRecipe();
 
 protected:
-    /**
-     * @brief Determines if the cookie sets properly or becomes a mess.
-     * @param results Map of ingredient level results.
-     * @param warnings List of structural warnings found.
-     * @return Summary of the cookies final texture.
-     */
+protected:
+    QStringList examineInteractions(const QMap<QString, float>& inputs,
+                                    const QMap<QString, float>& ratios,
+                                    const QMap<QString, IngredientResult>& results) const override;
     QString decideOutcome(const QMap<QString, IngredientResult>& results,
                           const QStringList& warnings) const override;
-
-    /**
-     * @brief Examines the interactions such as binding and spread.
-     * @param inputs The weigts inputed by the user.
-     * @param results The classified levels used to check chemistry conflicts.
-     * @return A list of feedback regarding the dough's behavior.
-     */
-    QStringList examineInteractions(const QMap<QString, float>& inputs,
-                                    const QMap<QString, IngredientResult>& results) const override;
 };
 #endif // SUGARCOOKIESRECIPE_H

@@ -10,6 +10,8 @@ QString scienceCookie = "A sugar cookie, or sugar biscuit, is a cookie with the 
 
 SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie) {
 
+    m_baseIngredient = "Flour";
+
     addIngredient(Ingredient("Flour", "g", "650",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},
                              {
@@ -78,33 +80,83 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie
 }
 
 QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& inputs,
+                                                    const QMap<QString, float>& ratios,
                                                     const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
 
-    float base = inputs.value("Flour", 0.0f);
-    if (base <= 0) return {"Missing base: Flour."};
+    float flourRaw   = inputs.value("Flour",           0.0f);
+    float butterRaw  = inputs.value("Butter",          0.0f);
+    float sugarRaw   = inputs.value("Sugar",           0.0f);
+    float eggsRaw    = inputs.value("Eggs",            0.0f);
+    float vanillaRaw = inputs.value("Vanilla Extract", 0.0f);
+    float saltRaw    = inputs.value("Salt",            0.0f);
 
-    float butter = inputs.value("Butter", 0.0f);
-    float eggs   = inputs.value("Eggs", 0.0f);
-    float sugar  = inputs.value("Sugar", 0.0f);
+    float butter  = ratios.value("Butter",          0.0f);
+    float sugar   = ratios.value("Sugar",           0.0f);
+    float eggs    = ratios.value("Eggs",            0.0f);
+    float vanilla = ratios.value("Vanilla Extract", 0.0f);
+    float salt    = ratios.value("Salt",            0.0f);
+    int presentCount = 0;
 
-    if (butter < 60.0f && eggs < 10.0f)
-        warnings << "Low butter + low eggs: very crumbly and dry, lacks fat and structure.";
-    if (butter < 60.0f && eggs > 15.0f)
-        warnings << "Low butter + high eggs: eggs have nothing to bind to, spreads too easily.";
-    if (butter > 70.0f && eggs < 10.0f)
-        warnings << "High butter + low eggs: butter can't bind well, crumbly but spreads too much.";
-    if (butter > 70.0f && eggs > 15.0f)
-        warnings << "High butter + high eggs: spreads too easily unless sugar is increased.";
-    if (sugar < 40.0f && butter < 60.0f)
-        warnings << "Low sugar + low butter: very little dough, super floury taste.";
-    if (sugar < 40.0f && butter > 70.0f)
-        warnings << "Low sugar + high butter: spreads too easily, crispy not soft.";
-    if (sugar > 50.0f && butter < 60.0f)
-        warnings << "High sugar + low butter: crumbly, can't hold together.";
-    if (sugar > 50.0f && butter > 70.0f)
-        warnings << "High sugar + high butter: bland unless other ingredients are scaled up.";
+    if (flourRaw   > 0.1f) presentCount++;
+    if (butterRaw  > 0.1f) presentCount++;
+    if (sugarRaw   > 0.1f) presentCount++;
+    if (eggsRaw    > 0.1f) presentCount++;
+    if (vanillaRaw > 0.1f) presentCount++;
+    if (saltRaw    > 0.1f) presentCount++;
 
+    if (presentCount == 0) {
+        warnings << "The bowl is empty! Cookies require flour, fat, and sugar to form a dough.";
+        return warnings;
+    }
+
+    if (presentCount == 1) {
+        if (flourRaw > 0.1f) {
+            warnings << "You have flour for structure, but no fat to tenderize it. You need butter!";
+        } else if (vanillaRaw > 0.1f) {
+            warnings << "Vanilla extract is a powerful aromatic, but it needs a dough base to carry the flavor.";
+        } else if (saltRaw > 0.1f) {
+            warnings << "Salt enhances flavor, but salt alone isn't a cookie! Add your flour and butter.";
+        } else if (butterRaw > 0.1f) {
+            warnings << "You've added butter, but without flour it will just melt. Add dry ingredients!";
+        } else if (sugarRaw > 0.1f) {
+            warnings << "Sugar provides sweetness and browning, but needs a dough structure to hold it.";
+        } else if (eggsRaw > 0.1f) {
+            warnings << "Eggs are a binder with nothing to bind! Add flour and fat.";
+        }
+        return warnings;
+    }
+
+    // 4. MISSING ANCHOR CHECK
+    if (flourRaw <= 0.1f) {
+        warnings << "Missing Flour: As the structural anchor, cookie ratios cannot be calculated without the flour base.";
+        return warnings;
+    }
+
+    // 5. FLAVOR SCIENCE (Vanilla & Salt Interactions)
+    if (vanillaRaw <= 0.1f) {
+        warnings << "Missing Aromatic: Without vanilla, the cookies will lack flavor depth and taste 'flat.'";
+    }
+    if (saltRaw <= 0.1f) {
+        warnings << "Missing Electrolyte: Salt is required to balance the sweetness. Without it, the sugar will be cloying.";
+    }
+
+    // High Salt + Low Sugar interaction
+    if (salt > 2.0f && sugar < 40.0f) {
+        warnings << "Flavor Imbalance: High salt combined with low sugar will make these cookies taste savory/bread-like.";
+    }
+
+    // 6. STRUCTURAL INTERACTIONS
+    if (butterRaw <= 0.1f)
+        warnings << "No Fat: Without butter, there is no fat to coat the flour. The result will be rock-hard and dry.";
+
+    if (eggsRaw <= 0.1f)
+        warnings << "No Binder: Without eggs, the dough has no structural 'glue' and will crumble into sand.";
+
+    if (butter > 70.0f && sugar < 40.0f)
+        warnings << "Greasy Spread: High fat and low sugar creates a cookie that melts into an oily puddle.";
+    else if (sugar > 50.0f && butter < 60.0f)
+        warnings << "Sugar Crystallization: High sugar and low fat will lead to an extremely brittle, hard cookie.";
     return warnings;
 }
 

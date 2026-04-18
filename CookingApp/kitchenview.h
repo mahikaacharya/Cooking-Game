@@ -94,6 +94,9 @@ public:
 
     void resetWeights() { m_virtualWeights.clear(); }
 
+    QMap<ToolType, float> m_gramsPerParticle;
+
+
 protected:
     /**
      * @brief Handles mouse press events for pouring or mixing.

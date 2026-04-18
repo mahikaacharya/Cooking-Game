@@ -11,6 +11,8 @@ QString scienceCaramel = "Caramel is a range of food ingredients made by heating
 
 CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
 
+    m_baseIngredient = "Sugar";
+
     addIngredient(Ingredient("Sugar", "g", "450",
                              {100.0f, 100.0f, 800.0f, 800.0f},
                              {
@@ -57,22 +59,94 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
 }
 
 QStringList CaramelRecipe::examineInteractions(const QMap<QString, float>& inputs,
+                                               const QMap<QString, float>& ratios,
                                                const QMap<QString, IngredientResult>& results) const {
     QStringList warnings;
 
-    float sugar = inputs.value("Sugar", 0.0f);
-    if (sugar <= 0.0f) return {"No sugar provided: caramelization impossible."};
+    // Raw counts — presence checks only
+    float sugarRaw  = inputs.value("Sugar",  0.0f);
+    float creamRaw  = inputs.value("Cream",  0.0f);
+    float butterRaw = inputs.value("Butter", 0.0f);
+    float heatRaw   = inputs.value("Heat",   0.0f);
 
-    float cream  = inputs.value("Cream", 0.0f);
-    float butter = inputs.value("Butter", 0.0f);
-    float heat   = inputs.value("Heat", 0.0f);
+    // Ratios — threshold comparisons
+    float cream  = ratios.value("Cream",  0.0f);
+    float butter = ratios.value("Butter", 0.0f);
+    float heat   = ratios.value("Heat",   0.0f);
 
-    if (cream > 75.0f && butter < 6.0f)
-        warnings << "High cream + low butter: too watery, won't have enough richness.";
-    if (cream < 50.0f && butter > 37.0f)
-        warnings << "Low cream + high butter: very rich but may be too thick and heavy.";
-    if (heat > 350.0f && cream < 50.0f)
-        warnings << "Burnt sugar + low cream: nothing to rescue the bitter flavor.";
+    // ── Solo check ───────────────────────────────────────────────────────
+    int presentCount = 0;
+    if (sugarRaw  > 0) presentCount++;
+    if (creamRaw  > 0) presentCount++;
+    if (butterRaw > 0) presentCount++;
+    if (heatRaw   > 0) presentCount++;
+
+    if (presentCount == 0) {
+        warnings << "The bowl is empty! Caramelization starts with sugar and high heat.";
+        return warnings;
+    }
+
+    if (presentCount == 1) {
+        if (sugarRaw > 0.1f) {
+            warnings << "You have sugar, but no energy. Without applying Heat, the sugar molecules "
+                        "will not undergo thermal decomposition to create caramel compounds.";
+        } else if (creamRaw > 0.1f) {
+            warnings << "You are currently just warming up dairy. Caramel requires sugar as the "
+                        "primary reactant for the browning reaction.";
+        } else {
+            warnings << "Caramel requires sugar as the primary reactant. Please add sugar to the pot!";
+        }
+        return warnings;
+    }
+
+    // ── Missing ingredient warnings ───────────────────────────────────────
+    if (sugarRaw > 0.1f && heatRaw <= 70.0f) {
+        if (creamRaw > 0.1f) {
+            warnings << "Sugar and cream are sitting in the pot, but without Heat, no caramelization can occur. "
+                        "Thermal decomposition requires at least 320°F.";
+        } else {
+            warnings << "No heat: sugar won't caramelize without energy. You just have sugar sitting in a pot.";
+        }
+    }
+    else if (heatRaw > 70.0f && sugarRaw <= 0.1f) {
+        warnings << "No sugar: there's nothing to caramelize. You are simply heating the air or other ingredients.";
+    }
+
+    if (sugarRaw > 0.1f && heatRaw > 320.0f && creamRaw <= 0.1f)
+        warnings << "No cream: caramelized sugar without liquid dairy will set into hard candy (barley sugar) rather than a sauce.";
+
+    if (sugarRaw > 0.1f && heatRaw > 320.0f && butterRaw <= 0.1f)
+        warnings << "No butter: the caramel will lack the emulsified fats needed for a rich, rounded flavor profile.";
+
+    // ── Heat interactions ─────────────────────────────────────────────────
+
+    if (heatRaw <= 70.0f) {
+        // already caught above
+    } else if (heat > 350.0f) {
+        if (cream < 50.0f || butter < 37.0f) {
+            warnings << "Critical Burn: Heat is above 350°F and you lack enough fat/dairy to stop the "
+                        "cooking process. Carbonization is likely.";
+        } else {
+            warnings << "Heat too high: Sugar is carbonizing. Even with good cream, a bitter flavor will dominate.";
+        }
+    } else if (heat < 320.0f && sugarRaw > 0.1f) {
+        warnings << "Heat too low: The sugar is melting but not yet 'breaking.' Caramelization (thermal decomposition) "
+                    "requires the temperature to hit at least 320°F.";
+    }
+    // ── Cream + Butter ────────────────────────────────────────────────────
+
+    if (creamRaw <= 0.1f || butterRaw <= 0.1f) {
+        // already caught above
+    } else if (cream < 50.0f && butter < 37.0f)
+        warnings << "Low cream + low butter: This will produce a very stiff, tooth-cracking toffee texture.";
+    else if (cream > 75.0f && butter > 37.0f)
+        warnings << "High cream + high butter: The caramel may separate; too much fat and liquid for the sugar to suspend.";
+    else if (cream > 75.0f && butter < 37.0f)
+        warnings << "High cream + low butter: The sauce will be thin and watery, lacking the body provided by butter fats.";
+
+    // ── Sugar amount ──────────────────────────────────────────────────────
+    if (sugarRaw > 0.1f && creamRaw > 0.1f && results.value("Sugar").level == Level::CriticalHigh)
+        warnings << "Large Batch Warning: Adding cream to this much hot sugar causes massive steam expansion. Be careful!";
 
     return warnings;
 }

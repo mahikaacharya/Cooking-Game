@@ -80,6 +80,9 @@ public:
     QString getExampleRecipe() const;
 
 protected:
+
+    QString m_baseIngredient; // set in each subclass constructor
+
     /**
      * @brief List of components needed for the recipe.
      */
@@ -101,9 +104,8 @@ protected:
      * @return A QStringList with interaction related scientific feedback.
      */
     virtual QStringList examineInteractions(const QMap<QString, float>& inputs,
+                                            const QMap<QString, float>& ratios,
                                             const QMap<QString, IngredientResult>& results) const;
-
-private:
     /**
      * @brief Internal name storage.
      */
