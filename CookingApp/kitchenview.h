@@ -92,6 +92,8 @@ public:
      */
     void clearSimulation();
 
+    void resetWeights() { m_virtualWeights.clear(); }
+
 protected:
     /**
      * @brief Handles mouse press events for pouring or mixing.
@@ -152,6 +154,8 @@ private:
     static constexpr float kTimeStep = 1.0f / 60.0f;
     static constexpr int kVelocityIterations = 6;
     static constexpr int kPositionIterations = 2;
+
+    QMap<ToolType, float> m_virtualWeights;
 
     /**
      * @brief Converts pixels to Box2D meters.
@@ -311,6 +315,8 @@ private:
      * @param color Color contribution for the fluid particle.
      */
     void stampFluidParticle(const QPointF &centerPx, float radiusPx, const QColor &color);
+
+
 
 private:
     /// A Queue to only allow a maximum amount of particles on the screen (MAX_PARTICLES). This prevents lag.

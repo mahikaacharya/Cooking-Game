@@ -20,12 +20,29 @@ QList<Ingredient> Recipe::getIncredients() const {
 }
 
 QString Recipe::getExampleRecipe() const {
-    QString example = "<b>Suggested Ratio:</b> <br>";
+    QString example = "<b>Target Weights for this Batch:</b><br>";
     QStringList parts;
 
+    // We find the 'Base' weight first (e.g., 650g Flour)
+    float baseWeight = 0.0f;
     for (const auto& ing : m_ingredients) {
-        // If it's Flour/Base, it's just grams. If it's Water/Other, it's % of Flour.
-        parts << QString("%1: %2 %3").arg(ing.getName(), ing.getExampleValue(), ing.getUnit());
+        if (ing.getUnit() == "g") {
+            baseWeight = ing.getExampleValue().toFloat();
+            break;
+        }
+    }
+
+    for (const auto& ing : m_ingredients) {
+        if (ing.getUnit() == "g" || ing.getUnit() == "°F") {
+            // Display absolute values for Flour, Heat, etc.
+            parts << QString("• %1: %2 %3").arg(ing.getName(), ing.getExampleValue(), ing.getUnit());
+        } else {
+            // Convert % to grams for the user: (Percent / 100) * BaseWeight
+            float percent = ing.getExampleValue().toFloat();
+            float grams = (percent / 100.0f) * baseWeight;
+
+            parts << QString("• %1: %2g (%3%)").arg(ing.getName(), QString::number(grams, 'f', 0), QString::number(percent));
+        }
     }
 
     return example + parts.join("<br>");
@@ -73,7 +90,9 @@ Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const
     result.outcome = "<h3>" + summaryOutcome + "</h3><br>" +
                      detailedFeedback.join("<br>") +
                      "<br><br><b>Science Notes:</b><br>" +
-                     (result.interactionWarnings.isEmpty() ? "None." : result.interactionWarnings.join("<br>"));
+                     (result.interactionWarnings.isEmpty()
+                          ? "None."
+                          : result.interactionWarnings.join("<br><br>"));
 
     return result;
 }

@@ -636,6 +636,8 @@ void KitchenView::spawnIngredientParticles()
     spawnPos.rx() += xJitter;
     spawnPos.ry() += yJitter;
 
+    m_virtualWeights[currentTool] += 1.0f;
+
     createIngredientParticle(spawnPos, ingredientColor(currentTool), currentTool);
 }
 /**
@@ -1075,45 +1077,15 @@ void KitchenView::renderFluid(QPainter *painter)
 // and the value is the amount of that ingredient inside the bowl.
 QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
 {
-    QMap<ToolType, int> accumulator;
+    QMap<ToolType, int> displayWeights;
 
-    // Initialize the scorecard so everything exists with 0
-    accumulator[ToolType::Flour] = 0;
-    accumulator[ToolType::Water] = 0;
-    accumulator[ToolType::Butter] = 0;
-    accumulator[ToolType::Salt] = 0;
-    accumulator[ToolType::Sugar] = 0;
-    accumulator[ToolType::Yeast] = 0;
-    accumulator[ToolType::Cream] = 0;
-    accumulator[ToolType::CreamCheese] = 0;
-    accumulator[ToolType::Egg] = 0;
-    accumulator[ToolType::Mustard] = 0;
-    accumulator[ToolType::Oil] = 0;
-    accumulator[ToolType::Vinegar] = 0;
-    accumulator[ToolType::Vanilla] = 0;
-
-    // Make sure this is slightly smaller than bowl graphic
-    // so it doesn't count things falling outside
-    QRectF measuringZone(0, 0, 360, 260); // Adjust these to fit inside bowlArea
-
-    // Loop through every particle in the simulation
-    for (auto it = particleTypes.cbegin(); it != particleTypes.cend(); ++it) {
-        b2Body* body = it.key();
-        ToolType type = it.value();
-
-        // Where it is on the screen
-        const QPointF screenPos = worldToScene(body->GetPosition());
-
-        // If it's inside the measuring zone, add to the count
-        if (measuringZone.contains(screenPos)) {
-            // Add 10 grams for that particle directly to the enum key
-            accumulator[type] += 3;
-        }
+    // Convert our float weights to ints for the return type
+    for (auto it = m_virtualWeights.begin(); it != m_virtualWeights.end(); ++it) {
+        displayWeights[it.key()] = static_cast<int>(it.value());
     }
 
-    return accumulator;
+    return displayWeights;
 }
-
 
 // Destroys all active ingredient particles
 void KitchenView::clearSimulation()
@@ -1142,6 +1114,8 @@ void KitchenView::clearSimulation()
     fluidParticles.clear();
     particleQueue.clear();
 
+    m_virtualWeights.clear();
+
     // Flush the fluid buffers so the screen immediately updates
     if (!fieldSize.isEmpty()) {
         std::fill(fieldAlpha.begin(), fieldAlpha.end(), 0.0f);
@@ -1153,3 +1127,5 @@ void KitchenView::clearSimulation()
 
     viewport()->update();
 }
+
+

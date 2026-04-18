@@ -424,7 +424,9 @@ void MainWindow::setupConnections()
             [this]() {
                 ui->stackedWidget->setCurrentWidget(ui->mainMenu);
                 recipe = "";
+                kitchenView->resetWeights();
             });
+
 
     connect(ui->repeatRecipeButton,
             &QPushButton::clicked,
