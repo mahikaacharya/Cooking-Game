@@ -105,6 +105,9 @@ public:
 	 */
 	void resetWeights() { m_virtualWeights.clear(); }
 
+    /**
+     * @brief Defines the mass assigned to a single physics particle.
+     */
 	QMap<ToolType, float> m_gramsPerParticle;
 
 protected:
@@ -321,38 +324,50 @@ private:
 private:
 	/// A Queue to only allow a maximum amount of particles on the screen (MAX_PARTICLES). This prevents lag.
 	QQueue<b2Body *> particleQueue;
-	/// The maximum allowedingredient particles shown on screen.
+
+    /// The maximum allowedingredient particles shown on screen.
 	const int MAX_PARTICLES = 500;
 
 	/// Scene used for rendering the kitchen view.
 	QGraphicsScene *scene = nullptr;
-	/// Background image item drawn behind all scene elements.
+
+    /// Background image item drawn behind all scene elements.
 	QGraphicsPixmapItem *backgroundItem = nullptr;
-	/// Bowl image item used to align visuals with collision geometry.
+
+    /// Bowl image item used to align visuals with collision geometry.
 	QGraphicsPixmapItem *bowlItem = nullptr;
-	/// Box2D world for particle physics simulation.
+
+    /// Box2D world for particle physics simulation.
 	b2World *world = nullptr;
 
 	/// Timer driving physics stepping.
 	QTimer *physicsTimer = nullptr;
-	/// Timer controlling particle pouring cadence.
+
+    /// Timer controlling particle pouring cadence.
 	QTimer *pourTimer = nullptr;
 
 	/// Currently selected tool for interaction.
 	ToolType currentTool = ToolType::None;
-	/// Tracks whether the left mouse button is held.
+
+    /// Tracks whether the left mouse button is held.
 	bool leftMouseDown = false;
-	/// Tracks whether particles are actively pouring.
+
+    /// Tracks whether particles are actively pouring.
 	bool isPouring = false;
-	/// Last known mouse position in scene coordinates.
+
+    /// Last known mouse position in scene coordinates.
 	QPointF lastMouseScenePos;
-	/// Previous whisk position used to estimate stirring direction.
+
+    /// Previous whisk position used to estimate stirring direction.
 	QPointF previousMixMouseScenePos;
-	/// Last computed whisk force center inside the bowl.
+
+    /// Last computed whisk force center inside the bowl.
 	QPointF lastMixForceCenter;
-	/// Tracks whether the stirring path has been initialized.
+
+    /// Tracks whether the stirring path has been initialized.
 	bool mixingPathActive = false;
-	/// Phase used to move the whisk around the bowl while mixing.
+
+    /// Phase used to move the whisk around the bowl while mixing.
 	qreal mixOrbitPhase = 0.0;
 
 	/// Scene-space rectangle defining the bowl bounds.
@@ -363,70 +378,101 @@ private:
 
 	/// Cursor for flour tool (normal state).
 	QCursor flourCursor;
-	/// Cursor for flour tool (pressed state).
+
+    /// Cursor for flour tool (pressed state).
 	QCursor flourCursorPressed;
-	/// Cursor for yeast tool (normal state).
+
+    /// Cursor for yeast tool (normal state).
 	QCursor yeastCursor;
-	/// Cursor for yeast tool (pressed state).
+
+    /// Cursor for yeast tool (pressed state).
 	QCursor yeastCursorPressed;
-	/// Cursor for butter tool (normal state).
+
+    /// Cursor for butter tool (normal state).
 	QCursor butterCursor;
-	/// Cursor for butter tool (pressed state).
+
+    /// Cursor for butter tool (pressed state).
 	QCursor butterCursorPressed;
-	/// Cursor for sugar tool (normal state).
+
+    /// Cursor for sugar tool (normal state).
 	QCursor sugarCursor;
-	/// Cursor for sugar tool (pressed state).
+
+    /// Cursor for sugar tool (pressed state).
 	QCursor sugarCursorPressed;
-	/// Cursor for salt tool (normal state).
+
+    /// Cursor for salt tool (normal state).
 	QCursor saltCursor;
-	/// Cursor for salt tool (pressed state).
+
+    /// Cursor for salt tool (pressed state).
 	QCursor saltCursorPressed;
-	/// Cursor for water tool (normal state).
+
+    /// Cursor for water tool (normal state).
 	QCursor waterCursor;
-	/// Cursor for water tool (pressed state).
+
+    /// Cursor for water tool (pressed state).
 	QCursor waterCursorPressed;
-	/// Cursor for cream tool (normal state).
+
+    /// Cursor for cream tool (normal state).
 	QCursor creamCursor;
-	/// Cursor for cream tool (pressed state).
+
+    /// Cursor for cream tool (pressed state).
 	QCursor creamCursorPressed;
-	/// Cursor for cream cheese tool (normal state).
+
+    /// Cursor for cream cheese tool (normal state).
 	QCursor creamCheeseCursor;
-	/// Cursor for cream cheese tool (pressed state).
+
+    /// Cursor for cream cheese tool (pressed state).
 	QCursor creamCheeseCursorPressed;
-	/// Cursor for egg tool (normal state).
+
+    /// Cursor for egg tool (normal state).
 	QCursor eggCursor;
-	/// Cursor for egg tool (pressed state).
+
+    /// Cursor for egg tool (pressed state).
 	QCursor eggCursorPressed;
-	/// Cursor for mustard tool (normal state).
+
+    /// Cursor for mustard tool (normal state).
 	QCursor mustardCursor;
-	/// Cursor for mustard tool (pressed state).
+
+    /// Cursor for mustard tool (pressed state).
 	QCursor mustardCursorPressed;
-	/// Cursor for oil tool (normal state).
+
+    /// Cursor for oil tool (normal state).
 	QCursor oilCursor;
-	/// Cursor for oil tool (pressed state).
+
+    /// Cursor for oil tool (pressed state).
 	QCursor oilCursorPressed;
-	/// Cursor for vinegar tool (normal state).
+
+    /// Cursor for vinegar tool (normal state).
 	QCursor vinegarCursor;
-	/// Cursor for vinegar tool (pressed state).
+
+    /// Cursor for vinegar tool (pressed state).
 	QCursor vinegarCursorPressed;
-	/// Cursor for vanilla tool (normal state).
+
+    /// Cursor for vanilla tool (normal state).
 	QCursor vanillaCursor;
-	/// Cursor for vanilla tool (pressed state).
+
+    /// Cursor for vanilla tool (pressed state).
 	QCursor vanillaCursorPressed;
-	/// Cursor for whisk tool (normal state).
+
+    /// Cursor for whisk tool (normal state).
 	QCursor whiskCursor;
-	/// Cursor for whisk tool (pressed state).
+
+    /// Cursor for whisk tool (pressed state).
 	QCursor whiskCursorPressed;
-	/// Cursor shown when no tool is selected.
+
+    /// Cursor shown when no tool is selected.
 	QCursor handCursor;
 
 	/// Mapping from physics bodies to their visual particle items.
 	QMap<b2Body *, ParticleData> particleItems;
-	/// Color assigned to each particle body.
+
+    /// Color assigned to each particle body.
 	QHash<b2Body *, QColor> particleColors;
-	/// Ingredient type assigned to each particle body.
+
+    /// Ingredient type assigned to each particle body.
 	QHash<b2Body *, ToolType> particleTypes;
-	/// Water particles rendered through metaball-like surface extraction.
+
+    /// Water particles rendered through metaball-like surface extraction.
 	QSet<b2Body *> fluidParticles;
 
 	/// Color output buffer for the fluid surface.

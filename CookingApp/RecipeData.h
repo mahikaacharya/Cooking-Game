@@ -16,11 +16,11 @@
  * @brief Represents the qualititative state of an ingredient ratio.
  */
 enum class Level {
-    CriticalLow,
-    Low,
-    Good,
-    High,
-    CriticalHigh
+    CriticalLow, // Ingredient missing or too low for a reaction
+    Low,         // Below ideal ratio, may cause texture/flavor issues
+    Good,        // Within ideal scientific range for the recipe
+    High,        // Above ideal ratio, may dominate or weaken structure
+    CriticalHigh // Way too high, likely cuases chemical/structural failure
 };
 
 /**
@@ -50,10 +50,10 @@ struct IngredientResult {
  * @brief The percentage based thresholds used to classify the ingredient levels.
  */
 struct Thresholds {
-    float critLow;
-    float low;
-    float high;
-    float critHigh;
+    float critLow;  // upper bound for CriticalLow
+    float low;      // upper bound for Low
+    float high;     // upper bound for Good
+    float critHigh; // upper bound for High
 };
 
 #endif // RECIPEDATA_H

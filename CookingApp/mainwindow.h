@@ -9,11 +9,9 @@
 
 #include <QMainWindow>
 #include <vector>
-
 #include "kitchenview.h"
 #include "RecipeManager.h"
 #include "Recipe.h"
-#include "RecipeData.h"
 
 using std::vector;
 

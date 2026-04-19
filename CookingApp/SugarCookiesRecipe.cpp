@@ -1,3 +1,12 @@
+/**
+ * @file SugarCookiesRecipe.cpp
+ * @brief Simulates the scientific balance between fats, binders,
+ * and starches to create the ideal sugar cookie texture.
+ *
+ * @author Mahika Acharya
+ * @version 04/19/2026
+ */
+
 #include "SugarCookiesRecipe.h"
 
 QString scienceCookie = "A sugar cookie, or sugar biscuit, is a cookie with the main"
@@ -8,7 +17,9 @@ QString scienceCookie = "A sugar cookie, or sugar biscuit, is a cookie with the 
                         " or a combination of these. Decorative shapes and figures can be"
                         " cut into the rolled-out dough using a cookie cutter.\n\nFrom Wikipedia.";
 
-SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie) {
+// Constructs SugarcookiesRecipe
+SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie)
+{
 
     addIngredient(Ingredient("Flour", "g", "300",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},
@@ -71,13 +82,14 @@ SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie
                              }));
 }
 
+// Analyzes interactions like tenderizing effect of fat vs protein binding
 QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                     const QMap<QString, float>& ratios,
-                                                    const QMap<QString, IngredientResult>& results) const {
+                                                    const QMap<QString, IngredientResult>& results) const
+{
 
     QStringList warnings;
 
-    // Raw counts for presence checks
     float flourRaw   = inputs.value("Flour",           0.0f);
     float sugarRaw   = inputs.value("Sugar",           0.0f);
     float butterRaw  = inputs.value("Butter",          0.0f);
@@ -85,7 +97,6 @@ QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& 
     float vanillaRaw = inputs.value("Vanilla Extract", 0.0f);
     float saltRaw    = inputs.value("Salt",            0.0f);
 
-    // Gram values for threshold comparisons
     float flour   = ratios.value("Flour",           0.0f);
     float sugar   = ratios.value("Sugar",           0.0f);
     float butter  = ratios.value("Butter",          0.0f);
@@ -93,13 +104,24 @@ QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& 
     float salt    = ratios.value("Salt",            0.0f);
 
     int presentCount = 0;
-
-    if (flourRaw   > 0.1f) presentCount++;
-    if (butterRaw  > 0.1f) presentCount++;
-    if (sugarRaw   > 0.1f) presentCount++;
-    if (eggsRaw    > 0.1f) presentCount++;
-    if (vanillaRaw > 0.1f) presentCount++;
-    if (saltRaw    > 0.1f) presentCount++;
+    if (flourRaw   > 0.1f) {
+        presentCount++;
+    }
+    if (butterRaw  > 0.1f) {
+        presentCount++;
+    }
+    if (sugarRaw   > 0.1f) {
+        presentCount++;
+    }
+    if (eggsRaw    > 0.1f) {
+        presentCount++;
+    }
+    if (vanillaRaw > 0.1f) {
+        presentCount++;
+    }
+    if (saltRaw    > 0.1f) {
+        presentCount++;
+    }
 
     if (presentCount == 0) {
         warnings << "The bowl is empty! Cookies require flour, fat, and sugar to form a dough.";
@@ -123,115 +145,158 @@ QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& 
         return warnings;
     }
 
-    // ── Missing ingredient warnings ───────────────────────────────────────
+    // Missing ingredient warnings
     if (flourRaw <= 0.1f) {
         warnings << "No flour: flour is the structural anchor of a cookie. Without gluten there is no dough.";
         return warnings;
     }
-    if (butterRaw <= 0.1f)
+    if (butterRaw <= 0.1f) {
         warnings << "No butter: fat coats gluten strands and keeps cookies tender. Without it the result is rock-hard.";
-    if (eggsRaw <= 0.1f)
+    }
+    if (eggsRaw <= 0.1f) {
         warnings << "No eggs: eggs provide the binding proteins that hold the dough together. Cookies will crumble.";
-    if (sugarRaw <= 0.1f)
+    }
+    if (sugarRaw <= 0.1f) {
         warnings << "No sugar: sugar does more than sweeten — it controls spread and gives cookies their golden color.";
-    if (vanillaRaw <= 0.1f)
+    }
+    if (vanillaRaw <= 0.1f) {
         warnings << "No vanilla: the cookies will taste flat and one-dimensional without this key aromatic.";
-    if (saltRaw <= 0.1f)
+    }
+    if (saltRaw <= 0.1f) {
         warnings << "No salt: salt balances sweetness and enhances all other flavors. These will taste cloying.";
+    }
 
-    // ── Butter + Eggs (gram thresholds) ──────────────────────────────────
+    // Butter + Eggs (gram thresholds)
     if (butterRaw > 0.1f && eggsRaw > 0.1f) {
-        if (butter > 185.0f && eggs > 65.0f)
+        if (butter > 185.0f && eggs > 65.0f) {
             warnings << "High butter + high eggs: too much fat and liquid together. Dough spreads into a flat greasy puddle.";
-        else if (butter > 185.0f && eggs < 25.0f)
+        } else if (butter > 185.0f && eggs < 25.0f) {
             warnings << "High butter + low eggs: butter can't bind without enough eggs. Cookies spread and fall apart.";
-        else if (butter < 80.0f && eggs > 65.0f)
+        } else if (butter < 80.0f && eggs > 65.0f) {
             warnings << "Low butter + high eggs: protein-heavy dough with not enough fat. Cookies will be rubbery and tough.";
-        else if (butter < 80.0f && eggs < 25.0f)
+        } else if (butter < 80.0f && eggs < 25.0f) {
             warnings << "Low butter + low eggs: very dry, crumbly dough. Lacks both fat and binding structure.";
+        }
     }
 
-    // ── Sugar + Butter ────────────────────────────────────────────────────
+    // Sugar + Butter
     if (sugarRaw > 0.1f && butterRaw > 0.1f) {
-        if (sugar > 220.0f && butter > 185.0f)
+        if (sugar > 220.0f && butter > 185.0f) {
             warnings << "High sugar + high butter: cookies will be very greasy and sweet, spreading into thin crispy discs.";
-        else if (sugar > 220.0f && butter < 80.0f)
+        } else if (sugar > 220.0f && butter < 80.0f) {
             warnings << "High sugar + low butter: not enough fat to dissolve the sugar. Cookies will be gritty and crumbly.";
-        else if (sugar < 100.0f && butter > 185.0f)
+        } else if (sugar < 100.0f && butter > 185.0f) {
             warnings << "Low sugar + high butter: too much fat with not enough sugar for structure. Cookies melt flat.";
-        else if (sugar < 100.0f && butter < 80.0f)
+        } else if (sugar < 100.0f && butter < 80.0f) {
             warnings << "Low sugar + low butter: very dry, bland dough with almost no flavor or tenderness.";
+        }
     }
 
-    // ── Sugar + Eggs ──────────────────────────────────────────────────────
+    // Sugar + Eggs
     if (sugarRaw > 0.1f && eggsRaw > 0.1f) {
-        if (sugar > 220.0f && eggs > 65.0f)
+        if (sugar > 220.0f && eggs > 65.0f) {
             warnings << "High sugar + high eggs: cookies will be dense, cakey, and very sweet.";
-        else if (sugar < 100.0f && eggs < 25.0f)
+        } else if (sugar < 100.0f && eggs < 25.0f) {
             warnings << "Low sugar + low eggs: pale, fragile cookies with no structure or flavor.";
+        }
     }
 
-    // ── Flour interactions ────────────────────────────────────────────────
+    // Flour interactions
     if (flourRaw > 0.1f) {
-        if (flour > 1200.0f && butter < 80.0f && eggs < 25.0f)
+        if (flour > 1200.0f && butter < 80.0f && eggs < 25.0f) {
             warnings << "Way too much flour + low butter + low eggs: extremely dry and unworkable dough.";
-        else if (flour > 1200.0f && butter < 80.0f)
+        } else if (flour > 1200.0f && butter < 80.0f) {
             warnings << "Too much flour + low butter: fat can't coat all the flour particles. Very dry dough.";
+        }
     }
 
-    // ── Salt + Sugar ──────────────────────────────────────────────────────
-    if (saltRaw > 0.1f && sugarRaw > 0.1f && salt > 6.0f && sugar < 100.0f)
+    // Salt + Sugar
+    if (saltRaw > 0.1f && sugarRaw > 0.1f && salt > 6.0f && sugar < 100.0f) {
         warnings << "High salt + low sugar: salt overwhelms the weak sweetness. Cookies will taste savory and off.";
+    }
 
-    // ── Three-way ─────────────────────────────────────────────────────────
-    if (butter > 185.0f && eggs > 65.0f && sugar < 100.0f)
+    // Three-way
+    if (butter > 185.0f && eggs > 65.0f && sugar < 100.0f) {
         warnings << "High butter + high eggs + low sugar: nothing to hold the fat and liquid together. Total structural failure.";
-    else if (butter < 80.0f && eggs < 25.0f && sugar < 100.0f)
+    } else if (butter < 80.0f && eggs < 25.0f && sugar < 100.0f) {
         warnings << "Low butter + low eggs + low sugar: all three key components are too low. This won't form a dough.";
+    }
 
     return warnings;
 }
 
 QString SugarCookiesRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
-                                          const QStringList& warnings) const {
-    // Check for critical failures first
-    for (auto it = results.begin(); it != results.end(); ++it)
-        if (it.value().isCritical())
+                                          const QStringList& warnings) const
+{
+    for (auto it = results.begin(); it != results.end(); ++it) {
+        if (it.value().isCritical()) {
             return "Critical failure — your cookies couldn't come together properly.";
+        }
+    }
 
-    // Build specific positive feedback about what was good
     QStringList goodThings;
     QStringList badThings;
 
-    if (results.value("Flour").level  == Level::Good) goodThings << "flour amount";
-    if (results.value("Butter").level == Level::Good) goodThings << "butter ratio";
-    if (results.value("Sugar").level  == Level::Good) goodThings << "sugar level";
-    if (results.value("Eggs").level   == Level::Good) goodThings << "egg quantity";
-    if (results.value("Salt").level   == Level::Good) goodThings << "salt balance";
-    if (results.value("Vanilla Extract").level == Level::Good) goodThings << "vanilla flavor";
+    if (results.value("Flour").level  == Level::Good) {
+        goodThings << "flour amount";
+    }
+    if (results.value("Butter").level == Level::Good) {
+        goodThings << "butter ratio";
+    }
+    if (results.value("Sugar").level  == Level::Good) {
+        goodThings << "sugar level";
+    }
+    if (results.value("Eggs").level   == Level::Good) {
+        goodThings << "egg quantity";
+    }
+    if (results.value("Salt").level   == Level::Good) {
+        goodThings << "salt balance";
+    }
+    if (results.value("Vanilla Extract").level == Level::Good) {
+        goodThings << "vanilla flavor";
+    }
 
-    if (results.value("Butter").level == Level::High) badThings << "butter is a little high — cookies may spread";
-    if (results.value("Butter").level == Level::Low)  badThings << "butter is a little low — cookies may be dry";
-    if (results.value("Sugar").level  == Level::High) badThings << "sugar is a little high — cookies will be very sweet";
-    if (results.value("Sugar").level  == Level::Low)  badThings << "sugar is a little low — cookies may be pale and bland";
-    if (results.value("Eggs").level   == Level::High) badThings << "eggs are a little high — expect a cakey texture";
-    if (results.value("Eggs").level   == Level::Low)  badThings << "eggs are a little low — cookies may crumble";
-    if (results.value("Salt").level   == Level::Low)  badThings << "could use a touch more salt for flavor depth";
-    if (results.value("Vanilla Extract").level == Level::Low) badThings << "vanilla is on the light side";
+    if (results.value("Butter").level == Level::High) {
+        badThings << "butter is a little high — cookies may spread";
+    }
+    if (results.value("Butter").level == Level::Low) {
+        badThings << "butter is a little low — cookies may be dry";
+    }
+    if (results.value("Sugar").level  == Level::High) {
+        badThings << "sugar is a little high — cookies will be very sweet";
+    }
+    if (results.value("Sugar").level  == Level::Low) {
+        badThings << "sugar is a little low — cookies may be pale and bland";
+    }
+    if (results.value("Eggs").level   == Level::High) {
+        badThings << "eggs are a little high — expect a cakey texture";
+    }
+    if (results.value("Eggs").level   == Level::Low) {
+        badThings << "eggs are a little low — cookies may crumble";
+    }
+    if (results.value("Salt").level   == Level::Low) {
+        badThings << "could use a touch more salt for flavor depth";
+    }
+    if (results.value("Vanilla Extract").level == Level::Low) {
+        badThings << "vanilla is on the light side";
+    }
 
-    if (!warnings.isEmpty() && goodThings.isEmpty())
+    if (!warnings.isEmpty() && goodThings.isEmpty()) {
         return "Needs work — check the science notes for what to fix.";
+    }
 
-    if (goodThings.size() >= 4 && badThings.isEmpty())
+    if (goodThings.size() >= 4 && badThings.isEmpty()) {
         return "Great ratios — you should get a well-structured, flavorful sugar cookie!";
+    }
 
     if (!goodThings.isEmpty() && !badThings.isEmpty()) {
         return "Solid cookie — your " + goodThings.join(", ") +
                " are spot on, but " + badThings.join(" and ") + ".";
     }
 
-    if (!goodThings.isEmpty())
+    if (!goodThings.isEmpty()) {
         return "Good effort! Your " + goodThings.join(", ") + " are well measured.";
+    }
 
     return "Cookie will be edible but needs adjustment — check the breakdown above.";
 }

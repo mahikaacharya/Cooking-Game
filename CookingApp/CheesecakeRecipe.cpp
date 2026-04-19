@@ -1,3 +1,12 @@
+/**
+ * @file CheesecakeRecipe.cpp
+ * @brief Handles the culinary science of cheesecake, evaluating the
+ * balance between dairy fats, protein binders, and structural sweeteners.
+ *
+ * @author Mahika Acharya
+ * @version 04/19/2026
+ */
+
 #include "CheesecakeRecipe.h"
 
 QString scienceCheesecake = "Cheesecake is a dessert made with a soft fresh cheese (typically"
@@ -11,7 +20,9 @@ QString scienceCheesecake = "Cheesecake is a dessert made with a soft fresh chee
                             " topping the finished dessert with fruit, whipped cream, nuts, cookies,"
                             " fruit sauce, chocolate syrup, or other ingredients.\n\nFrom Wikipedia.";
 
-CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
+// Constructor for CheesecakeRecipe
+CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake)
+{
 
     addIngredient(Ingredient("Cream Cheese", "g", "500",
                              {225.0f, 225.0f, 2000.0f, 2000.0f},
@@ -74,10 +85,11 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
                              }));
 }
 
-
+// Analyzes interactions like protein coagulation and emulsion stability
 QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                   const QMap<QString, float>& ratios,
-                                                  const QMap<QString, IngredientResult>& results) const {
+                                                  const QMap<QString, IngredientResult>& results) const
+{
     QStringList warnings;
 
     float creamCheeseRaw = inputs.value("Cream Cheese", 0.0f);
@@ -94,12 +106,24 @@ QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& in
 
 
     int presentCount = 0;
-    if (creamCheeseRaw > 0.1f) presentCount++;
-    if (sugarRaw       > 0.1f) presentCount++;
-    if (creamRaw       > 0.1f) presentCount++;
-    if (eggsRaw        > 0.1f) presentCount++;
-    if (vanillaRaw > 0.1f) presentCount++;
-    if (saltRaw    > 0.1f) presentCount++;
+    if (creamCheeseRaw > 0.1f) {
+        presentCount++;
+    }
+    if (sugarRaw       > 0.1f) {
+        presentCount++;
+    }
+    if (creamRaw       > 0.1f) {
+        presentCount++;
+    }
+    if (eggsRaw        > 0.1f) {
+        presentCount++;
+    }
+    if (vanillaRaw > 0.1f) {
+        presentCount++;
+    }
+    if (saltRaw    > 0.1f) {
+        presentCount++;
+    }
 
     if (presentCount == 0) {
         warnings << "The bowl is empty! A cheesecake needs cream cheese, eggs, sugar, and cream.";
@@ -107,144 +131,158 @@ QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& in
     }
 
     if (presentCount == 1) {
-        if (creamCheeseRaw > 0.1f)
+        if (creamCheeseRaw > 0.1f) {
             warnings << "Cream cheese alone won't set into a cheesecake. It needs eggs for protein coagulation and sugar for sweetness and structure.";
-
-        else if (sugarRaw > 0.1f)
+        } else if (sugarRaw > 0.1f) {
             warnings << "Sugar alone won't make a cheesecake. It needs cream cheese as the base and eggs to set the structure.";
-
-        else if (creamRaw > 0.1f)
+        } else if (creamRaw > 0.1f) {
             warnings << "Cream alone will stay liquid. It needs cream cheese for structure and eggs to set it.";
-
-        else if (eggsRaw > 0.1f)
+        } else if (eggsRaw > 0.1f) {
             warnings << "Eggs alone will just scramble in the oven. They need cream cheese to create the cheesecake base.";
-
-        else if (vanillaRaw > 0.1f)
+        } else if (vanillaRaw > 0.1f) {
             warnings << "Vanilla alone is just aroma — it needs a full cheesecake base (cream cheese, eggs, sugar).";
-
-        else if (saltRaw > 0.1f)
+        } else if (saltRaw > 0.1f) {
             warnings << "Salt alone cannot form a cheesecake — it only enhances flavor in a full mixture.";
-
+        }
         return warnings;
     }
 
-    // ── Missing ingredient warnings ───────────────────────────────────────
-    if (creamCheeseRaw > 0.1f && eggsRaw <= 0.1f && sugarRaw <= 0.1f)
+    // Missing ingredient warnings
+    if (creamCheeseRaw > 0.1f && eggsRaw <= 0.1f && sugarRaw <= 0.1f) {
         warnings << "Cream cheese alone won't set. You need eggs for protein coagulation and sugar for structure.";
-    else if (creamCheeseRaw > 0.1f && eggsRaw <= 0.1f)
+    } else if (creamCheeseRaw > 0.1f && eggsRaw <= 0.1f) {
         warnings << "No eggs: eggs are the protein that sets a cheesecake. Without them it will never firm up.";
-    else if (creamCheeseRaw > 0.1f && sugarRaw <= 0.1f)
+    } else if (creamCheeseRaw > 0.1f && sugarRaw <= 0.1f) {
         warnings << "No sugar: cheesecake will taste sour and unpleasant. Sugar also affects how proteins set.";
+    }
 
-    if (eggsRaw > 0.1f && creamCheeseRaw <= 0.1f)
+    if (eggsRaw > 0.1f && creamCheeseRaw <= 0.1f) {
         warnings << "No cream cheese: eggs with no cream cheese is just a custard, not a cheesecake.";
-    if (creamRaw > 0.1f && creamCheeseRaw <= 0.1f && eggsRaw <= 0.1f)
+    }
+    if (creamRaw > 0.1f && creamCheeseRaw <= 0.1f && eggsRaw <= 0.1f) {
         warnings << "Cream alone with no cream cheese or eggs: nothing to set this. It will stay liquid.";
-    if (creamCheeseRaw > 0.1f && eggsRaw > 0.1f && creamRaw <= 0.1f)
+    }
+    if (creamCheeseRaw > 0.1f && eggsRaw > 0.1f && creamRaw <= 0.1f) {
         warnings << "No cream: cheesecake will be very dense and heavy. Cream lightens the texture significantly.";
+    }
 
-    // ── Eggs + Sugar (gram thresholds) ───────────────────────────────────
+    // Eggs + Sugar
     if (eggsRaw <= 0.1f || sugarRaw <= 0.1f) {
-    } else if (eggs > 200.0f && sugar > 175.0f)
-    warnings << "High eggs + high sugar: may technically set but result is dense, overly sweet, and not creamy.";
-    else if (eggs > 200.0f && sugar < 55.0f)
+        // - some code -
+    } else if (eggs > 200.0f && sugar > 175.0f) {
+        warnings << "High eggs + high sugar: may technically set but result is dense, overly sweet, and not creamy.";
+    } else if (eggs > 200.0f && sugar < 55.0f) {
         warnings << "High eggs + low sugar: proteins over-coagulate without sugar to moderate them. Very rubbery.";
-    else if (eggs < 35.0f && sugar > 175.0f)
+    } else if (eggs < 35.0f && sugar > 175.0f) {
         warnings << "Low eggs + high sugar: excess sugar interferes with the little protein available. Will not set.";
-    else if (eggs < 35.0f && sugar < 55.0f)
+    } else if (eggs < 35.0f && sugar < 55.0f) {
         warnings << "Low eggs + low sugar: insufficient protein and wrong sugar ratio. Cheesecake will not set.";
+    }
 
-    // ── Cream Cheese + Cream ──────────────────────────────────────────────
+    // Cream Cheese + Cream
     if (creamCheeseRaw <= 0.1f || creamRaw <= 0.1f) {
-    } else if (results.value("Cream Cheese").level == Level::CriticalHigh && cream > 150.0f)
-    warnings << "Maximum cream cheese + high cream: enormous batch that is too loose. Eggs cannot set this volume.";
-    else if (cream > 200.0f)
+        // - some code -
+    } else if (results.value("Cream Cheese").level == Level::CriticalHigh && cream > 150.0f) {
+        warnings << "Maximum cream cheese + high cream: enormous batch that is too loose. Eggs cannot set this volume.";
+    } else if (cream > 200.0f) {
         warnings << "Critical cream: far too much liquid fat. Will not set regardless of egg count.";
-    else if (cream > 150.0f)
+    } else if (cream > 150.0f) {
         warnings << "High cream: batter is very loose. Will struggle to set without very careful baking.";
-    else if (cream < 45.0f)
+    } else if (cream < 45.0f) {
         warnings << "Low cream: cheesecake will be very dense and greasy without cream to lighten it.";
+    }
 
-    // ── Eggs + Cream ──────────────────────────────────────────────────────
+    // Eggs + Cream
     if (eggsRaw <= 0.1f || creamRaw <= 0.1f) {
-    } else if (eggs < 35.0f && cream > 150.0f && sugar > 175.0f)
-    warnings << "Low eggs + high cream + high sugar: triple threat against setting. Cheesecake will stay liquid.";
-    else if (eggs > 200.0f && cream < 45.0f && sugar < 55.0f)
+        // - some code -
+    } else if (eggs < 35.0f && cream > 150.0f && sugar > 175.0f) {
+        warnings << "Low eggs + high cream + high sugar: triple threat against setting. Cheesecake will stay liquid.";
+    } else if (eggs > 200.0f && cream < 45.0f && sugar < 55.0f) {
         warnings << "High eggs + low cream + low sugar: maximum rubberiness. Every factor pushes toward over-coagulation.";
-    else if (eggs < 35.0f && cream > 150.0f)
+    } else if (eggs < 35.0f && cream > 150.0f) {
         warnings << "Low eggs + high cream: too much liquid for the available protein. Cheesecake stays runny.";
-    else if (eggs > 200.0f && cream < 45.0f)
+    } else if (eggs > 200.0f && cream < 45.0f) {
         warnings << "High eggs + low cream: proteins over-set with no cream to soften them. Rubbery and dense.";
+    }
 
-    // ── Sugar + Cream ─────────────────────────────────────────────────────
+    // Sugar + Cream
     if (sugarRaw <= 0.1f || creamRaw <= 0.1f) {
-    } else if (sugar > 175.0f && cream > 150.0f)
-    warnings << "High sugar + high cream: batter is very loose and very sweet. Structure is at serious risk.";
-    else if (sugar < 55.0f && cream > 150.0f)
+        // - some code -
+    } else if (sugar > 175.0f && cream > 150.0f) {
+        warnings << "High sugar + high cream: batter is very loose and very sweet. Structure is at serious risk.";
+    } else if (sugar < 55.0f && cream > 150.0f) {
         warnings << "Low sugar + high cream: watery batter with insufficient sugar to help protein coagulation.";
+    }
 
-    // ── Positive confirmation ─────────────────────────────────────────────
-    if (eggsRaw > 0.1f && sugarRaw > 0.1f && creamRaw > 0.1f
-        && eggs >= 35.0f && eggs <= 150.0f
-        && sugar >= 55.0f && sugar <= 175.0f
-        && cream >= 45.0f && cream <= 150.0f)
+    // Positive confirmation
+    if (eggsRaw > 0.1f && sugarRaw > 0.1f && creamRaw > 0.1f && eggs >= 35.0f && eggs <= 150.0f && sugar >= 55.0f && sugar <= 175.0f && cream >= 45.0f && cream <= 150.0f) {
         warnings << "Eggs, sugar, and cream are all in the ideal range: protein coagulation should be just right.";
+    }
 
-    // ── Vanilla + Flavor interactions ─────────────────────────────────────────────
-
-    if (vanillaRaw <= 0.1f && (sugarRaw > 0.1f || creamCheeseRaw > 0.1f))
+    // Vanilla + Flavor interactions
+    if (vanillaRaw <= 0.1f && (sugarRaw > 0.1f || creamCheeseRaw > 0.1f)) {
         warnings << "No vanilla: cheesecake tastes flat and one-dimensional without aromatic depth.";
-    else if (vanillaRaw > 14.0f)
+    } else if (vanillaRaw > 14.0f) {
         warnings << "Too much vanilla: overpowering aroma masks the dairy balance.";
-    else if (vanillaRaw > 0.1f)
+    } else if (vanillaRaw > 0.1f) {
         warnings << "Good vanilla: enhances the sweetness and rounds out the cream cheese flavor.";
+    }
 
-    if (saltRaw <= 0.1f && (sugarRaw > 0.1f || creamCheeseRaw > 0.1f))
+    if (saltRaw <= 0.1f && (sugarRaw > 0.1f || creamCheeseRaw > 0.1f)) {
         warnings << "No salt: cheesecake tastes overly sweet and flat without salt to balance it.";
-    else if (saltRaw > 8.0f)
+    } else if (saltRaw > 8.0f) {
         warnings << "Too much salt: completely disrupts the sweetness balance of the dessert.";
-    else if (saltRaw > 0.1f && saltRaw <= 6.0f)
+    } else if (saltRaw > 0.1f && saltRaw <= 6.0f) {
         warnings << "Good salt level: balances the sweetness and improves overall flavor clarity.";
+    }
 
-    if (vanillaRaw > 0.1f && saltRaw > 0.1f && creamCheeseRaw <= 0.1f)
+    if (vanillaRaw > 0.1f && saltRaw > 0.1f && creamCheeseRaw <= 0.1f) {
         warnings << "Vanilla and salt are flavor enhancers — they need a cream cheese, egg, and sugar base to actually make a cheesecake.";
+    }
 
     return warnings;
 }
 
+// Determines outcome of the cheesecake
 QString CheesecakeRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
-                                        const QStringList& warnings) const {
+                                        const QStringList& warnings) const
+{
 
-    for (auto it = results.begin(); it != results.end(); ++it)
-        if (it.value().isCritical())
+    for (auto it = results.begin(); it != results.end(); ++it) {
+        if (it.value().isCritical()) {
             return "Critical failure — your cheesecake won't set properly.";
+        }
+    }
 
-    bool allGood =
-        results.value("Cream Cheese").level == Level::Good &&
-        results.value("Sugar").level == Level::Good &&
-        results.value("Cream").level == Level::Good &&
-        results.value("Eggs").level == Level::Good;
+    bool allGood = results.value("Cream Cheese").level == Level::Good &&
+                   results.value("Sugar").level == Level::Good &&
+                   results.value("Cream").level == Level::Good &&
+                   results.value("Eggs").level == Level::Good;
 
-    bool flavorComplete =
-        results.contains("Vanilla Extract") &&
-        results.contains("Salt") &&
-        results.value("Vanilla Extract").level != Level::CriticalLow &&
-        results.value("Salt").level != Level::CriticalLow;
+    bool flavorComplete = results.contains("Vanilla Extract") &&
+                          results.contains("Salt") &&
+                          results.value("Vanilla Extract").level != Level::CriticalLow &&
+                          results.value("Salt").level != Level::CriticalLow;
 
-    if (!warnings.isEmpty())
+    if (!warnings.isEmpty()) {
         return "Your cheesecake will have some texture or flavor imbalance.";
+    }
 
-    if (allGood && flavorComplete)
+    if (allGood && flavorComplete) {
         return "Perfect cheesecake — structurally sound with balanced sweetness, richness, and full flavor depth.";
+    }
 
-    if (allGood)
+    if (allGood) {
         return "Great cheesecake — structure is solid, but flavor could be enhanced with vanilla and salt.";
+    }
 
-    if (results.value("Eggs").level == Level::High)
+    if (results.value("Eggs").level == Level::High) {
         return "Dense, rubbery cheesecake — still edible but not ideal texture.";
+    }
 
-    if (results.value("Cream").level == Level::High)
+    if (results.value("Cream").level == Level::High) {
         return "Very creamy but may struggle to set fully — chill it longer.";
+    }
 
     return "Perfect cheesecake — great texture, set, and flavor balance!";
 }

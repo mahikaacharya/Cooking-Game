@@ -1,3 +1,12 @@
+/**
+ * @file BreadRecipe.cpp
+ * @brief Handles the specific culinary science of bread, including hydration
+ * levels, yeast activity moderation by sugar, and fermentation inhibition by salt.
+ *
+ * @author Mahika Acharya
+ * @version 04/19/2026
+ */
+
 #include "BreadRecipe.h"
 
 QString scienceBread = "Bread is a baked food product made from water, flour, and often yeast."
@@ -13,7 +22,9 @@ QString scienceBread = "Bread is a baked food product made from water, flour, an
                        " to improve flavor, texture, color, shelf life, nutrition, and ease of production."
                        "\n\nFrom Wikipedia";
 
-BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
+// Constructor for BreadRecipe
+BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread)
+{
 
     addIngredient(Ingredient("Flour", "g", "500",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},
@@ -66,9 +77,11 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
                              }));
 }
 
+// Evaluates chemical and structural interactions in the dough.
 QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                              const QMap<QString, float>& ratios,
-                                             const QMap<QString, IngredientResult>& results) const {
+                                             const QMap<QString, IngredientResult>& results) const
+{
     QStringList warnings;
 
     float flourRaw = inputs.value("Flour", 0.0f);
@@ -83,11 +96,21 @@ QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
     float salt  = ratios.value("Salt",  0.0f);
 
     int presentCount = 0;
-    if (flourRaw > 0.1f) presentCount++;
-    if (waterRaw > 0.1f) presentCount++;
-    if (yeastRaw > 0.1f) presentCount++;
-    if (sugarRaw > 0.1f) presentCount++;
-    if (saltRaw  > 0.1f) presentCount++;
+    if (flourRaw > 0.1f) {
+        presentCount++;
+    }
+    if (waterRaw > 0.1f) {
+        presentCount++;
+    }
+    if (yeastRaw > 0.1f) {
+        presentCount++;
+    }
+    if (sugarRaw > 0.1f) {
+        presentCount++;
+    }
+    if (saltRaw  > 0.1f) {
+        presentCount++;
+    }
 
     if (presentCount == 0) {
         warnings << "The bowl is empty! Bread requires a combination of flour, water, and yeast to begin fermentation.";
@@ -109,73 +132,87 @@ QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
         return warnings;
     }
 
-    // ── Missing ingredient warnings ───────────────────────────────────────
-    if (flourRaw > 0.1f && waterRaw <= 0.1f && yeastRaw <= 0.1f)
+    // Missing ingredient warnings
+    if (flourRaw > 0.1f && waterRaw <= 0.1f && yeastRaw <= 0.1f) {
         warnings << "Flour alone is just powder. You need water to hydrate it and yeast to make it rise.";
-    else if (flourRaw > 0.1f && waterRaw <= 0.1f)
+    } else if (flourRaw > 0.1f && waterRaw <= 0.1f) {
         warnings << "No water: yeast cannot activate without moisture and the dough won't come together.";
-    else if (flourRaw > 0.1f && yeastRaw <= 0.1f)
+    } else if (flourRaw > 0.1f && yeastRaw <= 0.1f) {
         warnings << "No yeast: dough will not rise at all. It will bake into a dense flat cracker.";
+    }
 
-    if (waterRaw > 0.1f && yeastRaw > 0.1f && flourRaw <= 0.1f)
+    if (waterRaw > 0.1f && yeastRaw > 0.1f && flourRaw <= 0.1f) {
         warnings << "No flour: yeast and water with no flour is just cloudy water, nothing to build structure.";
+    }
 
-    if (saltRaw <= 0.1f)
-        warnings << "No salt: bread will taste very bland and the gluten structure will be weaker.";
-
-    // ── Water + Flour (gram thresholds) ──────────────────────────────────
-    if (waterRaw <= 0.1f || flourRaw <= 0.1f) {
-    } else if (water > 960.0f)
-    warnings << "Critical water: dough is essentially a batter. Gluten cannot form properly.";
-    else if (water > 780.0f)
-        warnings << "High water + flour: very sticky dough, hard to handle. Good for focaccia but tricky otherwise.";
-    else if (water < 300.0f)
-        warnings << "Low water + flour: very stiff dough, gluten won't develop well. Consider adding more water.";
-
-    // ── Sugar + Yeast ─────────────────────────────────────────────────────
-    if (yeastRaw <= 0.1f) {
-    } else if (sugar > 160.0f)
-    warnings << "Critical sugar: so much sugar it pulls water away from yeast completely, fermentation stops.";
-    else if (sugar > 120.0f && yeast > 15.0f)
-        warnings << "High sugar + high yeast: over-fermentation guaranteed. Expect sour smell and collapsed structure.";
-    else if (sugar > 120.0f && yeast < 5.0f)
-        warnings << "High sugar + low yeast: sugar absorbs water and dehydrates yeast, yeast can't ferment.";
-    else if (sugarRaw > 0.1f && sugar < 20.0f && yeast < 5.0f)
-        warnings << "Low sugar + low yeast: insufficient fermentation, very poor rise, dense loaf.";
-
-    // ── Salt interactions ─────────────────────────────────────────────────
     if (saltRaw <= 0.1f) {
-    } else if (salt > 50.0f && yeastRaw > 0.1f)
-    warnings << "Critical salt + yeast: salt at this level kills yeast outright. The bread will not rise.";
-    else if (salt > 20.0f && yeastRaw > 0.1f)
-        warnings << "High salt + yeast: salt at this level inhibits yeast activity, expect reduced rise.";
-    else if (salt > 20.0f && waterRaw > 0.1f && water < 300.0f)
-        warnings << "High salt + low water: salt draws out moisture, dough will be very tough.";
+        warnings << "No salt: bread will taste very bland and the gluten structure will be weaker.";
+    }
 
-    // ── Three-way ────────────────────────────────────────────────────────
-    if (water > 780.0f && sugar > 120.0f && yeast > 15.0f)
+    //  Water + Flour
+    if (waterRaw <= 0.1f || flourRaw <= 0.1f) {
+        // - some code -
+    } else if (water > 960.0f) {
+        warnings << "Critical water: dough is essentially a batter. Gluten cannot form properly.";
+    } else if (water > 780.0f) {
+        warnings << "High water + flour: very sticky dough, hard to handle. Good for focaccia but tricky otherwise.";
+    } else if (water < 300.0f) {
+        warnings << "Low water + flour: very stiff dough, gluten won't develop well. Consider adding more water.";
+    }
+
+    //  Sugar + Yeast
+    if (yeastRaw <= 0.1f) {
+        // - some code -
+    } else if (sugar > 160.0f) {
+        warnings << "Critical sugar: so much sugar it pulls water away from yeast completely, fermentation stops.";
+    } else if (sugar > 120.0f && yeast > 15.0f) {
+        warnings << "High sugar + high yeast: over-fermentation guaranteed. Expect sour smell and collapsed structure.";
+    } else if (sugar > 120.0f && yeast < 5.0f) {
+        warnings << "High sugar + low yeast: sugar absorbs water and dehydrates yeast, yeast can't ferment.";
+    } else if (sugarRaw > 0.1f && sugar < 20.0f && yeast < 5.0f) {
+        warnings << "Low sugar + low yeast: insufficient fermentation, very poor rise, dense loaf.";
+    }
+
+    //  Salt interactions
+    if (saltRaw <= 0.1f) {
+        // - some code -
+    } else if (salt > 50.0f && yeastRaw > 0.1f) {
+        warnings << "Critical salt + yeast: salt at this level kills yeast outright. The bread will not rise.";
+    } else if (salt > 20.0f && yeastRaw > 0.1f) {
+        warnings << "High salt + yeast: salt at this level inhibits yeast activity, expect reduced rise.";
+    } else if (salt > 20.0f && waterRaw > 0.1f && water < 300.0f) {
+        warnings << "High salt + low water: salt draws out moisture, dough will be very tough.";
+    }
+
+    //  Three-way
+    if (water > 780.0f && sugar > 120.0f && yeast > 15.0f) {
         warnings << "High water + high sugar + high yeast: perfect storm for over-fermentation and collapse.";
-    else if (water < 300.0f && sugar > 120.0f && yeast < 5.0f)
+    } else if (water < 300.0f && sugar > 120.0f && yeast < 5.0f) {
         warnings << "Low water + high sugar + low yeast: triple threat for a dense, sticky, under-risen loaf.";
+    }
 
     return warnings;
 }
 
+// Determines final outcome of bread
 QString BreadRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
-                                   const QStringList& warnings) const {
-    // check for any critical failures first
-    for (auto it = results.begin(); it != results.end(); ++it)
-        if (it.value().isCritical())
+                                   const QStringList& warnings) const
+{
+    for (auto it = results.begin(); it != results.end(); ++it) {
+        if (it.value().isCritical()) {
             return "Critical failure — your bread couldn't form properly.";
+        }
+    }
 
-    if (!warnings.isEmpty())
+    if (!warnings.isEmpty()) {
         return "Your bread will have some issues based on ingredient interactions.";
+    }
 
-    // check specific combos for more descriptive outcomes
-    if (results.value("Water").level == Level::High)
+    if (results.value("Water").level == Level::High) {
         return "Wet dough — you've made something closer to focaccia or ciabatta.";
-    if (results.value("Sugar").level == Level::High)
+    } else if (results.value("Sugar").level == Level::High) {
         return "Sweet bread — closer to a pastry than a traditional loaf.";
+    }
 
     return "Great ratios — you should get a well-risen, flavorful loaf!";
 }
