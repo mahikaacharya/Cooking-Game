@@ -10,73 +10,65 @@ QString scienceCookie = "A sugar cookie, or sugar biscuit, is a cookie with the 
 
 SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie) {
 
-    m_baseIngredient = "Flour";
-
-    addIngredient(Ingredient("Flour", "g", "650",
+    addIngredient(Ingredient("Flour", "g", "300",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},
                              {
-                                 {Level::CriticalLow,  "Under 100g: too small to realistically measure other ingredients. Critical failure."},
-                                 {Level::Low,          "Small amount: everything else scales from flour, small yield."},
-                                 {Level::Good,         "Good base amount: everything else scales from here."},
-                                 {Level::High,         "Large batch: more than a small bakery uses in a day."},
-                                 {Level::CriticalHigh, "Over 1200g: more than a small bakery uses in a day. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "Under 100g: too small to measure other ingredients."},
+                                 {Level::Low,          "Small batch."},
+                                 {Level::Good,         "100-1200g: good batch size."},
+                                 {Level::High,         "Large batch."},
+                                 {Level::CriticalHigh, "Over 1200g: exceeds home capacity."}
+                             }));
 
-    addIngredient(Ingredient("Sugar", "%", "293",
-                             {30.0f, 40.0f, 50.0f, 60.0f},
+    addIngredient(Ingredient("Sugar", "g", "135",
+                             {0.1f, 120.0f, 180.0f, 216.0f},
                              {
-                                 {Level::CriticalLow,  "0-30%: pointless amount of sugar, no sweetness or structure."},
-                                 {Level::Low,          "30-40%: not very sweet, likely to spread too much."},
-                                 {Level::Good,         "40-50%: good sweetness and structure."},
-                                 {Level::High,         "50-60%: softer, spread-resistant cookies."},
-                                 {Level::CriticalHigh, "60%+: grainy and borderline inedible. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "No sugar: pointless cookie."},
+                                 {Level::Low,          "Under 120g: not very sweet, likely to spread too much."},
+                                 {Level::Good,         "120-180g: good sweetness and structure."},
+                                 {Level::High,         "180-216g: softer, spread-resistant cookies."},
+                                 {Level::CriticalHigh, "Over 216g: grainy and borderline inedible. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Butter", "%", "423",
-                             {36.0f, 60.0f, 70.0f, 80.0f},
+    addIngredient(Ingredient("Butter", "g", "195",
+                             {0.1f, 108.0f, 195.0f, 240.0f},
                              {
-                                 {Level::CriticalLow,  "0-36%: just powders mixed together, no fat to bind."},
-                                 {Level::Low,          "36-60%: very dry and crumbly, gets hard fast."},
-                                 {Level::Good,         "60-70%: good fat content, great texture."},
-                                 {Level::High,         "70-80%: very spready and oily, dough is thin."},
-                                 {Level::CriticalHigh, "80%+: just butter with some powders. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "No butter: just powders mixed together."},
+                                 {Level::Low,          "Under 108g: very dry and crumbly."},
+                                 {Level::Good,         "108-195g: good fat content, great texture."},
+                                 {Level::High,         "195-240g: very spready and oily."},
+                                 {Level::CriticalHigh, "Over 240g: just butter with some powders. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Eggs", "%", "81",
-                             {10.0f, 10.0f, 15.0f, 30.0f},
+    addIngredient(Ingredient("Eggs", "g", "36",
+                             {0.1f, 25.0f, 50.0f, 90.0f},
                              {
-                                 {Level::CriticalLow,  "0-10%: very dense and crumbly, no structure."},
-                                 {Level::Low,          "0-10%: dense, crumbly cookie, less spread."},
-                                 {Level::Good,         "10-15%: strong cookie structure."},
-                                 {Level::High,         "15-30%: spongy, cakey cookie."},
-                                 {Level::CriticalHigh, "30%+: too soupy, turns to scrambled eggs when baked. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "No eggs: very dense and crumbly."},
+                                 {Level::Low,          "Under 25g: dense, crumbly cookie."},
+                                 {Level::Good,         "25-50g: strong cookie structure."},
+                                 {Level::High,         "50-90g: spongy, cakey cookie."},
+                                 {Level::CriticalHigh, "Over 90g: too soupy. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Vanilla Extract", "%", "23",
-                             {0.0f, 2.0f, 5.0f, 5.0f},
+    addIngredient(Ingredient("Vanilla Extract", "g", "9",
+                             {0.1f, 0.1f, 15.0f, 15.0f},
                              {
                                  {Level::CriticalLow,  "No vanilla: bland cookies."},
-                                 {Level::Low,          "0-2%: bland cookies, lacking flavor depth."},
-                                 {Level::Good,         "2-5%: good flavor balance."},
-                                 {Level::High,         "2-5%: still good flavor."},
-                                 {Level::CriticalHigh, "5%+: bitter, soapy, alcoholic taste. Critical failure."}
-                             }
-                             ));
+                                 {Level::Low,          "Small amount: lacking flavor depth."},
+                                 {Level::Good,         "Good vanilla flavor."},
+                                 {Level::High,         "Strong vanilla, still good."},
+                                 {Level::CriticalHigh, "Over 15g: bitter, soapy, alcoholic taste. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Salt", "%", "10",
-                             {0.0f, 1.0f, 2.0f, 5.0f},
+    addIngredient(Ingredient("Salt", "g", "4",
+                             {0.1f, 0.1f, 6.0f, 15.0f},
                              {
                                  {Level::CriticalLow,  "No salt: too sweet, lacking balance."},
-                                 {Level::Low,          "0-1%: slightly less flavorful but not bad."},
-                                 {Level::Good,         "1-2%: good balance, enhances sweetness."},
-                                 {Level::High,         "2-5%: metallic taste, unpleasant."},
-                                 {Level::CriticalHigh, "5%+: inedible. Critical failure."}
-                             }
-                             ));
+                                 {Level::Low,          "Slightly less flavorful but acceptable."},
+                                 {Level::Good,         "Good balance, enhances sweetness."},
+                                 {Level::High,         "2-5g: metallic taste."},
+                                 {Level::CriticalHigh, "Over 15g: inedible. Critical failure."}
+                             }));
 }
 
 QStringList SugarCookiesRecipe::examineInteractions(const QMap<QString, float>& inputs,

@@ -54,31 +54,20 @@ Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const
     EvaluationResult result;
     QStringList detailedFeedback;
 
-    // Use the recipe's declared base — no guessing
-    float baseWeight = userInputs.value(m_baseIngredient, 0.0f);
-
     QMap<QString, float> ratios;
 
     for (const Ingredient& ingredient : m_ingredients) {
         float rawVal = userInputs.value(ingredient.getName(), 0.0f);
-        float valueToEvaluate = 0.0f;
 
-        if (ingredient.getUnit() == "g" || ingredient.getUnit() == "°F") {
-            valueToEvaluate = rawVal;
-        } else {
-            valueToEvaluate = (baseWeight > 0.1f)
-            ? (rawVal / baseWeight) * 100.0f
-            : 0.0f;
-        }
-
-        ratios[ingredient.getName()] = valueToEvaluate;
+        // No conversion — evaluate raw grams directly
+        ratios[ingredient.getName()] = rawVal;
 
         IngredientResult ingResult;
-        if (rawVal <= 0.1f && ingredient.getUnit() != "°F") {
+        if (rawVal <= 0.1f) {
             ingResult.level    = Level::CriticalLow;
             ingResult.feedback = "Missing: This component was not added.";
         } else {
-            ingResult = ingredient.evaluate(valueToEvaluate);
+            ingResult = ingredient.evaluate(rawVal);
         }
 
         result.ingredientResults[ingredient.getName()] = ingResult;
@@ -98,13 +87,22 @@ Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const
     result.interactionWarnings = examineInteractions(userInputs, ratios, result.ingredientResults);
     QString summaryOutcome = decideOutcome(result.ingredientResults, result.interactionWarnings);
 
+    QStringList uniqueWarnings;
+    QSet<QString> seen;
+    for (const QString& w : result.interactionWarnings) {
+        if (!seen.contains(w)) {
+            seen.insert(w);
+            uniqueWarnings.append(w);
+        }
+    }
+
     result.outcome = "<h3>" + summaryOutcome + "</h3>" +
                      "<b>Ingredient Breakdown:</b><br>" +
                      detailedFeedback.join("<br>") +
                      "<br><br><b>Science Notes:</b><br>" +
-                     (result.interactionWarnings.isEmpty()
+                     (uniqueWarnings.isEmpty()
                           ? "None."
-                          : "• " + result.interactionWarnings.join("<br>• "));
+                          : "• " + uniqueWarnings.join("<br>• "));
 
     return result;
 }

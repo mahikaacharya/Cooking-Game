@@ -14,6 +14,7 @@
 #include <QString>
 #include <QList>
 #include <QMap>
+#include <QSet>
 
 /**
  * @brief The Recipe class that defines how a recipe evaluates user input.
@@ -80,8 +81,6 @@ public:
     QString getExampleRecipe() const;
 
 protected:
-
-    QString m_baseIngredient; // set in each subclass constructor
 
     /**
      * @brief List of components needed for the recipe.

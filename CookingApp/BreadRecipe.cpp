@@ -15,59 +15,55 @@ QString scienceBread = "Bread is a baked food product made from water, flour, an
 
 BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
 
-    addIngredient(Ingredient("Flour", "g", "650",
+    addIngredient(Ingredient("Flour", "g", "500",
                              {100.0f, 100.0f, 1200.0f, 1200.0f},
                              {
-                                 {Level::CriticalLow,  "Less than 100g is too small to realistically measure."},
-                                 {Level::Low,          "Small batch: might dry out too fast in the oven."},
-                                 {Level::Good,         "Standard batch size: ideal for gluten development."},
-                                 {Level::High,         "Large batch: ensure your mixing container is large enough!"},
+                                 {Level::CriticalLow,  "Under 100g: too small to realistically measure other ingredients."},
+                                 {Level::Low,          "100g: small batch, might dry out fast."},
+                                 {Level::Good,         "100-1200g: standard batch size, ideal for gluten development."},
+                                 {Level::High,         "Large batch: ensure your mixing container is large enough."},
                                  {Level::CriticalHigh, "Over 1200g: exceeds home bakery capacity."}
                              }));
 
-    addIngredient(Ingredient("Water", "%", "422",
-                             {50.0f, 60.0f, 70.0f, 80.0f},
+    addIngredient(Ingredient("Water", "g", "325",
+                             {50.0f, 300.0f, 780.0f, 960.0f},
                              {
-                                 {Level::CriticalLow,  "0-50%: can't form gluten. Damp flour at best."},
-                                 {Level::Low,          "50-60%: very stiff and dense dough."},
-                                 {Level::Good,         "60-70%: good hydration. Nice bread."},
-                                 {Level::High,         "70-80%: sticky dough, good for focaccia."},
-                                 {Level::CriticalHigh, "80%+: too wet to handle. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "Under 50g: can't form gluten. Damp flour at best."},
+                                 {Level::Low,          "50-300g: very stiff and dense dough."},
+                                 {Level::Good,         "300-780g: good hydration. Nice bread."},
+                                 {Level::High,         "780-960g: sticky dough, good for focaccia."},
+                                 {Level::CriticalHigh, "Over 960g: too wet to handle. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Yeast", "%", "8",
-                             {0.5f, 1.0f, 1.5f, 2.5f},
+    addIngredient(Ingredient("Yeast", "g", "7",
+                             {0.5f, 5.0f, 15.0f, 25.0f},
                              {
-                                 {Level::CriticalLow,  "0-0.5%: won't rise at all. Critical failure."},
-                                 {Level::Low,          "0.5-1%: slow rise, more complex flavor."},
-                                 {Level::Good,         "1-1.5%: standard, good rise."},
-                                 {Level::High,         "1.5-2.5%: rises too fast, sour yeasty smell."},
-                                 {Level::CriticalHigh, "2.5%+: inedible. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "Under 0.5g: won't rise at all. Critical failure."},
+                                 {Level::Low,          "0.5-5g: slow rise, more complex flavor."},
+                                 {Level::Good,         "5-15g: standard, good rise."},
+                                 {Level::High,         "15-25g: rises too fast, sour yeasty smell."},
+                                 {Level::CriticalHigh, "Over 25g: inedible. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Sugar", "%", "52",
-                             {0.0f, 4.0f, 12.0f, 16.0f},
+    addIngredient(Ingredient("Sugar", "g", "30",
+                             {0.1f, 20.0f, 120.0f, 160.0f},
                              {
                                  {Level::CriticalLow,  "No sugar: slower rise, very savory."},
-                                 {Level::Low,          "0-4%: slower rise, more savory bread."},
-                                 {Level::Good,         "4-12%: sweeter bread, better rise."},
-                                 {Level::High,         "12-16%: tastes more like a pastry."},
-                                 {Level::CriticalHigh, "16%+: sugar absorbs too much water. Critical failure."}
-                             }
-                             ));
+                                 {Level::Low,          "Under 20g: slower rise, more savory bread."},
+                                 {Level::Good,         "20-120g: sweeter bread, better rise."},
+                                 {Level::High,         "120-160g: tastes more like a pastry."},
+                                 {Level::CriticalHigh, "Over 160g: sugar absorbs too much water. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Salt", "%", "7",
-                             {0.0f, 0.0f, 2.0f, 5.0f},
+    addIngredient(Ingredient("Salt", "g", "10",
+                             {0.1f, 0.1f, 20.0f, 50.0f},
                              {
                                  {Level::CriticalLow,  "No salt: bland but edible."},
-                                 {Level::Low,          "0-2%: good, standard salt level."},
-                                 {Level::Good,         "0-2%: good flavor balance."},
-                                 {Level::High,         "2-5%: metallic taste, reduced rise."},
-                                 {Level::CriticalHigh, "5%+: inedible. Critical failure."}
-                             }
-                             ));
+                                 {Level::Low,          "Under 20g: good, standard salt level."},
+                                 {Level::Good,         "Under 20g: good flavor balance."},
+                                 {Level::High,         "20-50g: metallic taste, reduced rise."},
+                                 {Level::CriticalHigh, "Over 50g: inedible. Critical failure."}
+                             }));
 }
 
 QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
@@ -113,22 +109,54 @@ QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
         return warnings;
     }
 
-    if (flourRaw > 0 && waterRaw <= 0)
-        warnings << "Missing Water: Glutenin and gliadin cannot bond to form gluten without water. You just have wet powder.";
-    if (flourRaw > 0 && yeastRaw <= 0)
-        warnings << "Missing Yeast: No biological leavening. Without CO2 production, your bread will be a dense brick.";
-    if (saltRaw <= 0)
-        warnings << "Missing Salt: Salt tightens the gluten network and controls yeast growth. Expect a bland, slack dough.";
+    // ── Missing ingredient warnings ───────────────────────────────────────
+    if (flourRaw > 0.1f && waterRaw <= 0.1f && yeastRaw <= 0.1f)
+        warnings << "Flour alone is just powder. You need water to hydrate it and yeast to make it rise.";
+    else if (flourRaw > 0.1f && waterRaw <= 0.1f)
+        warnings << "No water: yeast cannot activate without moisture and the dough won't come together.";
+    else if (flourRaw > 0.1f && yeastRaw <= 0.1f)
+        warnings << "No yeast: dough will not rise at all. It will bake into a dense flat cracker.";
 
+    if (waterRaw > 0.1f && yeastRaw > 0.1f && flourRaw <= 0.1f)
+        warnings << "No flour: yeast and water with no flour is just cloudy water, nothing to build structure.";
 
+    if (saltRaw <= 0.1f)
+        warnings << "No salt: bread will taste very bland and the gluten structure will be weaker.";
 
-    if (water > 80.0f)
-        warnings << "Critical Hydration: The dough is essentially a batter. The starch cannot absorb this much liquid.";
-    else if (water < 60.0f)
-        warnings << "Low Hydration: The dough is too stiff for the yeast to move easily. Expect a very dense crumb.";
+    // ── Water + Flour (gram thresholds) ──────────────────────────────────
+    if (waterRaw <= 0.1f || flourRaw <= 0.1f) {
+    } else if (water > 960.0f)
+    warnings << "Critical water: dough is essentially a batter. Gluten cannot form properly.";
+    else if (water > 780.0f)
+        warnings << "High water + flour: very sticky dough, hard to handle. Good for focaccia but tricky otherwise.";
+    else if (water < 300.0f)
+        warnings << "Low water + flour: very stiff dough, gluten won't develop well. Consider adding more water.";
 
-    if (salt > 5.0f && yeastRaw > 0)
-        warnings << "Yeast Death: High salt concentration creates osmotic pressure that kills yeast cells.";
+    // ── Sugar + Yeast ─────────────────────────────────────────────────────
+    if (yeastRaw <= 0.1f) {
+    } else if (sugar > 160.0f)
+    warnings << "Critical sugar: so much sugar it pulls water away from yeast completely, fermentation stops.";
+    else if (sugar > 120.0f && yeast > 15.0f)
+        warnings << "High sugar + high yeast: over-fermentation guaranteed. Expect sour smell and collapsed structure.";
+    else if (sugar > 120.0f && yeast < 5.0f)
+        warnings << "High sugar + low yeast: sugar absorbs water and dehydrates yeast, yeast can't ferment.";
+    else if (sugarRaw > 0.1f && sugar < 20.0f && yeast < 5.0f)
+        warnings << "Low sugar + low yeast: insufficient fermentation, very poor rise, dense loaf.";
+
+    // ── Salt interactions ─────────────────────────────────────────────────
+    if (saltRaw <= 0.1f) {
+    } else if (salt > 50.0f && yeastRaw > 0.1f)
+    warnings << "Critical salt + yeast: salt at this level kills yeast outright. The bread will not rise.";
+    else if (salt > 20.0f && yeastRaw > 0.1f)
+        warnings << "High salt + yeast: salt at this level inhibits yeast activity, expect reduced rise.";
+    else if (salt > 20.0f && waterRaw > 0.1f && water < 300.0f)
+        warnings << "High salt + low water: salt draws out moisture, dough will be very tough.";
+
+    // ── Three-way ────────────────────────────────────────────────────────
+    if (water > 780.0f && sugar > 120.0f && yeast > 15.0f)
+        warnings << "High water + high sugar + high yeast: perfect storm for over-fermentation and collapse.";
+    else if (water < 300.0f && sugar > 120.0f && yeast < 5.0f)
+        warnings << "Low water + high sugar + low yeast: triple threat for a dense, sticky, under-risen loaf.";
 
     return warnings;
 }

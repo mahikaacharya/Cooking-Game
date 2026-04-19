@@ -11,40 +11,35 @@ QString scienceCaramel = "Caramel is a range of food ingredients made by heating
 
 CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
 
-    m_baseIngredient = "Sugar";
-
-    addIngredient(Ingredient("Sugar", "g", "450",
+    addIngredient(Ingredient("Sugar", "g", "200",
                              {100.0f, 100.0f, 800.0f, 800.0f},
                              {
-                                 {Level::CriticalLow,  "Too little sugar: nothing to caramelize."},
-                                 {Level::Low,          "Low sugar: small yield, weak caramel flavor."},
-                                 {Level::Good,         "Good amount: enough sugar to develop rich caramel."},
-                                 {Level::High,         "High sugar: large batch, watch your pot size."},
-                                 {Level::CriticalHigh, "Over 800g: exceeds most large pots, cream expansion risk. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "Under 100g: too little to caramelize properly."},
+                                 {Level::Low,          "Small batch."},
+                                 {Level::Good,         "100-800g: good amount for caramel."},
+                                 {Level::High,         "Large batch, watch your pot size."},
+                                 {Level::CriticalHigh, "Over 800g: exceeds most large pots. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Cream", "%", "281",
-                             {15.0f, 50.0f, 75.0f, 100.0f},
+    addIngredient(Ingredient("Cream", "g", "120",
+                             {0.1f, 30.0f, 150.0f, 200.0f},
                              {
-                                 {Level::CriticalLow,  "0-15%: very hard candy, not sauce-like at all."},
-                                 {Level::Low,          "15-50%: very thick, can be too rich."},
-                                 {Level::Good,         "50-75%: nice thick sauce, great texture."},
-                                 {Level::High,         "75-100%: thin caramel sauce, still tasty."},
-                                 {Level::CriticalHigh, "100%+: too thin, ruins the flavor. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "No cream: just hard candy, not sauce."},
+                                 {Level::Low,          "Under 30g: very thick, too rich."},
+                                 {Level::Good,         "30-150g: nice thick sauce."},
+                                 {Level::High,         "150-200g: thin caramel sauce, still tasty."},
+                                 {Level::CriticalHigh, "Over 200g: too thin, ruins flavor. Critical failure."}
+                             }));
 
-    addIngredient(Ingredient("Butter", "%", "97",
-                             {6.0f, 6.0f, 37.0f, 50.0f},
+    addIngredient(Ingredient("Butter", "g", "80",
+                             {0.1f, 10.0f, 100.0f, 130.0f},
                              {
-                                 {Level::CriticalLow,  "0-6%: too brittle, not rich enough."},
-                                 {Level::Low,          "0-6%: thin, not rich flavor, more brittle."},
-                                 {Level::Good,         "37-50%: rich, well-rounded caramel sauce."},
-                                 {Level::High,         "37-50%: still good."},
-                                 {Level::CriticalHigh, "50%+: too oily, will separate. Critical failure."}
-                             }
-                             ));
+                                 {Level::CriticalLow,  "No butter: too brittle, not rich."},
+                                 {Level::Low,          "Under 10g: thin, not rich flavor."},
+                                 {Level::Good,         "10-100g: rich, well-rounded caramel."},
+                                 {Level::High,         "100-130g: still good."},
+                                 {Level::CriticalHigh, "Over 130g: too oily, will separate. Critical failure."}
+                             }));
 
     addIngredient(Ingredient("Heat", "°F", "345",
                              {320.0f, 340.0f, 350.0f, 350.0f},
@@ -52,10 +47,9 @@ CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
                                  {Level::CriticalLow,  "Below 320°F: sugar stays a powder, won't caramelize."},
                                  {Level::Low,          "320-340°F: thin, watery, weak flavor."},
                                  {Level::Good,         "340-350°F: perfect color and flavor development."},
-                                 {Level::High,         "340-350°F: right at the edge, watch carefully."},
-                                 {Level::CriticalHigh, "350°F+: burnt sugar, bitter flavor. Critical failure."}
-                             }
-                             ));
+                                 {Level::High,         "Right at the edge, watch carefully."},
+                                 {Level::CriticalHigh, "Over 350°F: burnt sugar. Critical failure."}
+                             }));
 }
 
 QStringList CaramelRecipe::examineInteractions(const QMap<QString, float>& inputs,
@@ -100,53 +94,44 @@ QStringList CaramelRecipe::examineInteractions(const QMap<QString, float>& input
     }
 
     // ── Missing ingredient warnings ───────────────────────────────────────
-    if (sugarRaw > 0.1f && heatRaw <= 70.0f) {
-        if (creamRaw > 0.1f) {
-            warnings << "Sugar and cream are sitting in the pot, but without Heat, no caramelization can occur. "
-                        "Thermal decomposition requires at least 320°F.";
-        } else {
-            warnings << "No heat: sugar won't caramelize without energy. You just have sugar sitting in a pot.";
-        }
-    }
-    else if (heatRaw > 70.0f && sugarRaw <= 0.1f) {
-        warnings << "No sugar: there's nothing to caramelize. You are simply heating the air or other ingredients.";
-    }
+    if (sugarRaw > 0.1f && heatRaw <= 0.1f)
+        warnings << "No heat: sugar won't caramelize without heat. You just have sugar sitting in a pot.";
+    else if (heatRaw > 0.1f && sugarRaw <= 0.1f)
+        warnings << "No sugar: there's nothing to caramelize. Heat alone produces no caramel.";
 
-    if (sugarRaw > 0.1f && heatRaw > 320.0f && creamRaw <= 0.1f)
-        warnings << "No cream: caramelized sugar without liquid dairy will set into hard candy (barley sugar) rather than a sauce.";
+    if (sugarRaw > 0.1f && heatRaw > 0.1f && creamRaw <= 0.1f)
+        warnings << "No cream: caramelized sugar without cream is just hard candy, not a sauce.";
+    if (sugarRaw > 0.1f && heatRaw > 0.1f && butterRaw <= 0.1f)
+        warnings << "No butter: caramel without butter will be thin and lack rich flavor.";
 
-    if (sugarRaw > 0.1f && heatRaw > 320.0f && butterRaw <= 0.1f)
-        warnings << "No butter: the caramel will lack the emulsified fats needed for a rich, rounded flavor profile.";
+    // ── Heat interactions (°F thresholds unchanged) ───────────────────────
+    if (heatRaw <= 0.1f) {
+    } else if (heat > 350.0f && creamRaw > 0.1f && cream < 30.0f && butterRaw > 0.1f && butter < 10.0f)
+    warnings << "Burnt sugar + low cream + low butter: nothing to rescue this. All three factors point to failure.";
+    else if (heat > 350.0f && creamRaw > 0.1f && cream < 30.0f)
+        warnings << "Burnt sugar + low cream: not enough cream to temper the bitter burnt flavor.";
+    else if (heat > 350.0f && butterRaw > 0.1f && butter < 10.0f)
+        warnings << "Burnt sugar + low butter: nothing rich enough to balance the bitterness.";
+    else if (heat > 350.0f)
+        warnings << "Heat too high: sugar is burning. Bitter flavor will dominate even with good cream and butter.";
+    else if (heat < 320.0f)
+        warnings << "Heat too low: sugar won't melt at this temperature. Caramelization requires at least 320°F.";
 
-    // ── Heat interactions ─────────────────────────────────────────────────
-
-    if (heatRaw <= 70.0f) {
-        // already caught above
-    } else if (heat > 350.0f) {
-        if (cream < 50.0f || butter < 37.0f) {
-            warnings << "Critical Burn: Heat is above 350°F and you lack enough fat/dairy to stop the "
-                        "cooking process. Carbonization is likely.";
-        } else {
-            warnings << "Heat too high: Sugar is carbonizing. Even with good cream, a bitter flavor will dominate.";
-        }
-    } else if (heat < 320.0f && sugarRaw > 0.1f) {
-        warnings << "Heat too low: The sugar is melting but not yet 'breaking.' Caramelization (thermal decomposition) "
-                    "requires the temperature to hit at least 320°F.";
-    }
-    // ── Cream + Butter ────────────────────────────────────────────────────
-
+    // ── Cream + Butter (gram thresholds) ─────────────────────────────────
     if (creamRaw <= 0.1f || butterRaw <= 0.1f) {
-        // already caught above
-    } else if (cream < 50.0f && butter < 37.0f)
-        warnings << "Low cream + low butter: This will produce a very stiff, tooth-cracking toffee texture.";
-    else if (cream > 75.0f && butter > 37.0f)
-        warnings << "High cream + high butter: The caramel may separate; too much fat and liquid for the sugar to suspend.";
-    else if (cream > 75.0f && butter < 37.0f)
-        warnings << "High cream + low butter: The sauce will be thin and watery, lacking the body provided by butter fats.";
+    } else if (cream < 30.0f && butter < 10.0f)
+    warnings << "Low cream + low butter: caramel will be extremely thick and grainy, more like hard toffee.";
+    else if (cream > 200.0f && butter > 130.0f)
+        warnings << "High cream + high butter: caramel will be very thin and oily, ratios are competing.";
+    else if (cream > 200.0f && butter < 10.0f)
+        warnings << "High cream + low butter: thin and watery, lacks the richness butter provides.";
+    else if (cream < 30.0f && butter > 100.0f)
+        warnings << "Low cream + high butter: very rich and thick, may separate on cooling.";
 
     // ── Sugar amount ──────────────────────────────────────────────────────
-    if (sugarRaw > 0.1f && creamRaw > 0.1f && results.value("Sugar").level == Level::CriticalHigh)
-        warnings << "Large Batch Warning: Adding cream to this much hot sugar causes massive steam expansion. Be careful!";
+    if (sugarRaw > 0.1f && creamRaw > 0.1f
+        && results.value("Sugar").level == Level::CriticalHigh)
+        warnings << "Critical sugar amount: cream expansion in the pot will be intense. Use a large pot!";
 
     return warnings;
 }
