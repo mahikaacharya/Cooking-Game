@@ -52,7 +52,28 @@ CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
                                  {Level::High,         "150-200g: rubbery but still edible."},
                                  {Level::CriticalHigh, "Over 200g: sweet quiche, not cheesecake. Critical failure."}
                              }));
+
+    addIngredient(Ingredient("Salt", "g", "2",
+                             {0.1f, 1.0f, 6.0f, 8.0f},
+                             {
+                                 {Level::CriticalLow,  "No salt: flavor feels flat and overly sweet."},
+                                 {Level::Low,          "Under 1g: slightly underseasoned, sweetness isn't balanced."},
+                                 {Level::Good,         "1-6g: enhances sweetness and adds flavor depth. Perfect."},
+                                 {Level::High,         "6-8g: noticeably salty for a dessert."},
+                                 {Level::CriticalHigh, "Over 8g: far too salty to be a dessert. Critical failure."}
+                             }));
+
+    addIngredient(Ingredient("Vanilla Extract", "g", "5",
+                             {0.1f, 2.0f, 10.0f, 14.0f},
+                             {
+                                 {Level::CriticalLow,  "No vanilla: cheesecake will taste flat and one-dimensional."},
+                                 {Level::Low,          "Under 2g: barely detectable vanilla, noticeable flavor gap."},
+                                 {Level::Good,         "2-10g: warm aromatic vanilla that rounds out the richness."},
+                                 {Level::High,         "10-14g: strong vanilla, slightly medicinal but still ok."},
+                                 {Level::CriticalHigh, "Over 14g: bitter, soapy, overpowering. Critical failure."}
+                             }));
 }
+
 
 QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                   const QMap<QString, float>& ratios,
@@ -63,16 +84,22 @@ QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& in
     float sugarRaw       = inputs.value("Sugar",        0.0f);
     float creamRaw       = inputs.value("Cream",        0.0f);
     float eggsRaw        = inputs.value("Eggs",         0.0f);
+    float vanillaRaw = inputs.value("Vanilla Extract", 0.0f);
+    float saltRaw    = inputs.value("Salt",    0.0f);
+
 
     float sugar = ratios.value("Sugar", 0.0f);
     float cream = ratios.value("Cream", 0.0f);
     float eggs  = ratios.value("Eggs",  0.0f);
+
 
     int presentCount = 0;
     if (creamCheeseRaw > 0.1f) presentCount++;
     if (sugarRaw       > 0.1f) presentCount++;
     if (creamRaw       > 0.1f) presentCount++;
     if (eggsRaw        > 0.1f) presentCount++;
+    if (vanillaRaw > 0.1f) presentCount++;
+    if (saltRaw    > 0.1f) presentCount++;
 
     if (presentCount == 0) {
         warnings << "The bowl is empty! A cheesecake needs cream cheese, eggs, sugar, and cream.";
@@ -82,12 +109,22 @@ QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& in
     if (presentCount == 1) {
         if (creamCheeseRaw > 0.1f)
             warnings << "Cream cheese alone won't set into a cheesecake. It needs eggs for protein coagulation and sugar for sweetness and structure.";
+
         else if (sugarRaw > 0.1f)
             warnings << "Sugar alone won't make a cheesecake. It needs cream cheese as the base and eggs to set the structure.";
+
         else if (creamRaw > 0.1f)
             warnings << "Cream alone will stay liquid. It needs cream cheese for structure and eggs to set it.";
+
         else if (eggsRaw > 0.1f)
             warnings << "Eggs alone will just scramble in the oven. They need cream cheese to create the cheesecake base.";
+
+        else if (vanillaRaw > 0.1f)
+            warnings << "Vanilla alone is just aroma — it needs a full cheesecake base (cream cheese, eggs, sugar).";
+
+        else if (saltRaw > 0.1f)
+            warnings << "Salt alone cannot form a cheesecake — it only enhances flavor in a full mixture.";
+
         return warnings;
     }
 
@@ -153,20 +190,59 @@ QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& in
         && cream >= 45.0f && cream <= 150.0f)
         warnings << "Eggs, sugar, and cream are all in the ideal range: protein coagulation should be just right.";
 
+    // ── Vanilla + Flavor interactions ─────────────────────────────────────────────
+
+    if (vanillaRaw <= 0.1f && (sugarRaw > 0.1f || creamCheeseRaw > 0.1f))
+        warnings << "No vanilla: cheesecake tastes flat and one-dimensional without aromatic depth.";
+    else if (vanillaRaw > 14.0f)
+        warnings << "Too much vanilla: overpowering aroma masks the dairy balance.";
+    else if (vanillaRaw > 0.1f)
+        warnings << "Good vanilla: enhances the sweetness and rounds out the cream cheese flavor.";
+
+    if (saltRaw <= 0.1f && (sugarRaw > 0.1f || creamCheeseRaw > 0.1f))
+        warnings << "No salt: cheesecake tastes overly sweet and flat without salt to balance it.";
+    else if (saltRaw > 8.0f)
+        warnings << "Too much salt: completely disrupts the sweetness balance of the dessert.";
+    else if (saltRaw > 0.1f && saltRaw <= 6.0f)
+        warnings << "Good salt level: balances the sweetness and improves overall flavor clarity.";
+
+    if (vanillaRaw > 0.1f && saltRaw > 0.1f && creamCheeseRaw <= 0.1f)
+        warnings << "Vanilla and salt are flavor enhancers — they need a cream cheese, egg, and sugar base to actually make a cheesecake.";
+
     return warnings;
 }
 
 QString CheesecakeRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
-                                           const QStringList& warnings) const {
+                                        const QStringList& warnings) const {
+
     for (auto it = results.begin(); it != results.end(); ++it)
         if (it.value().isCritical())
             return "Critical failure — your cheesecake won't set properly.";
 
+    bool allGood =
+        results.value("Cream Cheese").level == Level::Good &&
+        results.value("Sugar").level == Level::Good &&
+        results.value("Cream").level == Level::Good &&
+        results.value("Eggs").level == Level::Good;
+
+    bool flavorComplete =
+        results.contains("Vanilla Extract") &&
+        results.contains("Salt") &&
+        results.value("Vanilla Extract").level != Level::CriticalLow &&
+        results.value("Salt").level != Level::CriticalLow;
+
     if (!warnings.isEmpty())
-        return "Your cheesecake will have some texture or setting issues.";
+        return "Your cheesecake will have some texture or flavor imbalance.";
+
+    if (allGood && flavorComplete)
+        return "Perfect cheesecake — structurally sound with balanced sweetness, richness, and full flavor depth.";
+
+    if (allGood)
+        return "Great cheesecake — structure is solid, but flavor could be enhanced with vanilla and salt.";
 
     if (results.value("Eggs").level == Level::High)
         return "Dense, rubbery cheesecake — still edible but not ideal texture.";
+
     if (results.value("Cream").level == Level::High)
         return "Very creamy but may struggle to set fully — chill it longer.";
 
