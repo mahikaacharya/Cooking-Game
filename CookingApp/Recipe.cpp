@@ -95,6 +95,7 @@ Recipe::EvaluationResult Recipe::evaluate(QMap<QString, float> userInputs) const
             uniqueWarnings.append(w);
         }
     }
+    result.interactionWarnings = uniqueWarnings;
 
     result.outcome = "<h3>" + summaryOutcome + "</h3>" +
                      "<b>Ingredient Breakdown:</b><br>" +

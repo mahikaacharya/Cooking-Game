@@ -501,7 +501,7 @@ void MainWindow::setupConnections()
                 fillFinalResult(
                     m_currentRecipe->getName(),
                     display,
-                    finalResult.outcome + "\n\n" + finalResult.interactionWarnings.join("\n")
+                    finalResult.outcome
                     );
             });
 
