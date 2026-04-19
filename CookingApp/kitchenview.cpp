@@ -30,10 +30,6 @@ KitchenView::~KitchenView()
     delete world;
 }
 
-/**
- * @brief setupScene.
- *
- */
 void KitchenView::setupScene()
 {
     scene = new QGraphicsScene(this);
@@ -83,12 +79,6 @@ void KitchenView::setupScene()
     }
 }
 
-/**
- * @brief drawBackground.
- *
- * @param painter Parameter.
- * @param rect Parameter.
- */
 void KitchenView::drawBackground(QPainter *painter, const QRectF &rect)
 {
     Q_UNUSED(rect);
@@ -104,30 +94,17 @@ void KitchenView::drawForeground(QPainter *painter, const QRectF &rect)
     renderFluid(painter);
 }
 
-/**
- * @brief resizeEvent.
- *
- * @param event Parameter.
- */
 void KitchenView::resizeEvent(QResizeEvent *event)
 {
     QGraphicsView::resizeEvent(event);
     fitInView(sceneRect(), Qt::KeepAspectRatioByExpanding);
 }
 
-/**
- * @brief setupWorld.
- *
- */
 void KitchenView::setupWorld()
 {
     world = new b2World(b2Vec2(0.0f, 9.8f));
 }
 
-/**
- * @brief setupTimers.
- *
- */
 void KitchenView::setupTimers()
 {
     physicsTimer = new QTimer(this);
@@ -168,10 +145,6 @@ void KitchenView::setupTimers()
     bowlUpdateTimer->start(500); // Update twice per second for smoothness
 }
 
-/**
- * @brief setupBowl.
- *
- */
 void KitchenView::setupBowl()
 {
     b2BodyDef bodyDef;
@@ -202,10 +175,6 @@ void KitchenView::setupBowl()
     bowlBody->CreateFixture(&chain, 0.0f);
 }
 
-/**
- * @brief setupCursors.
- *
- */
 void KitchenView::setupCursors()
 {
     const int cursorSize = 70;
@@ -271,10 +240,6 @@ void KitchenView::setupCursors()
     }
 }
 
-/**
- * @brief updateCursor.
- *
- */
 void KitchenView::updateCursor()
 {
     const QCursor *toolCursor = cursorForTool(currentTool, leftMouseDown);
@@ -295,11 +260,6 @@ void KitchenView::updateCursor()
     }
 }
 
-/**
- * @brief setCurrentTool.
- *
- * @param tool Parameter.
- */
 void KitchenView::setCurrentTool(ToolType tool)
 {
     currentTool = tool;
@@ -312,34 +272,16 @@ void KitchenView::setCurrentTool(ToolType tool)
     }
 }
 
-/**
- * @brief pixelsToMeters.
- *
- * @param px Parameter.
- * @return Result.
- */
 float KitchenView::pixelsToMeters(float px) const
 {
     return px / kPixelsPerMeter;
 }
 
-/**
- * @brief metersToPixels.
- *
- * @param m Parameter.
- * @return Result.
- */
 float KitchenView::metersToPixels(float m) const
 {
     return m * kPixelsPerMeter;
 }
 
-/**
- * @brief sceneToWorld.
- *
- * @param p Parameter.
- * @return Result.
- */
 b2Vec2 KitchenView::sceneToWorld(const QPointF &p) const
 {
     return b2Vec2(
@@ -348,12 +290,6 @@ b2Vec2 KitchenView::sceneToWorld(const QPointF &p) const
         );
 }
 
-/**
- * @brief worldToScene.
- *
- * @param p Parameter.
- * @return Result.
- */
 QPointF KitchenView::worldToScene(const b2Vec2 &p) const
 {
     return QPointF(
@@ -362,24 +298,12 @@ QPointF KitchenView::worldToScene(const b2Vec2 &p) const
         );
 }
 
-/**
- * @brief isMouseOverBowl.
- *
- * @param scenePos Parameter.
- * @return Result.
- */
 bool KitchenView::isMouseOverBowl(const QPointF &scenePos) const
 {
      Q_UNUSED(scenePos);
     return true;
 }
 
-/**
- * @brief isPourTool.
- *
- * @param tool Parameter.
- * @return Result.
- */
 bool KitchenView::isPourTool(ToolType tool) const
 {
     switch (tool) {
@@ -404,12 +328,6 @@ bool KitchenView::isPourTool(ToolType tool) const
     return false;
 }
 
-/**
- * @brief isFluidTool.
- *
- * @param tool Parameter.
- * @return Result.
- */
 bool KitchenView::isFluidTool(ToolType tool) const
 {
     switch (tool) {
@@ -434,12 +352,6 @@ bool KitchenView::isFluidTool(ToolType tool) const
     return false;
 }
 
-/**
- * @brief ingredientColor.
- *
- * @param tool Parameter.
- * @return Result.
- */
 QColor KitchenView::ingredientColor(ToolType tool) const
 {
     switch (tool) {
@@ -513,10 +425,6 @@ const QCursor *KitchenView::cursorForTool(ToolType tool, bool pressed) const
     return nullptr;
 }
 
-/**
- * @brief startPouring.
- *
- */
 void KitchenView::startPouring()
 {
     if (isPouring) {
@@ -535,21 +443,12 @@ void KitchenView::startPouring()
     pourTimer->start();
 }
 
-/**
- * @brief stopPouring.
- *
- */
 void KitchenView::stopPouring()
 {
     isPouring = false;
     pourTimer->stop();
 }
 
-/**
- * @brief mousePressEvent.
- *
- * @param event Parameter.
- */
 void KitchenView::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
@@ -573,11 +472,6 @@ void KitchenView::mousePressEvent(QMouseEvent *event)
     QGraphicsView::mousePressEvent(event);
 }
 
-/**
- * @brief mouseMoveEvent.
- *
- * @param event Parameter.
- */
 void KitchenView::mouseMoveEvent(QMouseEvent *event)
 {
     previousMixMouseScenePos = lastMouseScenePos;
@@ -594,11 +488,6 @@ void KitchenView::mouseMoveEvent(QMouseEvent *event)
     QGraphicsView::mouseMoveEvent(event);
 }
 
-/**
- * @brief mouseReleaseEvent.
- *
- * @param event Parameter.
- */
 void KitchenView::mouseReleaseEvent(QMouseEvent *event)
 {
     if (event->button() == Qt::LeftButton) {
@@ -612,10 +501,6 @@ void KitchenView::mouseReleaseEvent(QMouseEvent *event)
     QGraphicsView::mouseReleaseEvent(event);
 }
 
-/**
- * @brief spawnIngredientParticles.
- *
- */
 void KitchenView::spawnIngredientParticles()
 {
     if (!isPouring || !isPourTool(currentTool)) {
@@ -640,12 +525,7 @@ void KitchenView::spawnIngredientParticles()
 
     createIngredientParticle(spawnPos, ingredientColor(currentTool), currentTool);
 }
-/**
- * @brief createIngredientParticle.
- *
- * @param scenePos Parameter.
- * @param color Parameter.
- */
+
 void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor &color, ToolType sourceTool)
 {
     b2BodyDef bodyDef;
@@ -877,10 +757,7 @@ void KitchenView::applyMixingForces()
             );
     }
 }
-/**
- * @brief syncGraphics.
- *
- */
+
 void KitchenView::syncGraphics()
 {
     for (auto it = particleItems.begin(); it != particleItems.end(); ++it) {
@@ -890,10 +767,6 @@ void KitchenView::syncGraphics()
     }
 }
 
-/**
- * @brief cleanupParticles.
- *
- */
 void KitchenView::cleanupParticles()
 {
     QList<b2Body *> deadBodies;
@@ -920,10 +793,6 @@ void KitchenView::cleanupParticles()
     }
 }
 
-/**
- * @brief ensureFluidBuffers.
- *
- */
 void KitchenView::ensureFluidBuffers()
 {
     const QSize targetSize = sceneRect().toAlignedRect().size();
@@ -947,13 +816,6 @@ void KitchenView::ensureFluidBuffers()
     fieldBlue.resize(pixelCount);
 }
 
-/**
- * @brief stampFluidParticle.
- *
- * @param centerPx Parameter.
- * @param radiusPx Parameter.
- * @param color Parameter.
- */
 void KitchenView::stampFluidParticle(const QPointF &centerPx, float radiusPx, const QColor &color)
 {
     if (fieldSize.isEmpty() || radiusPx <= 0.0f) {
@@ -993,11 +855,6 @@ void KitchenView::stampFluidParticle(const QPointF &centerPx, float radiusPx, co
     }
 }
 
-/**
- * @brief renderFluid.
- *
- * @param painter Parameter.
- */
 void KitchenView::renderFluid(QPainter *painter)
 {
     if (fluidParticles.isEmpty()) {
