@@ -21,67 +21,66 @@ QString scienceCheesecake = "Cheesecake is a dessert made with a soft fresh chee
                             " fruit sauce, chocolate syrup, or other ingredients.\n\nFrom Wikipedia.";
 
 // Constructor for CheesecakeRecipe
-CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake)
-{
+CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
 
     addIngredient(Ingredient("Cream Cheese", "g", "500",
-                             {225.0f, 225.0f, 2000.0f, 2000.0f},
+                             {200.0f, 350.0f, 800.0f, 1100.0f},
                              {
-                                 {Level::CriticalLow,  "Under 225g: too small to measure other ingredients."},
-                                 {Level::Low,          "Small batch."},
-                                 {Level::Good,         "225-2000g: good base amount."},
-                                 {Level::High,         "Large batch, getting close to limit."},
-                                 {Level::CriticalHigh, "Over 2000g: more than 10 blocks of cream cheese. Critical failure."}
+                                 {Level::CriticalLow,  "Under 200g: not enough cream cheese to form a meaningful base. Other ingredients cannot be measured accurately at this scale."},
+                                 {Level::Low,          "200-350g: small batch. Protein coagulation is possible but yield is limited — keep all other ingredients proportionally small."},
+                                 {Level::Good,         "350-800g: ideal range. Cream cheese provides the fat and casein proteins that form the structural matrix of the cheesecake."},
+                                 {Level::High,         "800-1100g: large batch. Ensure eggs are scaled up sufficiently — this much cream cheese needs more protein to set properly."},
+                                 {Level::CriticalHigh, "Over 1100g: exceeds typical home baking capacity. The sheer fat content overwhelms the eggs' ability to coagulate the mixture. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Sugar", "g", "150",
-                             {0.1f, 55.0f, 175.0f, 200.0f},
+                             {30.0f, 80.0f, 220.0f, 280.0f},
                              {
-                                 {Level::CriticalLow,  "No sugar: why make a cake without sugar?"},
-                                 {Level::Low,          "Under 55g: eggs may set incorrectly."},
-                                 {Level::Good,         "55-175g: good flavor and protein interaction."},
-                                 {Level::High,         "175-200g: very sweet but structure intact."},
-                                 {Level::CriticalHigh, "Over 200g: too loose, far too sweet. Critical failure."}
+                                 {Level::CriticalLow,  "Under 30g: virtually no sugar means the cheesecake will taste sour and sharp from the lactic acid in the cream cheese."},
+                                 {Level::Low,          "30-80g: insufficient sugar. The cream cheese flavor dominates unpleasantly and the egg proteins may set too tightly without sugar to moderate them."},
+                                 {Level::Good,         "80-220g: ideal sugar range. Sugar moderates protein coagulation by competing with egg proteins for water, producing a creamier, softer set."},
+                                 {Level::High,         "220-280g: excess sugar absorbs too much water from the eggs. This weakens protein coagulation and produces an overly sweet, soft result."},
+                                 {Level::CriticalHigh, "Over 280g: sugar concentration is so high it severely disrupts protein coagulation. The cheesecake will not set properly. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Cream", "g", "125",
-                             {0.1f, 45.0f, 150.0f, 200.0f},
+                             {20.0f, 70.0f, 200.0f, 260.0f},
                              {
-                                 {Level::CriticalLow,  "No cream: very dense without it."},
-                                 {Level::Low,          "Under 45g: not very creamy, can be dense."},
-                                 {Level::Good,         "45-150g: good texture and density."},
-                                 {Level::High,         "150-200g: very runny, trouble setting."},
-                                 {Level::CriticalHigh, "Over 200g: too soupy, doesn't set. Critical failure."}
+                                 {Level::CriticalLow,  "Under 20g: without cream the cheesecake has very little free fat to lubricate the protein network. The result is dense and grainy."},
+                                 {Level::Low,          "20-70g: insufficient cream. The texture will be noticeably dense and the mouthfeel will feel heavy rather than silky."},
+                                 {Level::Good,         "70-200g: ideal cream range. The fat globules in cream interrupt the protein network just enough to give a smooth, creamy texture."},
+                                 {Level::High,         "200-260g: too much cream adds excess liquid. The egg proteins are diluted and the cheesecake struggles to set without extended chilling."},
+                                 {Level::CriticalHigh, "Over 260g: cream completely overwhelms the egg proteins. The cheesecake cannot set regardless of baking time. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Eggs", "g", "125",
-                             {0.1f, 35.0f, 150.0f, 200.0f},
+                             {30.0f, 70.0f, 180.0f, 230.0f},
                              {
-                                 {Level::CriticalLow,  "No eggs: not enough protein to set. Critical failure."},
-                                 {Level::Low,          "Under 35g: may not set properly."},
-                                 {Level::Good,         "35-150g: good texture and setting."},
-                                 {Level::High,         "150-200g: rubbery but still edible."},
-                                 {Level::CriticalHigh, "Over 200g: sweet quiche, not cheesecake. Critical failure."}
+                                 {Level::CriticalLow,  "Under 30g: not enough egg protein to coagulate the mixture. The cheesecake stays liquid in the center no matter how long it bakes."},
+                                 {Level::Low,          "30-70g: insufficient protein. The cheesecake may partially set but will be very soft and jiggly even after full chilling time."},
+                                 {Level::Good,         "70-180g: ideal egg range. Egg proteins denature and coagulate during baking, forming the gel network that gives cheesecake its sliceable texture."},
+                                 {Level::High,         "180-230g: excess protein over-coagulates. The gel network becomes too tight, producing a dense, rubbery texture similar to a baked custard."},
+                                 {Level::CriticalHigh, "Over 230g: extreme protein coagulation produces a texture more like scrambled egg than cheesecake. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Salt", "g", "2",
-                             {0.1f, 1.0f, 6.0f, 8.0f},
+                             {0.1f, 1.0f, 5.0f, 7.0f},
                              {
-                                 {Level::CriticalLow,  "No salt: flavor feels flat and overly sweet."},
-                                 {Level::Low,          "Under 1g: slightly underseasoned, sweetness isn't balanced."},
-                                 {Level::Good,         "1-6g: enhances sweetness and adds flavor depth. Perfect."},
-                                 {Level::High,         "6-8g: noticeably salty for a dessert."},
-                                 {Level::CriticalHigh, "Over 8g: far too salty to be a dessert. Critical failure."}
+                                 {Level::CriticalLow,  "No salt: without salt the sweetness feels flat and the lactic acid tang of the cream cheese is more noticeable and unpleasant."},
+                                 {Level::Low,          "Under 1g: slightly underseasoned. The cheesecake's flavor lacks depth and the sweetness feels one-dimensional."},
+                                 {Level::Good,         "1-5g: ideal salt range. Sodium ions enhance sweetness perception and suppress the sour notes from the cream cheese's lactic acid."},
+                                 {Level::High,         "5-7g: noticeably salty for a dessert. The salt competes with the sweetness and makes the cheesecake taste savory."},
+                                 {Level::CriticalHigh, "Over 7g: inedibly salty. Completely ruins the dessert flavor profile. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Vanilla Extract", "g", "5",
                              {0.1f, 2.0f, 10.0f, 14.0f},
                              {
-                                 {Level::CriticalLow,  "No vanilla: cheesecake will taste flat and one-dimensional."},
-                                 {Level::Low,          "Under 2g: barely detectable vanilla, noticeable flavor gap."},
-                                 {Level::Good,         "2-10g: warm aromatic vanilla that rounds out the richness."},
-                                 {Level::High,         "10-14g: strong vanilla, slightly medicinal but still ok."},
-                                 {Level::CriticalHigh, "Over 14g: bitter, soapy, overpowering. Critical failure."}
+                                 {Level::CriticalLow,  "No vanilla: cheesecake tastes flat and one-dimensional. Vanilla's aromatic compounds mask the eggy notes and round out the dairy richness."},
+                                 {Level::Low,          "Under 2g: barely detectable. The flavor gap is noticeable — the dairy and egg flavors aren't rounded out by vanilla's aromatic complexity."},
+                                 {Level::Good,         "2-10g: ideal aromatic range. Vanilla compounds complement the fat-sugar interaction and add warmth that balances the tanginess of cream cheese."},
+                                 {Level::High,         "10-14g: strong vanilla presence. Still pleasant but the ethanol in the extract starts to create a slight medicinal edge."},
+                                 {Level::CriticalHigh, "Over 14g: the ethanol in vanilla extract creates a bitter, soapy, overpowering aftertaste. Critical failure."}
                              }));
 }
 
@@ -98,7 +97,6 @@ QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& in
     float eggsRaw        = inputs.value("Eggs",         0.0f);
     float vanillaRaw = inputs.value("Vanilla Extract", 0.0f);
     float saltRaw    = inputs.value("Salt",    0.0f);
-
 
     float sugar = ratios.value("Sugar", 0.0f);
     float cream = ratios.value("Cream", 0.0f);
@@ -247,42 +245,82 @@ QStringList CheesecakeRecipe::examineInteractions(const QMap<QString, float>& in
 QString CheesecakeRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
                                         const QStringList& warnings) const
 {
-
     for (auto it = results.begin(); it != results.end(); ++it) {
         if (it.value().isCritical()) {
             return "Critical failure — your cheesecake won't set properly.";
         }
     }
 
-    bool allGood = results.value("Cream Cheese").level == Level::Good &&
-                   results.value("Sugar").level == Level::Good &&
-                   results.value("Cream").level == Level::Good &&
-                   results.value("Eggs").level == Level::Good;
+    QStringList goodThings;
+    QStringList badThings;
 
-    bool flavorComplete = results.contains("Vanilla Extract") &&
-                          results.contains("Salt") &&
-                          results.value("Vanilla Extract").level != Level::CriticalLow &&
-                          results.value("Salt").level != Level::CriticalLow;
-
-    if (!warnings.isEmpty()) {
-        return "Your cheesecake will have some texture or flavor imbalance.";
+    if (results.value("Cream Cheese").level == Level::Good) {
+        goodThings << "cream cheese base";
     }
-
-    if (allGood && flavorComplete) {
-        return "Perfect cheesecake — structurally sound with balanced sweetness, richness, and full flavor depth.";
+    if (results.value("Sugar").level == Level::Good) {
+        goodThings << "sugar level";
     }
-
-    if (allGood) {
-        return "Great cheesecake — structure is solid, but flavor could be enhanced with vanilla and salt.";
+    if (results.value("Cream").level == Level::Good) {
+        goodThings << "cream amount";
+    }
+    if (results.value("Eggs").level == Level::Good) {
+        goodThings << "egg quantity";
+    }
+    if (results.value("Salt").level == Level::Good) {
+        goodThings << "salt balance";
+    }
+    if (results.value("Vanilla Extract").level == Level::Good) {
+        goodThings << "vanilla flavor";
     }
 
     if (results.value("Eggs").level == Level::High) {
-        return "Dense, rubbery cheesecake — still edible but not ideal texture.";
+        badThings << "eggs are high — expect a rubbery, dense texture";
     }
-
+    if (results.value("Eggs").level == Level::Low) {
+        badThings << "eggs are low — cheesecake may not set properly";
+    }
     if (results.value("Cream").level == Level::High) {
-        return "Very creamy but may struggle to set fully — chill it longer.";
+        badThings << "cream is high — batter is very loose and may struggle to set";
+    }
+    if (results.value("Cream").level == Level::Low) {
+        badThings << "cream is low — cheesecake will be very dense and heavy";
+    }
+    if (results.value("Sugar").level == Level::High) {
+        badThings << "sugar is high — very sweet and may affect protein setting";
+    }
+    if (results.value("Sugar").level == Level::Low) {
+        badThings << "sugar is low — cheesecake will taste sour and proteins may set incorrectly";
+    }
+    if (results.value("Salt").level == Level::Low) {
+        badThings << "could use more salt to balance the sweetness";
+    }
+    if (results.value("Vanilla Extract").level == Level::Low) {
+        badThings << "vanilla is on the light side — flavor will be one-dimensional";
     }
 
-    return "Perfect cheesecake — great texture, set, and flavor balance!";
+    if (!warnings.isEmpty() && goodThings.isEmpty()) {
+        return "Needs work — check the science notes for what to fix.";
+    }
+
+    if (results.value("Eggs").level == Level::High && goodThings.size() >= 3) {
+        return "Dense, rubbery cheesecake — still edible but not the ideal creamy texture.";
+    }
+    if (results.value("Cream").level == Level::High && goodThings.size() >= 3) {
+        return "Very creamy but may struggle to set — chill it longer than usual.";
+    }
+
+    if (goodThings.size() >= 5 && badThings.isEmpty()) {
+        return "Perfect cheesecake — structurally sound with balanced sweetness, richness, and full flavor depth.";
+    }
+
+    if (!goodThings.isEmpty() && !badThings.isEmpty()) {
+        return "Solid cheesecake — your " + goodThings.join(", ") +
+               " are spot on, but " + badThings.join(" and ") + ".";
+    }
+
+    if (!goodThings.isEmpty()) {
+        return "Good effort! Your " + goodThings.join(", ") + " are well measured.";
+    }
+
+    return "Cheesecake needs adjustment — check the breakdown above.";
 }

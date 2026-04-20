@@ -179,15 +179,64 @@ QString VinaigretteRecipe::decideOutcome(const QMap<QString, IngredientResult>& 
         }
     }
 
-    if (!warnings.isEmpty()) {
-        return "Your vinaigrette will have emulsification or flavor issues.";
+    QStringList goodThings;
+    QStringList badThings;
+
+    if (results.value("Vinegar").level == Level::Good) {
+        goodThings << "vinegar base";
+    }
+    if (results.value("Oil").level == Level::Good) {
+        goodThings << "oil ratio";
+    }
+    if (results.value("Mustard").level == Level::Good) {
+        goodThings << "emulsifier amount";
+    }
+    if (results.value("Salt").level == Level::Good) {
+        goodThings << "salt balance";
     }
 
     if (results.value("Oil").level == Level::High) {
-        return "Thick, creamy dressing — great for dipping or heavier salads.";
-    } else if (results.value("Oil").level == Level::Low) {
-        return "Light, acidic dressing — sharp flavor, good for delicate greens.";
+        badThings << "oil is high — dressing will be thick with very little acidity";
+    }
+    if (results.value("Oil").level == Level::Low) {
+        badThings << "oil is low — dressing is too acidic and won't coat food properly";
+    }
+    if (results.value("Mustard").level == Level::High) {
+        badThings << "mustard is high — flavor will be overwhelming and pungent";
+    }
+    if (results.value("Mustard").level == Level::Low) {
+        badThings << "mustard is low — oil and vinegar will separate quickly";
+    }
+    if (results.value("Salt").level == Level::High) {
+        badThings << "salt is high — dressing will taste harsh and metallic";
+    }
+    if (results.value("Salt").level == Level::Low) {
+        badThings << "salt is low — flavor will feel flat and underdeveloped";
     }
 
-    return "Well-balanced vinaigrette — good emulsification and flavor!";
+    if (!warnings.isEmpty() && goodThings.isEmpty()) {
+        return "Needs work — check the science notes for what to fix.";
+    }
+
+    if (results.value("Oil").level == Level::High && goodThings.size() >= 2) {
+        return "Thick creamy dressing — great for dipping or heavier salads, but low on acidity.";
+    }
+    if (results.value("Oil").level == Level::Low && goodThings.size() >= 2) {
+        return "Light acidic dressing — sharp and bright, good for delicate greens.";
+    }
+
+    if (goodThings.size() >= 3 && badThings.isEmpty()) {
+        return "Well-balanced vinaigrette — great emulsification and flavor!";
+    }
+
+    if (!goodThings.isEmpty() && !badThings.isEmpty()) {
+        return "Solid dressing — your " + goodThings.join(", ") +
+               " are right, but " + badThings.join(" and ") + ".";
+    }
+
+    if (!goodThings.isEmpty()) {
+        return "Good effort! Your " + goodThings.join(", ") + " are well measured.";
+    }
+
+    return "Vinaigrette needs adjustment — check the breakdown above.";
 }

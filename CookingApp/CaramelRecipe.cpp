@@ -19,47 +19,46 @@ QString scienceCaramel = "Caramel is a range of food ingredients made by heating
                          "and flavour.\n\nFrom Wikipedia.";
 
 // Constructor for CaramelRecipe
-CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel)
-{
+CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
 
     addIngredient(Ingredient("Sugar", "g", "200",
-                             {100.0f, 100.0f, 800.0f, 800.0f},
+                             {50.0f, 100.0f, 500.0f, 700.0f},
                              {
-                                 {Level::CriticalLow,  "Under 100g: too little to caramelize properly."},
-                                 {Level::Low,          "Small batch."},
-                                 {Level::Good,         "100-800g: good amount for caramel."},
-                                 {Level::High,         "Large batch, watch your pot size."},
-                                 {Level::CriticalHigh, "Over 800g: exceeds most large pots. Critical failure."}
+                                 {Level::CriticalLow,  "Under 50g: too little sugar to caramelize meaningfully. The thin layer of molten sugar burns almost immediately on contact with heat."},
+                                 {Level::Low,          "50-100g: small batch. Caramelization is possible but the pot must be watched very carefully as the margin for error is small."},
+                                 {Level::Good,         "100-500g: ideal range for home caramel. Enough sugar to caramelize evenly without overwhelming the pot."},
+                                 {Level::High,         "500-700g: large batch. The cream expansion when added will be very vigorous — use a tall pot and add cream very slowly."},
+                                 {Level::CriticalHigh, "Over 700g: exceeds safe home pot capacity. Cream expansion risk is extreme and caramelization becomes uneven. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Cream", "g", "120",
-                             {0.1f, 30.0f, 150.0f, 200.0f},
+                             {20.0f, 60.0f, 180.0f, 240.0f},
                              {
-                                 {Level::CriticalLow,  "No cream: just hard candy, not sauce."},
-                                 {Level::Low,          "Under 30g: very thick, too rich."},
-                                 {Level::Good,         "30-150g: nice thick sauce."},
-                                 {Level::High,         "150-200g: thin caramel sauce, still tasty."},
-                                 {Level::CriticalHigh, "Over 200g: too thin, ruins flavor. Critical failure."}
+                                 {Level::CriticalLow,  "Under 20g: almost no cream means the caramelized sugar cools into a hard brittle candy rather than a pourable sauce."},
+                                 {Level::Low,          "20-60g: too little cream to fully dissolve the caramelized sugar solids. The result is a very thick, almost toffee-like consistency."},
+                                 {Level::Good,         "60-180g: ideal cream range. The fat and water in cream dissolve the caramel compounds and create a smooth, pourable sauce."},
+                                 {Level::High,         "180-240g: excess cream dilutes the caramel concentration. The sauce is thinner and the roasted sugar flavor is less pronounced."},
+                                 {Level::CriticalHigh, "Over 240g: too much cream overwhelms the caramel. Flavor is very weak and the sauce won't thicken even when cooled. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Butter", "g", "80",
-                             {0.1f, 10.0f, 100.0f, 130.0f},
+                             {10.0f, 40.0f, 120.0f, 160.0f},
                              {
-                                 {Level::CriticalLow,  "No butter: too brittle, not rich."},
-                                 {Level::Low,          "Under 10g: thin, not rich flavor."},
-                                 {Level::Good,         "10-100g: rich, well-rounded caramel."},
-                                 {Level::High,         "100-130g: still good."},
-                                 {Level::CriticalHigh, "Over 130g: too oily, will separate. Critical failure."}
+                                 {Level::CriticalLow,  "Under 10g: virtually no butter. The caramel lacks the fat emulsification that gives it its glossy, smooth, rich mouthfeel."},
+                                 {Level::Low,          "10-40g: not enough butter to fully emulsify with the sugar and cream. The sauce may feel grainy or slightly broken."},
+                                 {Level::Good,         "40-120g: ideal butter range. Fat molecules emulsify with the sugar solution creating a stable, glossy, rich caramel sauce."},
+                                 {Level::High,         "120-160g: excess butter cannot be fully absorbed into the caramel emulsion. The sauce may feel greasy or separate on cooling."},
+                                 {Level::CriticalHigh, "Over 160g: the butter-to-caramel ratio is too high. The emulsion breaks and the sauce separates into an oily layer on top. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Heat", "°F", "345",
-                             {320.0f, 340.0f, 350.0f, 350.0f},
+                             {310.0f, 325.0f, 355.0f, 365.0f},
                              {
-                                 {Level::CriticalLow,  "Below 320°F: sugar stays a powder, won't caramelize."},
-                                 {Level::Low,          "320-340°F: thin, watery, weak flavor."},
-                                 {Level::Good,         "340-350°F: perfect color and flavor development."},
-                                 {Level::High,         "Right at the edge, watch carefully."},
-                                 {Level::CriticalHigh, "Over 350°F: burnt sugar. Critical failure."}
+                                 {Level::CriticalLow,  "Below 310°F: sugar molecules don't have enough kinetic energy to break their bonds. The sugar stays crystalline and powdery — no caramelization occurs."},
+                                 {Level::Low,          "310-325°F: sugar begins to melt but caramelization reactions are incomplete. The result is a pale, weakly flavored syrup with no depth."},
+                                 {Level::Good,         "325-355°F: ideal caramelization zone. Sugar molecules break down and re-form into hundreds of new compounds giving caramel its characteristic color and complex flavor."},
+                                 {Level::High,         "355-365°F: approaching the burn threshold. Bitter compounds are starting to form — remove from heat immediately and add cream now."},
+                                 {Level::CriticalHigh, "Over 365°F: sugar has burned. Acrid, bitter pyrolysis products dominate. The caramel is ruined and cannot be saved. Critical failure."}
                              }));
 }
 
@@ -162,23 +161,74 @@ QStringList CaramelRecipe::examineInteractions(const QMap<QString, float>& input
 }
 
 // Determines final outcome of caramel
+// Determines final outcome of caramel
 QString CaramelRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
-                                     const QStringList& warnings) const {
+                                     const QStringList& warnings) const
+{
     for (auto it = results.begin(); it != results.end(); ++it) {
         if (it.value().isCritical()) {
             return "Critical failure — your caramel couldn't come together.";
         }
     }
 
-    if (!warnings.isEmpty()) {
-        return "Your caramel will have some consistency or flavor issues.";
+    QStringList goodThings;
+    QStringList badThings;
+
+    if (results.value("Sugar").level == Level::Good) {
+        goodThings << "sugar amount";
+    }
+    if (results.value("Cream").level == Level::Good) {
+        goodThings << "cream ratio";
+    }
+    if (results.value("Butter").level == Level::Good) {
+        goodThings << "butter richness";
+    }
+    if (results.value("Heat").level == Level::Good) {
+        goodThings << "heat level";
     }
 
+    if (results.value("Heat").level == Level::High) {
+        badThings << "heat is too high — sugar is at risk of burning";
+    }
+    if (results.value("Heat").level == Level::Low) {
+        badThings << "heat is too low — sugar won't caramelize properly";
+    }
+    if (results.value("Cream").level == Level::High) {
+        badThings << "cream is high — caramel will be thin and watery";
+    }
     if (results.value("Cream").level == Level::Low) {
-        return "Thick, rich caramel — great for dipping or candy making.";
-    } else if (results.value("Cream").level == Level::High) {
+        badThings << "cream is low — caramel will be very thick and brittle";
+    }
+    if (results.value("Butter").level == Level::High) {
+        badThings << "butter is high — caramel may separate and feel oily";
+    }
+    if (results.value("Butter").level == Level::Low) {
+        badThings << "butter is low — caramel will lack richness and depth";
+    }
+
+    if (!warnings.isEmpty() && goodThings.isEmpty()) {
+        return "Needs work — check the science notes for what to fix.";
+    }
+
+    if (results.value("Cream").level == Level::Low && goodThings.size() >= 2) {
+        return "Thick caramel candy — great for dipping or wrapping, not a pourable sauce.";
+    }
+    if (results.value("Cream").level == Level::High && goodThings.size() >= 2) {
         return "Thin pourable caramel — great as a sauce or drizzle.";
     }
 
-    return "Perfect caramel — rich flavor and great consistency!";
+    if (goodThings.size() >= 3 && badThings.isEmpty()) {
+        return "Perfect caramel — rich flavor, great color, and ideal consistency!";
+    }
+
+    if (!goodThings.isEmpty() && !badThings.isEmpty()) {
+        return "Good caramel — your " + goodThings.join(", ") +
+               " are right, but " + badThings.join(" and ") + ".";
+    }
+
+    if (!goodThings.isEmpty()) {
+        return "Good effort! Your " + goodThings.join(", ") + " are well measured.";
+    }
+
+    return "Caramel needs adjustment — check the breakdown above.";
 }

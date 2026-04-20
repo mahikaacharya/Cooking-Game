@@ -18,67 +18,66 @@ QString scienceCookie = "A sugar cookie, or sugar biscuit, is a cookie with the 
                         " cut into the rolled-out dough using a cookie cutter.\n\nFrom Wikipedia.";
 
 // Constructs SugarcookiesRecipe
-SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie)
-{
+SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie) {
 
     addIngredient(Ingredient("Flour", "g", "300",
-                             {100.0f, 100.0f, 1200.0f, 1200.0f},
+                             {80.0f, 180.0f, 420.0f, 550.0f},
                              {
-                                 {Level::CriticalLow,  "Under 100g: too small to realistically measure other ingredients."},
-                                 {Level::Low,          "Small batch — ratios still matter, just a smaller yield."},
-                                 {Level::Good,         "100-1200g: solid batch size, good for gluten development."},
-                                 {Level::High,         "Large batch — make sure your bowl is big enough!"},
-                                 {Level::CriticalHigh, "Over 1200g: exceeds home kitchen capacity. Critical failure."}
+                                 {Level::CriticalLow,  "Under 80g: not enough starch to absorb the fat and sugar. The dough has no structural matrix and will not hold together."},
+                                 {Level::Low,          "80-180g: small batch. Gluten development is limited but ratios still matter — keep other ingredients proportionally small."},
+                                 {Level::Good,         "180-420g: ideal range for home baking. Enough starch to build structure while staying manageable."},
+                                 {Level::High,         "420-550g: large batch. Make sure butter and eggs are scaled up or the dough will be very dry."},
+                                 {Level::CriticalHigh, "Over 550g: the fat and liquid can no longer coat all the flour particles. Dough becomes unworkable and dry. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Sugar", "g", "200",
-                             {0.1f, 100.0f, 220.0f, 270.0f},
+                             {50.0f, 130.0f, 250.0f, 310.0f},
                              {
-                                 {Level::CriticalLow,  "No sugar: no sweetness, no browning, no spread. Not a cookie."},
-                                 {Level::Low,          "Under 100g: not very sweet, cookies will spread too much and be pale."},
-                                 {Level::Good,         "100-220g: good sweetness, proper spread, nice golden brown."},
-                                 {Level::High,         "220-270g: very sweet and soft, spread-resistant but dense."},
-                                 {Level::CriticalHigh, "Over 270g: grainy texture, sugar crystals won't dissolve. Critical failure."}
+                                 {Level::CriticalLow,  "Under 50g: virtually no sugar means no browning via the Maillard reaction and no spread. The cookie will be pale and tasteless."},
+                                 {Level::Low,          "50-130g: below ideal sweetness. Cookies will spread too much and have poor color since there is not enough sugar to caramelize."},
+                                 {Level::Good,         "130-250g: ideal sweetness range. Sugar dissolves into butter creating tiny air pockets during creaming, giving lift and spread."},
+                                 {Level::High,         "250-310g: excess sugar resists dissolving fully, creating a gritty texture. Cookies spread very thin and become fragile when cool."},
+                                 {Level::CriticalHigh, "Over 310g: undissolved sugar crystals make the dough grainy and structurally weak. The cookie falls apart. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Butter", "g", "170",
-                             {0.1f, 80.0f, 185.0f, 220.0f},
+                             {50.0f, 110.0f, 210.0f, 260.0f},
                              {
-                                 {Level::CriticalLow,  "No butter: no fat to tenderize the gluten. Result is rock-hard and dry."},
-                                 {Level::Low,          "Under 80g: too little fat, cookies will be dry, crumbly and tough."},
-                                 {Level::Good,         "80-185g: great fat content, tender crumb with good structure."},
-                                 {Level::High,         "185-220g: cookies will spread a lot and be thin and greasy."},
-                                 {Level::CriticalHigh, "Over 220g: way too much fat, dough won't hold shape. Critical failure."}
+                                 {Level::CriticalLow,  "Under 50g: almost no fat means gluten develops freely and fully, producing a tough, hard, cracker-like result with no tenderness."},
+                                 {Level::Low,          "50-110g: insufficient fat to properly coat gluten strands. The cookie is dry, crumbly, and lacks the characteristic tender bite."},
+                                 {Level::Good,         "110-210g: ideal fat range. Butter coats flour particles and inhibits gluten formation, creating the tender, melt-in-your-mouth texture."},
+                                 {Level::High,         "210-260g: too much fat causes excessive spread during baking. The cookie flattens into a greasy thin disc with poor structure."},
+                                 {Level::CriticalHigh, "Over 260g: fat completely overwhelms the dry ingredients. The dough cannot hold any shape and bakes into a greasy puddle. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Eggs", "g", "50",
-                             {0.1f, 25.0f, 65.0f, 90.0f},
+                             {10.0f, 30.0f, 70.0f, 95.0f},
                              {
-                                 {Level::CriticalLow,  "No eggs: no binding agent, cookies crumble into sand after baking."},
-                                 {Level::Low,          "Under 25g: not enough binding, cookies are fragile and fall apart."},
-                                 {Level::Good,         "25-65g: great structure, cookies hold together with a nice chew."},
-                                 {Level::High,         "65-90g: too much egg protein, cookies become spongy and cakey."},
-                                 {Level::CriticalHigh, "Over 90g: dough is too wet and eggy, bakes into scrambled egg texture. Critical failure."}
+                                 {Level::CriticalLow,  "Under 10g: no binding protein means the dough crumbles into sand. The fat and sugar have nothing to hold them together."},
+                                 {Level::Low,          "10-30g: insufficient egg protein for binding. Cookies are very fragile and fall apart easily after baking."},
+                                 {Level::Good,         "30-70g: ideal protein and moisture contribution. Egg proteins set during baking and lock the structure of the cookie in place."},
+                                 {Level::High,         "70-95g: excess egg protein causes over-setting. The cookie becomes dense, spongy, and cakey rather than crisp or chewy."},
+                                 {Level::CriticalHigh, "Over 95g: the dough becomes a wet batter. When baked it sets like scrambled egg rather than a cookie. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Vanilla Extract", "g", "5",
-                             {0.1f, 2.0f, 8.0f, 12.0f},
+                             {0.1f, 2.0f, 9.0f, 13.0f},
                              {
-                                 {Level::CriticalLow,  "No vanilla: cookies will taste flat and one-dimensional."},
-                                 {Level::Low,          "Under 2g: barely detectable vanilla, noticeable flavor gap."},
-                                 {Level::Good,         "2-8g: warm, aromatic vanilla flavor that rounds out the sweetness."},
-                                 {Level::High,         "8-12g: strong vanilla, still pleasant but slightly medicinal."},
-                                 {Level::CriticalHigh, "Over 12g: bitter, soapy, alcoholic aftertaste. Critical failure."}
+                                 {Level::CriticalLow,  "No vanilla: cookies taste flat and one-dimensional. Vanilla's aromatic compounds mask off-flavors and round out the sweetness."},
+                                 {Level::Low,          "Under 2g: barely detectable aroma. The flavor gap is noticeable when compared to a properly flavored cookie."},
+                                 {Level::Good,         "2-9g: ideal aromatic range. Vanilla compounds complement the butter-sugar interaction and add warmth to the flavor profile."},
+                                 {Level::High,         "9-13g: strong vanilla presence. Still pleasant but the alcohol in the extract becomes slightly noticeable on the palate."},
+                                 {Level::CriticalHigh, "Over 13g: the ethanol in vanilla extract creates a bitter, soapy, medicinal aftertaste that dominates the cookie. Critical failure."}
                              }));
 
     addIngredient(Ingredient("Salt", "g", "4",
-                             {0.1f, 2.0f, 6.0f, 10.0f},
+                             {0.1f, 2.0f, 7.0f, 11.0f},
                              {
-                                 {Level::CriticalLow,  "No salt: cookies taste cloyingly sweet with no complexity."},
-                                 {Level::Low,          "Under 2g: slightly flat flavor, sweetness isn't balanced."},
-                                 {Level::Good,         "2-6g: salt enhances sweetness and adds flavor depth. Perfect."},
-                                 {Level::High,         "6-10g: noticeably salty, overpowers the sweetness."},
-                                 {Level::CriticalHigh, "Over 10g: inedible saltiness. Critical failure."}
+                                 {Level::CriticalLow,  "No salt: without sodium ions to suppress bitterness and enhance sweetness perception, the cookie tastes cloying and one-note."},
+                                 {Level::Low,          "Under 2g: slightly flat flavor. Salt's role in suppressing bitterness and enhancing sweetness is underperformed."},
+                                 {Level::Good,         "2-7g: ideal salt range. Sodium ions interact with taste receptors to suppress bitterness, amplify sweetness, and create flavor complexity."},
+                                 {Level::High,         "7-11g: the salt flavor becomes distinctly noticeable in a sweet context. The sweetness-salt balance tips the wrong way."},
+                                 {Level::CriticalHigh, "Over 11g: inedible saltiness completely overwhelms every other flavor. Critical failure."}
                              }));
 }
 

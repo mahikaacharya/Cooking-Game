@@ -30,6 +30,11 @@ public:
     Recipe(QString name, QString scienceTopic);
 
     /**
+     * @brief Virtual destructor
+     */
+    virtual ~Recipe() = default;
+
+    /**
      * @brief Adds an Ingredient object to the internal recipe list.
      * @param ingredient The ingredient containing its own thresholds and feedback.
      */
