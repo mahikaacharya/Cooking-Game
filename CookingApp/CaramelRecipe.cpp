@@ -19,7 +19,8 @@ QString scienceCaramel = "Caramel is a range of food ingredients made by heating
                          "and flavour.\n\nFrom Wikipedia.";
 
 // Constructor for CaramelRecipe
-CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel) {
+CaramelRecipe::CaramelRecipe() : Recipe("Caramel", scienceCaramel)
+{
 
     addIngredient(Ingredient("Sugar", "g", "200",
                              {50.0f, 100.0f, 500.0f, 700.0f},

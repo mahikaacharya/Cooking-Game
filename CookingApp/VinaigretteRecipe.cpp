@@ -172,7 +172,8 @@ QStringList VinaigretteRecipe::examineInteractions(const QMap<QString, float>& i
 
 // Determines final quality of vinaigrette
 QString VinaigretteRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
-                                         const QStringList& warnings) const {
+                                         const QStringList& warnings) const
+{
     for (auto it = results.begin(); it != results.end(); ++it) {
         if (it.value().isCritical()) {
             return "Critical failure — your vinaigrette won't hold together.";

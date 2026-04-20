@@ -16,18 +16,21 @@
 #include "CheesecakeRecipe.h"
 
 // Constructor
-RecipeManager::RecipeManager(){
+RecipeManager::RecipeManager()
+{
     loadRecipes();
 }
 
 // Destructor
-RecipeManager::~RecipeManager() {
+RecipeManager::~RecipeManager()
+{
     qDeleteAll(m_recipes);
     m_recipes.clear();
 }
 
 // Instantiates and adds recipe to registry
-void RecipeManager::loadRecipes(){
+void RecipeManager::loadRecipes()
+{
     m_recipes.append(new BreadRecipe());
     m_recipes.append(new SugarCookiesRecipe());
     m_recipes.append(new CaramelRecipe());
@@ -36,12 +39,14 @@ void RecipeManager::loadRecipes(){
 }
 
 // Gets list of available recipes
-QList<Recipe*> RecipeManager::getAllRecipes() const {
+QList<Recipe*> RecipeManager::getAllRecipes() const
+{
     return m_recipes;
 }
 
 // Searches registry for specific recipe
-Recipe* RecipeManager::getRecipe(const QString& name) const {
+Recipe* RecipeManager::getRecipe(const QString& name) const
+{
     for(Recipe* recipe : m_recipes) {
         if(recipe->getName() == name) {
             return recipe;

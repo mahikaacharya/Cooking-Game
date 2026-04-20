@@ -24,7 +24,8 @@ Ingredient::Ingredient(QString name, QString unit, QString exampleValue, Thresho
  * @brief Gets the name of the ingredient.
  * @return QString The ingredient name.
  */
-QString Ingredient::getName() const {
+QString Ingredient::getName() const
+{
     return m_name;
 }
 
@@ -32,7 +33,8 @@ QString Ingredient::getName() const {
  * @brief Gets the unit of measurement.
  * @return QString The unit string.
  */
-QString Ingredient::getUnit() const {
+QString Ingredient::getUnit() const
+{
     return m_unit;
 }
 
@@ -40,7 +42,8 @@ QString Ingredient::getUnit() const {
  * @brief Gets the target example value.
  * @return QString The example value string.
  */
-QString Ingredient::getExampleValue() const {
+QString Ingredient::getExampleValue() const
+{
     return m_exampleValue;
 }
 
@@ -49,7 +52,8 @@ QString Ingredient::getExampleValue() const {
  * @param ratio The calculated Baker's Percentage or raw gram weight to check.
  * @return IngredientResult A struct containing the resulting Level and feedback string.
  */
-IngredientResult Ingredient::evaluate(float ratio) const {
+IngredientResult Ingredient::evaluate(float ratio) const
+{
     Level level;
 
     if (ratio < m_thresholds.critLow) {

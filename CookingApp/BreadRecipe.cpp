@@ -23,7 +23,8 @@ QString scienceBread = "Bread is a baked food product made from water, flour, an
                        "\n\nFrom Wikipedia";
 
 // Constructor for BreadRecipe
-BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
+BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread)
+{
 
     addIngredient(Ingredient("Flour", "g", "500",
                              {150.0f, 300.0f, 700.0f, 900.0f},
@@ -78,7 +79,8 @@ BreadRecipe::BreadRecipe() : Recipe("Bread", scienceBread) {
 
 QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
                                                const QMap<QString, float>& ratios,
-                                               const QMap<QString, IngredientResult>& results) const {
+                                               const QMap<QString, IngredientResult>& results) const
+{
     QStringList warnings;
 
     float flourRaw = inputs.value("Flour", 0.0f);
@@ -184,7 +186,8 @@ QStringList BreadRecipe::examineInteractions(const QMap<QString, float>& inputs,
 
 // Determines final outcome of bread
 QString BreadRecipe::decideOutcome(const QMap<QString, IngredientResult>& results,
-                                   const QStringList& warnings) const {
+                                   const QStringList& warnings) const
+{
     for (auto it = results.begin(); it != results.end(); ++it)
         if (it.value().isCritical())
             return "Critical failure — your bread couldn't form properly.";

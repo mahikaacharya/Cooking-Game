@@ -26,7 +26,8 @@ QString Recipe::getName() const
 }
 
 // Gets scientific topic/background
-QString Recipe::getScienceTopic() const {
+QString Recipe::getScienceTopic() const
+{
     return m_scienceTopic;
 }
 

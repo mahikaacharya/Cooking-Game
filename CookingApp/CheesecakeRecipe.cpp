@@ -21,7 +21,8 @@ QString scienceCheesecake = "Cheesecake is a dessert made with a soft fresh chee
                             " fruit sauce, chocolate syrup, or other ingredients.\n\nFrom Wikipedia.";
 
 // Constructor for CheesecakeRecipe
-CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake) {
+CheesecakeRecipe::CheesecakeRecipe() : Recipe("Cheesecake", scienceCheesecake)
+{
 
     addIngredient(Ingredient("Cream Cheese", "g", "500",
                              {200.0f, 350.0f, 800.0f, 1100.0f},

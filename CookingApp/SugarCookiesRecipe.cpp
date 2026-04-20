@@ -18,7 +18,8 @@ QString scienceCookie = "A sugar cookie, or sugar biscuit, is a cookie with the 
                         " cut into the rolled-out dough using a cookie cutter.\n\nFrom Wikipedia.";
 
 // Constructs SugarcookiesRecipe
-SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie) {
+SugarCookiesRecipe::SugarCookiesRecipe() : Recipe("Sugar Cookies", scienceCookie)
+{
 
     addIngredient(Ingredient("Flour", "g", "300",
                              {80.0f, 180.0f, 420.0f, 550.0f},
