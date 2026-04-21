@@ -4,7 +4,7 @@
  * and starches to create the ideal sugar cookie texture.
  *
  * @author Mahika Acharya
- * @version 04/19/2026
+ * @version 04.19.2026
  */
 
 #include "SugarCookiesRecipe.h"

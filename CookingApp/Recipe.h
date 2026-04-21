@@ -3,7 +3,7 @@
  * @brief Base class for the culinary challenges and science logic.
  *
  * @author Mahika Acharya
- * @version 04/14/2026
+ * @version 04.14.2026
  */
 
 #ifndef RECIPE_H
@@ -97,8 +97,6 @@ public:
      * @return Icluded ingredients.
      */
     std::vector<bool> getIncludedIngredients() const;
-
-    // Returns a string representation of the "Perfect" ratios for the science page
 
     /**
      * @brief Generates a string representation of target grams for the UI.

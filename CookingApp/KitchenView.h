@@ -1,17 +1,10 @@
 /**
 
  * @brief Declares the interactive kitchen scene view. This includes the graphics view
-
  * used to render the bowl, particles, and tool behavior.
-
  *
-
  * @author Tuyet Minh Vu - Fernando Lemus
-
- * @version
-
- * @reviewer
-
+ * @version 04.19.2026
  */
 
 #ifndef KITCHENVIEW_H

@@ -1,6 +1,14 @@
+/**
+ * @file mainwindow.cpp
+ * @brief Implementation of the main application window and UI controller.
+ *
+ * @author Garnet Jensen, Mahika Acharya, Tuyet Minh Vu and Fernando Lemus
+ * @version 04.19.2026
+ */
+
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
-#include "kitchenview.h"
+#include "KitchenView.h"
 #include "RecipeManager.h"
 #include "Recipe.h"
 
@@ -20,6 +28,7 @@ using std::invalid_argument;
 namespace {
 constexpr auto fontStyle = "Montserrat";
 
+// Helper to create standardized application fonts
 QFont makeAppFont(int pointSize, QFont::Weight weight)
 {
     QFont font(fontStyle, pointSize);
@@ -28,21 +37,25 @@ QFont makeAppFont(int pointSize, QFont::Weight weight)
     return font;
 }
 
+// Generates font used for title headers
 QFont makeBubblyTitleFont(int pointSize = 46)
 {
     return makeAppFont(pointSize, QFont::DemiBold);
 }
 
+// Generates font for main menu
 QFont makeMenuFont(int pointSize)
 {
     return makeAppFont(pointSize, QFont::DemiBold);
 }
 
+// Generates font for body text
 QFont makeBodyFont(int pointSize)
 {
     return makeAppFont(pointSize, QFont::Normal);
 }
 
+// Renders outlined title image for headers
 QPixmap buildOutlinedTitle(const QString &title)
 {
     const QFont titleFont = makeBubblyTitleFont();
@@ -75,9 +88,9 @@ QPixmap buildOutlinedTitle(const QString &title)
     painter.fillPath(textPath, QColor(0xDE, 0x90, 0x2B));
 
     return titlePixmap;
-}
-}
+}}
 
+// Constructs MainWindow
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainWindow)
@@ -96,11 +109,13 @@ MainWindow::MainWindow(QWidget *parent)
     positionOverlayControls();
 }
 
+// Destructor
 MainWindow::~MainWindow()
 {
     delete ui;
 }
 
+// Configures visuals and styles for selection menu
 void MainWindow::setupMainMenu()
 {
     ui->label->setText("");
@@ -144,6 +159,7 @@ void MainWindow::setupMainMenu()
     applyMenuCardStyle(ui->cheesecakeButton, ui->cheesecakePicture, ui->cheesecakeTitle, ui->cheesecakeDescription, "Classic Cheesecake", ":/cheesecake.jpg");
 }
 
+// Initializes buttons and typography for tutorial page
 void MainWindow::setupTutorialPage()
 {
     ui->recipeTitle->setText("");
@@ -163,6 +179,7 @@ void MainWindow::setupTutorialPage()
     ui->simulateButton->setMinimumHeight(68);
 }
 
+// Sets up simulation layout and button styles
 void MainWindow::setupSimulationPage()
 {
     ui->recipeTitle_2->setText("");
@@ -182,6 +199,7 @@ void MainWindow::setupSimulationPage()
     ui->heatButton->setFixedSize(78, 54);
 }
 
+// Configures layout for final results
 void MainWindow::setupFinalPage()
 {
     ui->recipeTitle_3->setText("");
@@ -201,6 +219,7 @@ void MainWindow::setupFinalPage()
     ui->repeatRecipeButton->setMinimumHeight(68);
 }
 
+// Embeds kitchen view into main UI
 void MainWindow::setupKitchenView()
 {
     kitchenView = new KitchenView(this);
@@ -211,6 +230,7 @@ void MainWindow::setupKitchenView()
     layout->addWidget(kitchenView);
 }
 
+// Initializes and starts background audio
 void MainWindow::setupBackgroundMusic()
 {
     m_musicPlayer = new QMediaPlayer(this);
@@ -234,6 +254,7 @@ void MainWindow::setupBackgroundMusic()
     }
 }
 
+// Music toggle overlay button
 void MainWindow::setupMusicToggleButton()
 {
     m_musicToggleButton = new QPushButton(ui->centralwidget);
@@ -281,6 +302,7 @@ void MainWindow::setupMusicToggleButton()
             });
 }
 
+// Synchronizes button text with audio state
 void MainWindow::updateMusicToggleButton()
 {
     if (!m_musicToggleButton) {
@@ -290,6 +312,7 @@ void MainWindow::updateMusicToggleButton()
     m_musicToggleButton->setText(m_musicEnabled ? "Music: On" : "Music: Off");
 }
 
+// Keeps music control in top right
 void MainWindow::positionOverlayControls()
 {
     if (!m_musicToggleButton || !ui->centralwidget) {
@@ -305,6 +328,7 @@ void MainWindow::positionOverlayControls()
     m_musicToggleButton->raise();
 }
 
+// Custom styling to ingredient tool buttons
 void MainWindow::setupToolButtons()
 {
     const QSize buttonSize(90, 90);
@@ -334,12 +358,12 @@ void MainWindow::setupToolButtons()
     applyImageButton(ui->waterButton, ":/water.png");
     applyImageButton(ui->vinegarButton, ":/vinegar.png");
     applyImageButton(ui->mixButton, ":/whisk.png");
-    //TODO THERMOMETER VISUAL
 
     ui->recomendedRecipe->setCursor(kitchenView->cursor());
     ui->userRecipe->setCursor(kitchenView->cursor());
 }
 
+// Specialist lab cursor
 void MainWindow::syncToolButtonCursors()
 {
     const QCursor cursor = kitchenView->cursor();
@@ -390,6 +414,7 @@ void MainWindow::syncToolButtonCursors()
     )");
     }
 
+// Maps UI signals to slots
 void MainWindow::setupConnections()
 {
     //Enable to check or recheck the button
@@ -599,6 +624,7 @@ void MainWindow::setupConnections()
     }
 }
 
+// Identifies which recipe card was clicked
 bool MainWindow::eventFilter(QObject *watched, QEvent *event)
 {
     if (event->type() == QEvent::MouseButtonPress) {
@@ -622,12 +648,14 @@ bool MainWindow::eventFilter(QObject *watched, QEvent *event)
     return QMainWindow::eventFilter(watched, event);
 }
 
+// Window size changes
 void MainWindow::resizeEvent(QResizeEvent *event)
 {
     QMainWindow::resizeEvent(event);
     positionOverlayControls();
 }
 
+// Content for scientific background info page
 void MainWindow::fillSciencePage(QString recipeTitle, QString recipeScience, QString exampleRecipe)
 {
     ui->stackedWidget->setCurrentWidget(ui->tutorialPage);
@@ -636,6 +664,7 @@ void MainWindow::fillSciencePage(QString recipeTitle, QString recipeScience, QSt
     ui->exampleRecipeLabel->setText(exampleRecipe);
 }
 
+// Preps interface with correct recipe tools
 void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentages, vector<bool> includedIngredients)
 {
     ui->stackedWidget->setCurrentWidget(ui->simulationPage);
@@ -653,6 +682,7 @@ void MainWindow::fillSimulationPage(QString recipeTitle, QString recipePercentag
     }
 }
 
+// Displays feedback and users results on summary page
 void MainWindow::fillFinalResult(QString recipeTitle, QString userRecipe, QString results)
 {
     ui->stackedWidget->setCurrentWidget(ui->finalPage);

@@ -3,7 +3,7 @@
  * @brief Global definitions for culinary science simulation results.
  *
  * @author Mahika Acharya
- * @version 04/14/2026
+ * @version 04.14.2026
  */
 
 #ifndef RECIPEDATA_H

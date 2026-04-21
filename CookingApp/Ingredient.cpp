@@ -4,7 +4,7 @@
  * levels based on predefined scientific thresholds.
  *
  * @author Mahika Acharya
- * @version 04/19/2026
+ * @version 04.19.2026
  */
 
 #include "Ingredient.h"

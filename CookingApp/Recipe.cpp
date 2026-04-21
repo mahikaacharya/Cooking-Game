@@ -4,7 +4,7 @@
  * and synthesizing scientific feedback into a final user-facing report.
  *
  * @author Mahika Acharya
- * @version 04/19/2026
+ * @version 04.19.2026
  */
 
 #include "Recipe.h"

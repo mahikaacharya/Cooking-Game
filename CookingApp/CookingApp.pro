@@ -59,11 +59,11 @@ SOURCES += \
     CaramelRecipe.cpp \
     CheesecakeRecipe.cpp \
     Ingredient.cpp \
+    KitchenView.cpp \
     Recipe.cpp \
     RecipeManager.cpp \
     SugarCookiesRecipe.cpp \
     VinaigretteRecipe.cpp \
-    kitchenview.cpp \
     main.cpp \
     mainwindow.cpp
 
@@ -119,12 +119,12 @@ HEADERS += \
     CaramelRecipe.h \
     CheesecakeRecipe.h \
     Ingredient.h \
+    KitchenView.h \
     Recipe.h \
     RecipeData.h \
     RecipeManager.h \
     SugarCookiesRecipe.h \
     VinaigretteRecipe.h \
-    kitchenview.h \
     mainwindow.h
 
 FORMS += \

@@ -2,10 +2,10 @@
  * @brief Implements the KitchenView class.
  *
  * @author Tuyet Minh Vu - Fernando Lemus
- * @version
- * @reviewer
+ * @version 04.19.2026
  */
-#include "kitchenview.h"
+
+#include "KitchenView.h"
 
 #include <QBrush>
 #include <QPen>

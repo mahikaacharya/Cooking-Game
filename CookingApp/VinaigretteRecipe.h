@@ -3,7 +3,7 @@
  * @brief Implementation of a Vinaigrette recipe focusing on the science of emulsification.
  *
  * @author Mahika Acharya
- * @version 04/14/2026
+ * @version 04.14.2026
  */
 
 #ifndef VINAIGRETTERECIPE_H

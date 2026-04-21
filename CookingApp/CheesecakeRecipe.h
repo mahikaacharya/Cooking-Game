@@ -3,7 +3,7 @@
  * @brief Implementation of a cheesecake recipe focused on protein coagulation and fat density.
  *
  * @author Mahika Acharya
- * @version 04/14/2026
+ * @version 04.14.2026
  */
 
 #ifndef CHEESECAKERECIPE_H

@@ -3,7 +3,7 @@
  * @brief Specific implementation for a yeast-based bread recipe.
  *
  * @author Mahika Acharya
- * @version 04/14/2025
+ * @version 04.14.2025
  */
 
 #ifndef BREADRECIPE_H

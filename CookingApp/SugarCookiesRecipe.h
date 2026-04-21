@@ -3,7 +3,7 @@
  * @brief Implementation of the Sugar Cookie recipe focusing on fat and protein structure. .
  *
  * @author Mahika Acharya
- * @version 04/16/2026
+ * @version 04.16.2026
  */
 
 #ifndef SUGARCOOKIESRECIPE_H

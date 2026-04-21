@@ -3,7 +3,7 @@
  * @brief Centralized management and lifecycle control for all the recipe challenges.
  *
  * @author Mahika Acharya
- * @version 04/16/2026
+ * @version 04.16.2026
  */
 
 #ifndef RECIPEMANAGER_H

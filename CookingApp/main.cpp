@@ -1,3 +1,11 @@
+/**
+ * @file main.cpp
+ * @brief Entry point for the Culinary Science application.
+ *
+ * @author Garnet Jensen
+ * @version 04.14.2026
+ */
+
 #include "mainwindow.h"
 
 #include <QApplication>

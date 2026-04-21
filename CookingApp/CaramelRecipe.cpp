@@ -4,7 +4,7 @@
  * to high heat and how the addition of fats and dairy creates a stable sauce or candy.
  *
  * @author Mahika Acharya
- * @version 04/19/2026
+ * @version 04.19.2026
  */
 
 #include "CaramelRecipe.h"

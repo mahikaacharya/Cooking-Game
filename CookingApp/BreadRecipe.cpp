@@ -4,7 +4,7 @@
  * levels, yeast activity moderation by sugar, and fermentation inhibition by salt.
  *
  * @author Mahika Acharya
- * @version 04/19/2026
+ * @version 04.19.2026
  */
 
 #include "BreadRecipe.h"

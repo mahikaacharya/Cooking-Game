@@ -3,7 +3,7 @@
  * @brief Declaration of the Ingredient class which represents a single recipe component.
  *
  * @author Mahika Acharya
- * @version 04/14/2026
+ * @version 04.14.2026
  */
 
 #ifndef INGREDIENT_H

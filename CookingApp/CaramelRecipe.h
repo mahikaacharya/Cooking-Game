@@ -3,7 +3,7 @@
  * @brief Implementation of a Caramel recipe that focuses on thermal decomposition of sugar.
  *
  * @author Mahika Acharya
- * @version 04/14/2026
+ * @version 04.14.2026
  */
 
 #ifndef CARAMELRECIPE_H
