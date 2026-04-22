@@ -116,7 +116,7 @@ void KitchenView::resizeEvent(QResizeEvent *event)
 // Initializes the Box2D world
 void KitchenView::setupWorld()
 {
-	world = new b2World(b2Vec2(0.0f, 9.8f));
+    world = new b2World(b2Vec2(0.0f, 9.8f));
 }
 
 // Configures timers for physics stepping and pouring
@@ -138,24 +138,16 @@ void KitchenView::setupTimers()
 		// 2. Create the weight map with String keys for the Logic Engine
 		QMap<QString, float> weights;
 
-		// --- MAPPING BLOCK: Enum -> String ---
-		// Basics & Bread
-		weights["Flour"]          = static_cast<float>(counts[ToolType::Flour]);
-		weights["Water"]          = static_cast<float>(counts[ToolType::Water]);
-		weights["Yeast"]          = static_cast<float>(counts[ToolType::Yeast]);
-		weights["Salt"]           = static_cast<float>(counts[ToolType::Salt]);
-		weights["Sugar"]          = static_cast<float>(counts[ToolType::Sugar]);
-		weights["Butter"]         = static_cast<float>(counts[ToolType::Butter]);
-		weights["Eggs"]           = static_cast<float>(counts[ToolType::Egg]);
-		weights["Cream Cheese"]   = static_cast<float>(counts[ToolType::CreamCheese]);
-		weights["Vanilla Extract"] = static_cast<float>(counts[ToolType::Vanilla]);
-		weights["Vinegar"]   = static_cast<float>(counts[ToolType::Vinegar]);
-		weights["Oil"]            = static_cast<float>(counts[ToolType::Oil]);
-		weights["Mustard"]        = static_cast<float>(counts[ToolType::Mustard]);
-		weights["Cream"]          = static_cast<float>(counts[ToolType::Cream]);
+        // 3. Loop through and dynamically map the Enums to Strings
+        for (auto it = counts.cbegin(); it != counts.cend(); ++it) {
+            QString name = toolTypeToString(it.key());
+            if (!name.isEmpty()) {
+                weights[name] = static_cast<float>(it.value());
+            }
+        }
 
-		// 3. Emit the completed data package
-		emit bowlWeightsChanged(weights);
+        // 4. Emit the completed data package
+        emit bowlWeightsChanged(weights);
 	});
 	bowlUpdateTimer->start(500); // Update twice per second for smoothness
 }
@@ -566,7 +558,7 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
 	b2BodyDef bodyDef;
 	bodyDef.type = b2_dynamicBody;
 	bodyDef.position = sceneToWorld(scenePos);
-	bodyDef.linearDamping = 2.2f;
+    bodyDef.linearDamping = 2.2f;
 	bodyDef.angularDamping = 1.6f;
 
 	b2Body *body = world->CreateBody(&bodyDef);
@@ -576,7 +568,7 @@ void KitchenView::createIngredientParticle(const QPointF &scenePos, const QColor
 	shape.m_radius = pixelsToMeters(radiusPx);
 
 	b2FixtureDef fixtureDef;
-	fixtureDef.shape = &shape;
+    fixtureDef.shape = &shape;
 	fixtureDef.density = 0.2f;
 	fixtureDef.friction = 0.8f;
 	fixtureDef.restitution = 0.0f;
@@ -887,11 +879,11 @@ void KitchenView::renderFluid(QPainter *painter)
 {
 	if (fluidParticles.isEmpty()) {
 		return;
-	}
-	ensureFluidBuffers();
-	if (fieldSize.isEmpty()) {
-		return;
-	}
+    }
+    ensureFluidBuffers();
+    if (fieldSize.isEmpty()) {
+        return;
+    }
 
 	std::fill(fieldAlpha.begin(), fieldAlpha.end(), 0.0f);
 	std::fill(fieldRed.begin(), fieldRed.end(), 0.0f);
@@ -901,13 +893,13 @@ void KitchenView::renderFluid(QPainter *painter)
 
 	const float metaballRadiusPx = 8.6f* 0.2f;
 
-	for (b2Body *body : std::as_const(fluidParticles)) {
-		if (!particleColors.contains(body)) {
-			continue;
-		}
-		const QPointF pos = worldToScene(body->GetPosition());
-		stampFluidParticle(pos, metaballRadiusPx, particleColors.value(body));
-	}
+    for (b2Body *body : std::as_const(fluidParticles)) {
+        if (!particleColors.contains(body)) {
+            continue;
+        }
+        const QPointF pos = worldToScene(body->GetPosition());
+        stampFluidParticle(pos, metaballRadiusPx, particleColors.value(body));
+    }
 
 	const int width = fieldSize.width();
 	const int height = fieldSize.height();
@@ -954,20 +946,53 @@ void KitchenView::renderFluid(QPainter *painter)
 		}
 	}
 
-	painter->drawImage(QPoint(0, 0), fluidSurface);
+    painter->drawImage(QPoint(0, 0), fluidSurface);
 }
 
 // Calculates the particles of each ingredient inside the bowl
 QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
 {
-	QMap<ToolType, int> displayWeights;
+    QMap<ToolType, int> accumulator;
 
-	// Convert our float weights to ints for the return type
-	for (auto it = m_virtualWeights.begin(); it != m_virtualWeights.end(); ++it) {
-		displayWeights[it.key()] = static_cast<int>(it.value());
-	}
+    // 1. Initialize the scorecard
+    const QVector<ToolType> allIngredients = {
+        ToolType::Flour, ToolType::Water, ToolType::Butter, ToolType::Salt,
+        ToolType::Sugar, ToolType::Yeast, ToolType::Cream, ToolType::CreamCheese,
+        ToolType::Egg, ToolType::Mustard, ToolType::Oil, ToolType::Vinegar, ToolType::Vanilla
+    };
+    for (ToolType tool : allIngredients) {
+        accumulator[tool] = 0;
+    }
 
-	return displayWeights;
+    // 2. Recreate the math from setupBowl()
+    const double centerX = bowlArea.center().x();
+    const double bottomY = bowlArea.bottom();
+    const double halfWidth = bowlArea.width() * 0.5;
+    const double height = bowlArea.height();
+    const double a = -height / (halfWidth * halfWidth);
+
+    // 3. Loop through every physical particle to check its position
+    for (auto it = particleTypes.cbegin(); it != particleTypes.cend(); ++it) {
+        b2Body* body = it.key();
+        ToolType type = it.value();
+
+        const QPointF pos = worldToScene(body->GetPosition());
+
+        // Check if horizontally between the rims
+        if (pos.x() > bowlArea.left() && pos.x() < bowlArea.right()) {
+            // Find the Y coordinate of the glass bottom at this X position
+            double dx = pos.x() - centerX;
+            double bowlSurfaceY = bottomY + (a * dx * dx);
+
+            // Check if vertically between the top rim and the glass bottom
+            if (pos.y() <= bowlSurfaceY) {
+                // 1 particle = 2 grams (Keeps you under the 500 max cap for heavy recipes!)
+                accumulator[type] += 2;
+            }
+        }
+    }
+
+    return accumulator;
 }
 
 // Destroys all active ingredient particles
@@ -1009,4 +1034,26 @@ void KitchenView::clearSimulation()
 	}
 
 	viewport()->update();
+    setCurrentTool(ToolType::None);
+}
+
+// Converts the internal ToolType Enum into String format
+QString KitchenView::toolTypeToString(ToolType type) const
+{
+    switch (type) {
+    case ToolType::Flour:       return "Flour";
+    case ToolType::Water:       return "Water";
+    case ToolType::Yeast:       return "Yeast";
+    case ToolType::Salt:        return "Salt";
+    case ToolType::Sugar:       return "Sugar";
+    case ToolType::Butter:      return "Butter";
+    case ToolType::Egg:         return "Eggs";
+    case ToolType::CreamCheese: return "Cream Cheese";
+    case ToolType::Vanilla:     return "Vanilla Extract";
+    case ToolType::Vinegar:     return "Vinegar";
+    case ToolType::Oil:         return "Oil";
+    case ToolType::Mustard:     return "Mustard";
+    case ToolType::Cream:       return "Cream";
+    default:                    return ""; // Whisk and None return empty
+    }
 }

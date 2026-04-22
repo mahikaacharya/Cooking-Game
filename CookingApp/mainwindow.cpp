@@ -462,6 +462,13 @@ void MainWindow::setupConnections()
                 ui->thermometer->setVisible(false);
                 m_latestBowlWeights.clear();
 
+                // Reset buttons
+                for (auto btn : ui->ingredients->buttons()) {
+                    QSignalBlocker block(btn);
+                    btn->setChecked(false);
+                }
+                syncToolButtonCursors();
+
                 if (!m_currentRecipe) return;
 
                 fillSimulationPage(
@@ -493,6 +500,13 @@ void MainWindow::setupConnections()
                 ui->thermometer->setValue(0);
                 ui->thermometer->setVisible(false);
                 m_latestBowlWeights.clear();
+
+                // Reset buttons
+                for (auto btn : ui->ingredients->buttons()) {
+                    QSignalBlocker block(btn);
+                    btn->setChecked(false);
+                }
+                syncToolButtonCursors();
 
                 if (!m_currentRecipe) return;
 

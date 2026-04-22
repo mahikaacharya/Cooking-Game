@@ -314,12 +314,18 @@ private:
 	 */
 	void stampFluidParticle(const QPointF &centerPx, float radiusPx, const QColor &color);
 
+    /**
+     * @brief Converts the internal ToolType Enum into the String format
+     * expected by the Recipe Logic engine.
+     */
+    QString toolTypeToString(ToolType type) const;
+
 private:
 	/// A Queue to only allow a maximum amount of particles on the screen (MAX_PARTICLES). This prevents lag.
 	QQueue<b2Body *> particleQueue;
 
     /// The maximum allowedingredient particles shown on screen.
-	const int MAX_PARTICLES = 500;
+    const int MAX_PARTICLES = 500;
 
 	/// Scene used for rendering the kitchen view.
 	QGraphicsScene *scene = nullptr;
@@ -328,7 +334,7 @@ private:
 	QGraphicsPixmapItem *backgroundItem = nullptr;
 
     /// Bowl image item used to align visuals with collision geometry.
-	QGraphicsPixmapItem *bowlItem = nullptr;
+    QGraphicsPixmapItem *bowlItem = nullptr;
 
     /// Box2D world for particle physics simulation.
 	b2World *world = nullptr;
