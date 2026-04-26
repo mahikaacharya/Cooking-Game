@@ -2,6 +2,7 @@
  * @file BreadRecipe.cpp
  * @brief Handles the specific culinary science of bread, including hydration
  * levels, yeast activity moderation by sugar, and fermentation inhibition by salt.
+ * AI was used in this section.
  *
  * @author Mahika Acharya
  * @version 04.19.2026

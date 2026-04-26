@@ -3,6 +3,7 @@
  * @brief Simulates the scientific process of combining immiscible liquids.
  * It evaluates the role of surfactants and seasoning balance in creating a
  * stable, well-rounded dressing.
+ * AI was used in this section.
  *
  * @author Mahika Acharya
  * @version 04.19.2026

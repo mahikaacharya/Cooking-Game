@@ -2,6 +2,7 @@
  * @file SugarCookiesRecipe.cpp
  * @brief Simulates the scientific balance between fats, binders,
  * and starches to create the ideal sugar cookie texture.
+ * AI was used in this section.
  *
  * @author Mahika Acharya
  * @version 04.19.2026

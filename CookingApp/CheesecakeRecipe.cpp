@@ -2,6 +2,7 @@
  * @file CheesecakeRecipe.cpp
  * @brief Handles the culinary science of cheesecake, evaluating the
  * balance between dairy fats, protein binders, and structural sweeteners.
+ * AI was used in this section.
  *
  * @author Mahika Acharya
  * @version 04.19.2026

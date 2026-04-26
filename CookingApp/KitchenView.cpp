@@ -2,7 +2,7 @@
  * @brief Implements the KitchenView class.
  *
  * @author Tuyet Minh Vu - Fernando Lemus
- * @version 04.19.2026
+ * @version 04.26.2026
  */
 
 #include "KitchenView.h"
@@ -146,8 +146,14 @@ void KitchenView::setupTimers()
             }
         }
 
+        float total = 0.0f;
+        for (float w : weights)
+            total += w;
+
         // 4. Emit the completed data package
         emit bowlWeightsChanged(weights);
+        emit totalGramsChanged(total);
+
 	});
 	bowlUpdateTimer->start(500); // Update twice per second for smoothness
 }
@@ -952,47 +958,23 @@ void KitchenView::renderFluid(QPainter *painter)
 // Calculates the particles of each ingredient inside the bowl
 QMap<KitchenView::ToolType, int> KitchenView::getBowlContents()
 {
-    QMap<ToolType, int> accumulator;
+    QMap<ToolType, int> displayWeights;
 
-    // 1. Initialize the scorecard
     const QVector<ToolType> allIngredients = {
         ToolType::Flour, ToolType::Water, ToolType::Butter, ToolType::Salt,
         ToolType::Sugar, ToolType::Yeast, ToolType::Cream, ToolType::CreamCheese,
         ToolType::Egg, ToolType::Mustard, ToolType::Oil, ToolType::Vinegar, ToolType::Vanilla
     };
-    for (ToolType tool : allIngredients) {
-        accumulator[tool] = 0;
-    }
 
-    // 2. Recreate the math from setupBowl()
-    const double centerX = bowlArea.center().x();
-    const double bottomY = bowlArea.bottom();
-    const double halfWidth = bowlArea.width() * 0.5;
-    const double height = bowlArea.height();
-    const double a = -height / (halfWidth * halfWidth);
+    // Initialize all to 0 first so every ingredient is always present in the map
+    for (ToolType tool : allIngredients)
+        displayWeights[tool] = 0;
 
-    // 3. Loop through every physical particle to check its position
-    for (auto it = particleTypes.cbegin(); it != particleTypes.cend(); ++it) {
-        b2Body* body = it.key();
-        ToolType type = it.value();
+    // Read directly from m_virtualWeights, no particle counting, no cap
+    for (auto it = m_virtualWeights.cbegin(); it != m_virtualWeights.cend(); ++it)
+        displayWeights[it.key()] = static_cast<int>(it.value());
 
-        const QPointF pos = worldToScene(body->GetPosition());
-
-        // Check if horizontally between the rims
-        if (pos.x() > bowlArea.left() && pos.x() < bowlArea.right()) {
-            // Find the Y coordinate of the glass bottom at this X position
-            double dx = pos.x() - centerX;
-            double bowlSurfaceY = bottomY + (a * dx * dx);
-
-            // Check if vertically between the top rim and the glass bottom
-            if (pos.y() <= bowlSurfaceY) {
-                // 1 particle = 2 grams (Keeps you under the 500 max cap for heavy recipes!)
-                accumulator[type] += 2;
-            }
-        }
-    }
-
-    return accumulator;
+    return displayWeights;
 }
 
 // Destroys all active ingredient particles

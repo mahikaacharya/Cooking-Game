@@ -4,7 +4,7 @@
  * used to render the bowl, particles, and tool behavior.
  *
  * @author Tuyet Minh Vu - Fernando Lemus
- * @version 04.19.2026
+ * @version 04.26.2026
  */
 
 #ifndef KITCHENVIEW_H
@@ -159,6 +159,12 @@ signals:
 	 * @param weights Map of ingredient names to weights.
 	 */
 	void bowlWeightsChanged(const QMap<QString, float> &weights);
+
+    /**
+     * @brief Emmitted when total weight of all ingredients in bowl changes.
+     * @param totalGrams The combined gram weight of all ingredients added.
+     */
+    void totalGramsChanged(float totalGrams);
 
 private:
 	static constexpr float kPixelsPerMeter = 30.0f;

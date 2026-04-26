@@ -2,6 +2,7 @@
  * @file CaramelRecipe.cpp
  * @brief Simulates the process of caramelization, seing how sugar reacts
  * to high heat and how the addition of fats and dairy creates a stable sauce or candy.
+ * AI was used in this section.
  *
  * @author Mahika Acharya
  * @version 04.19.2026

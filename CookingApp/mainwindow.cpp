@@ -3,7 +3,7 @@
  * @brief Implementation of the main application window and UI controller.
  *
  * @author Garnet Jensen, Mahika Acharya, Tuyet Minh Vu and Fernando Lemus
- * @version 04.19.2026
+ * @version 04.26.2026
  */
 
 #include "mainwindow.h"
@@ -458,6 +458,7 @@ void MainWindow::setupConnections()
             this,
             [this]() {
                 kitchenView->clearSimulation();
+                ui->scaleLabel->setText("0g");
                 ui->thermometer->setValue(0);
                 ui->thermometer->setVisible(false);
                 m_latestBowlWeights.clear();
@@ -563,6 +564,13 @@ void MainWindow::setupConnections()
                     }
                 }
                 ui->userRecipe->setText(display);
+            });
+
+    connect(kitchenView, &KitchenView::totalGramsChanged,
+            this, [this](float totalGrams) {
+                ui->scaleLabel->setText(QString("%1g").arg(
+                    static_cast<int>(totalGrams)
+                    ));
             });
 
     connect(ui->thermometer,
