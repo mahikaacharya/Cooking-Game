@@ -709,6 +709,39 @@ void MainWindow::fillFinalResult(QString recipeTitle, QString userRecipe, QStrin
 {
     ui->stackedWidget->setCurrentWidget(ui->finalPage);
     ui->recipeTitle_3->setPixmap(buildOutlinedTitle(recipeTitle));
-    ui->userRecipe_2->setText(userRecipe);
+
+    ui->userRecipe_2->setTextFormat(Qt::RichText);
+    QString normalizedRecipe = userRecipe;
+    normalizedRecipe.replace("\r\n", "\n");
+
+    const QStringList lines = normalizedRecipe.split("\n");
+    const QString firstLine = lines.value(0);
+    const QString firstLineLower = firstLine.toLower();
+    const bool hasHeaderLine = firstLineLower == "your recipe" || firstLineLower == "your recipe:";
+
+    if (hasHeaderLine) {
+        QStringList restLines = lines;
+        if (!restLines.isEmpty()) {
+            restLines.removeFirst();
+        }
+        while (!restLines.isEmpty() && restLines.first().isEmpty()) {
+            restLines.removeFirst();
+        }
+
+        QString htmlRest = restLines.join("\n").toHtmlEscaped();
+        htmlRest.replace("\n", "<br>");
+        if (htmlRest.isEmpty()) {
+            ui->userRecipe_2->setText(QString("<b>%1</b>").arg(firstLine.toHtmlEscaped()));
+        } else {
+            ui->userRecipe_2->setText(QString("<b>%1</b><br>%2")
+                                         .arg(firstLine.toHtmlEscaped())
+                                         .arg(htmlRest));
+        }
+    } else {
+        QString html = normalizedRecipe.toHtmlEscaped();
+        html.replace("\n", "<br>");
+        ui->userRecipe_2->setText(html);
+    }
+
     ui->outcome->setText(results);
 }

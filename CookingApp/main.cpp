@@ -42,7 +42,7 @@ protected:
 			return QObject::eventFilter(watched, event);
 		}
 
-		if (event->type() == QEvent::MouseButtonRelease) {
+		if (event->type() == QEvent::MouseButtonPress) {
 			auto *mouseEvent = static_cast<QMouseEvent *>(event);
 			if (mouseEvent->button() == Qt::LeftButton) {
 				playClickSound();
@@ -63,6 +63,10 @@ private:
 	{
 		if (!m_player) {
 			return;
+		}
+
+		if (m_player->playbackState() == QMediaPlayer::PlayingState) {
+			m_player->stop();
 		}
 
 		m_player->setPosition(0);
